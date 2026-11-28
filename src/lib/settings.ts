@@ -8,7 +8,18 @@ export const OPTIONS = {
     'tokyo-night': 'Tokyo Night',
     'rose-pine': 'Rosé Pine',
     dracula: 'Dracula',
+    // PROTOTYPE: candidate dark themes.
+    'catppuccin-mocha': '🧪 Catppuccin Mocha',
+    nord: '🧪 Nord',
+    'gruvbox-dark': '🧪 Gruvbox Dark',
+    kanagawa: '🧪 Kanagawa Wave',
+    'everforest-dark': '🧪 Everforest Dark',
     'rose-pine-dawn': 'Rosé Pine Dawn',
+    // PROTOTYPE: candidate light themes.
+    'neutral-light': '🧪 Neutral light',
+    'catppuccin-latte': '🧪 Catppuccin Latte',
+    'solarized-light': '🧪 Solarized Light',
+    'gruvbox-light': '🧪 Gruvbox Light',
   },
   density: { comfortable: 'Comfortable', compact: 'Compact' },
   titles: { 'one-line': 'One line', 'two-lines': 'Up to two lines', 'with-url': 'Title and URL' },

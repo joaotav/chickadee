@@ -81,6 +81,141 @@
   color-scheme: light;
 }
 
+/* PROTOTYPE: candidate themes, from each scheme's official palette. Shades not in a palette
+   were picked for contrast: Neutral light; Nord's muted text and red; Gruvbox Dark's Delete
+   fill; Catppuccin Latte's button fills; Solarized Light's bar, hover and button fills. */
+
+:root[data-theme='neutral-light'] {
+  --bg: #f4f4f6;
+  --bar: #ebebef;
+  --card: #ffffff;
+  --row: #f0f0f3;
+  --row-hover: #e2e2e8;
+  --fg: #1f2027;
+  --muted: #5f616c;
+  --accent: #4f5fd6;
+  --border: #e0e0e6;
+  --danger: #c62828;
+
+  color-scheme: light;
+}
+
+:root[data-theme='catppuccin-mocha'] {
+  --bg: #181825;
+  --bar: #11111b;
+  --card: #1e1e2e;
+  --row: #313244;
+  --row-hover: #45475a;
+  --fg: #cdd6f4;
+  --muted: #9399b2;
+  --accent: #cba6f7;
+  --border: #313244;
+  --danger: #f38ba8;
+}
+
+:root[data-theme='nord'] {
+  --bg: #2e3440;
+  --bar: #3b4252;
+  --card: #3b4252;
+  --row: #434c5e;
+  --row-hover: #4c566a;
+  --fg: #eceff4;
+  --muted: #b3bccb;
+  --accent: #88c0d0;
+  --border: #434c5e;
+  --danger: #e0959b;
+  --danger-fill: #e0959b;
+}
+
+:root[data-theme='gruvbox-dark'] {
+  --bg: #282828;
+  --bar: #1d2021;
+  --card: #32302f;
+  --row: #3c3836;
+  --row-hover: #504945;
+  --fg: #ebdbb2;
+  --muted: #a89984;
+  --accent: #fabd2f;
+  --border: #3c3836;
+  --danger: #fb4934;
+  --danger-fill: #fc5c49;
+}
+
+:root[data-theme='kanagawa'] {
+  --bg: #1f1f28;
+  --bar: #16161d;
+  --card: #2a2a37;
+  --row: #363646;
+  --row-hover: #54546d;
+  --fg: #dcd7ba;
+  --muted: #a6a69c;
+  --accent: #7e9cd8;
+  --border: #363646;
+  --danger: #e46876;
+}
+
+:root[data-theme='everforest-dark'] {
+  --bg: #272e33;
+  --bar: #1e2326;
+  --card: #2e383c;
+  --row: #374145;
+  --row-hover: #414b50;
+  --fg: #d3c6aa;
+  --muted: #9da9a0;
+  --accent: #a7c080;
+  --border: #374145;
+  --danger: #e67e80;
+}
+
+:root[data-theme='catppuccin-latte'] {
+  --bg: #e6e9ef;
+  --bar: #dce0e8;
+  --card: #eff1f5;
+  --row: #e6e9ef;
+  --row-hover: #ccd0da;
+  --fg: #4c4f69;
+  --muted: #5c5f77;
+  --accent: #8839ef;
+  --border: #ccd0da;
+  --danger: #d20f39;
+  --accent-fill: #7b2fe0;
+  --danger-fill: #b80d32;
+
+  color-scheme: light;
+}
+
+:root[data-theme='solarized-light'] {
+  --bg: #eee8d5;
+  --bar: #e6dfc6;
+  --card: #fdf6e3;
+  --row: #eee8d5;
+  --row-hover: #e4dcc4;
+  --fg: #073642;
+  --muted: #586e75;
+  --accent: #268bd2;
+  --border: #e4dcc4;
+  --danger: #dc322f;
+  --accent-fill: #1c6aa0;
+  --danger-fill: #b52825;
+
+  color-scheme: light;
+}
+
+:root[data-theme='gruvbox-light'] {
+  --bg: #fbf1c7;
+  --bar: #ebdbb2;
+  --card: #f9f5d7;
+  --row: #f2e5bc;
+  --row-hover: #ebdbb2;
+  --fg: #3c3836;
+  --muted: #665c54;
+  --accent: #af3a03;
+  --border: #ebdbb2;
+  --danger: #9d0006;
+
+  color-scheme: light;
+}
+
 :root[data-density='compact'] {
   --row-height: 26px;
   --row-gap: 2px;
