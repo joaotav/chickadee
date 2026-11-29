@@ -13,8 +13,8 @@
     onpick: (emoji: string | null) => void;
   } = $props();
 
-  // The picker has a light and a dark look. Only Rosé Pine Dawn is light.
-  const light = document.documentElement.dataset.theme === 'rose-pine-dawn';
+  // The picker has a light and a dark look, matching the theme's color-scheme.
+  const light = getComputedStyle(document.documentElement).colorScheme === 'light';
 
   let wrap: HTMLElement;
   // An emoji with skin tones, waiting for one of them, and where its popup goes.
