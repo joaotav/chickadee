@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import icon from '@/assets/icon.svg';
   import LinkIcon from '@/components/LinkIcon.svelte';
   import SaveForm from '@/components/SaveForm.svelte';
   import SessionForm from '@/components/SessionForm.svelte';
@@ -9,6 +10,7 @@
   import { currentPage, savePage, type Page } from '@/lib/save';
   import { hasTabs, requestTabs, saveSession, windowPages } from '@/lib/session';
   import { getSettings } from '@/lib/settings';
+  import { openChickadee } from '@/lib/tabs';
   import { joinEmoji, placeName, toSpaces, toWebUrl, type Link, type Space } from '@/lib/tree';
 
   // How long "Saved to …" shows before the popup closes on its own.
@@ -98,6 +100,12 @@
     timer = countdown(CLOSE_AFTER_MS, fadeOut);
   }
 
+  // Opens the Chickadee page in a new tab, at a category if given, and closes the popup.
+  async function open(categoryId?: string) {
+    await openChickadee(categoryId);
+    window.close();
+  }
+
   // Closing on its own fades the message out first. OK closes the popup at once.
   function fadeOut() {
     fading = true;
@@ -119,6 +127,7 @@
   }}
 >
   {#if !saved && loaded}
+    <button class="open" title="Opens in a new tab" onclick={() => void open()}><img src={icon} alt="" />Open the Chickadee app</button>
     <div class="modes" role="group" aria-label="Save">
       <button aria-pressed={mode === 'page'} onclick={() => (mode = 'page')}>This page</button>
       <button aria-pressed={mode === 'session'} onclick={() => (mode = 'session')}>All tabs</button>
@@ -178,6 +187,27 @@
     position: relative;
     width: 320px;
     padding: 14px 16px 16px;
+  }
+  /* As wide as the switch below it, and quieter than Save. */
+  .open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 32px;
+    /* The gap sets the way into the app apart from saving, below. */
+    margin-bottom: 21px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  .open:hover {
+    background: var(--row-hover);
+  }
+  .open img {
+    width: 16px;
+    height: 16px;
   }
   .modes {
     display: flex;
