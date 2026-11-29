@@ -1,7 +1,7 @@
 ---
 name: Feature request
 about: Propose a new feature or a change to an existing one
-labels: enhancement
+labels: enhancement, needs triage
 ---
 
 ## Summary

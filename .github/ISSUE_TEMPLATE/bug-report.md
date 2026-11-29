@@ -1,7 +1,7 @@
 ---
 name: Bug report
 about: Something doesn't work as expected
-labels: bug
+labels: bug, needs triage
 ---
 
 ## Summary of bug
