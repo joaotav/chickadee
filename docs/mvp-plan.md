@@ -319,6 +319,7 @@ Verify: move a link down within its own category, then up, then into another cat
 ### M6. Save the current page
 
 - Toolbar popup reads the active tab, shows an editable title and a category picker with entries like "Work › Repos", and saves. The last used category is preselected.
+- The category picker is a text box showing the chosen place. Focusing it opens the list below it, in the theme's colors, with the categories under their space's name. Typing narrows it by category or space name, ignoring case and accents, the way **Move to…** does; the arrow keys and Enter pick, and Enter with the list closed saves. **All tabs** picks its space the same way (#100, #101).
 - On Firefox, store `tab.favIconUrl` as `icon:<newId>` when it's `https:` or `data:`.
 - If the URL is already in `Workspace`, the popup says which category it's in, and its Save button reads "Save anyway", since saving adds a second copy (#44).
 - **All tabs**, at the top of the popup next to **This page**, saves the window's web pages as a new category in a chosen space, named like "Session 22 Nov, 14:30", leaving out pinned tabs. Reading every tab's URL needs the `tabs` permission, which is optional and asked for the first time (#35). In Firefox, the first save closes the popup to show the browser's prompt, which opens under it, and the background script saves the tabs once it's allowed and reopens the popup on "Saved", or shows a check mark on the toolbar button if it can't (#105).
