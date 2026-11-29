@@ -19,6 +19,7 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Bug fixes
 
+- **Saving all tabs for the first time works in one go in Firefox.** Firefox's permission prompt opened hidden under the popup, and closing the popup to reach it lost the save. Now **Save tabs** closes the popup to show the prompt, and your tabs are saved as soon as you allow it, with the popup coming back to say so ([#105](https://github.com/joaotav/chickadee/issues/105))
 - **Long names no longer stretch the popup's lists across the screen.** In the **Category** and **Space** lists, names longer than 40 characters are cut with "…", and hovering one shows it whole ([#95](https://github.com/joaotav/chickadee/issues/95))
 
 ## 0.3.0 - 2026-11-22
