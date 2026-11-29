@@ -212,6 +212,7 @@ src/
   entrypoints/
     newtab/          index.html, main.ts, App.svelte
     popup/           index.html, main.ts, App.svelte
+    background.ts    saves all tabs once the tabs permission is granted (#105)
   components/        CategoryCard, LinkItem, SaveForm, SpaceTabs, SearchBox, SettingsPanel, Toast, ...
   lib/
     bookmarks.ts     thin wrapper over browser.bookmarks: ensureRoot, getWorkspace, create, update, move, subscribe
@@ -238,7 +239,7 @@ public/icon/         extension icons
 wxt.config.ts
 ```
 
-No background script in the MVP. Everything happens in the new tab page and the popup. The right-click menu after the MVP will need one.
+No background script in the MVP. Everything happens in the new tab page and the popup. Since #105 there's one, for a single event: Firefox opens its permission prompt under the popup, so the first time all tabs are saved, the popup remembers the session in `storage.session` and closes, and the background script saves the tabs when `permissions.onAdded` reports `tabs`, then reopens the popup with `action.openPopup()`, which needs no click since Firefox 149, to show "Saved". The browser loads it only for that event. The right-click menu after the MVP would use it too.
 
 ## Testing
 
@@ -320,7 +321,7 @@ Verify: move a link down within its own category, then up, then into another cat
 - Toolbar popup reads the active tab, shows an editable title and a category picker with entries like "Work › Repos", and saves. The last used category is preselected.
 - On Firefox, store `tab.favIconUrl` as `icon:<newId>` when it's `https:` or `data:`.
 - If the URL is already in `Workspace`, the popup says which category it's in, and its Save button reads "Save anyway", since saving adds a second copy (#44).
-- **All tabs**, at the top of the popup next to **This page**, saves the window's web pages as a new category in a chosen space, named like "Session 22 Nov, 14:30", leaving out pinned tabs. Reading every tab's URL needs the `tabs` permission, which is optional and asked for the first time (#35).
+- **All tabs**, at the top of the popup next to **This page**, saves the window's web pages as a new category in a chosen space, named like "Session 22 Nov, 14:30", leaving out pinned tabs. Reading every tab's URL needs the `tabs` permission, which is optional and asked for the first time (#35). In Firefox, the first save closes the popup to show the browser's prompt, which opens under it, and the background script saves the tabs once it's allowed and reopens the popup on "Saved", or shows a check mark on the toolbar button if it can't (#105).
 - After saving, the popup shows "Saved", the bookmark as it looks on the new tab page, and where it went, like "in 💼 Work › Repos". It closes after 6 seconds, with a line along the bottom counting down, or at once with Dismiss (#78, #103).
 - **Go to category**, above **Dismiss**, opens Chickadee at the category the page or tabs went into: the page shows its space, opens its card if collapsed, scrolls to it and outlines it with three soft pulses of the accent color (#103).
 - **Open the Chickadee app**, a full-width button with the extension's icon above **This page | All tabs**, opens Chickadee in a new tab by its own address, so it can be reached even when the browser's new tab page is set to something else (#99).

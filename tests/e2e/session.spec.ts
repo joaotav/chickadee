@@ -83,3 +83,19 @@ test('after saving tabs, Go to category opens Chickadee at the new category', as
   await expect(chickadee.getByRole('tab', { name: '🏠 Home' })).toHaveAttribute('aria-selected', 'true');
   await expect(chickadee.locator('.slot[aria-label="Release"]')).toHaveClass(/arrived/);
 });
+
+test('opens on Saved after the background script saved the tabs, the first time in Firefox', async ({ context, dashboard }) => {
+  const ids = await addBookmarks(dashboard, sample);
+  // What the background script leaves once the browser's permission prompt is allowed.
+  await dashboard.evaluate(
+    (categoryId) => chrome.storage.session.set({ savedSession: { name: 'Release', place: '🏠 Home', count: 2, categoryId, at: Date.now() } }),
+    ids['Repos']!,
+  );
+  const page = await popupWithTabs(context, dashboard, { allow: true, granted: true });
+  await expect(page.getByRole('status')).toHaveText('Saved Release 2 bookmarks in 🏠 Home');
+  await expect(page.getByRole('button', { name: 'Go to category' })).toBeVisible();
+
+  // Only once: the next popup shows the form again.
+  const again = await popupWithTabs(context, dashboard, { allow: true, granted: true });
+  await expect(again.getByRole('button', { name: 'This page' })).toBeVisible();
+});

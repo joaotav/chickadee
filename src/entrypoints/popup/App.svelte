@@ -8,7 +8,7 @@
   import { countdown } from '@/lib/countdown';
   import { getLastCategoryId } from '@/lib/meta';
   import { currentPage, savePage, type Page } from '@/lib/save';
-  import { hasTabs, requestTabs, saveSession, windowPages } from '@/lib/session';
+  import { hasTabs, rememberSession, requestTabs, saveSession, takeSavedSession, windowPages, type SavedSession } from '@/lib/session';
   import { getSettings } from '@/lib/settings';
   import { openChickadee } from '@/lib/tabs';
   import { joinEmoji, placeName, toSpaces, toWebUrl, type Link, type Space } from '@/lib/tree';
@@ -49,6 +49,9 @@
       loaded = { page, spaces: toSpaces(workspace), lastCategoryId, rootId: workspace.id };
       // A page that can't be saved, like the new tab page, starts on saving all tabs.
       if (!page || !toWebUrl(page.url)) mode = 'session';
+      // Opened by the background script, after it saved all tabs the first time (#105).
+      const session = await takeSavedSession();
+      if (session) showSession(session);
       if (await hasTabs()) tabCount = (await windowPages()).length;
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
@@ -79,7 +82,17 @@
   }
 
   async function saveTabs(spaceId: string, name: string) {
-    // The browser only asks for a permission straight from a click, so this comes first.
+    // Firefox opens its permission prompt under the popup, which hides it. The popup asks,
+    // remembers the session and closes to show the prompt, and the background script saves
+    // the tabs once it's allowed (#105). The browser only asks straight from a click, so the
+    // request comes first.
+    if (tabCount === null && import.meta.env.BROWSER === 'firefox') {
+      void requestTabs();
+      const space = loaded!.spaces.find((space) => space.id === spaceId)!;
+      await rememberSession(spaceId, name, joinEmoji(space.emoji, space.name));
+      window.close();
+      return;
+    }
     if (!(await requestTabs())) {
       notice = 'Saving all tabs needs permission to read them. Nothing was saved.';
       return;
@@ -97,7 +110,12 @@
       return;
     }
     const space = loaded!.spaces.find((space) => space.id === spaceId)!;
-    saved = { link: { id: '', title: name, url: '', openable: false }, place: joinEmoji(space.emoji, space.name), count: pages.length, categoryId };
+    showSession({ name, place: joinEmoji(space.emoji, space.name), count: pages.length, categoryId });
+  }
+
+  // Shows "Saved" for a session, and starts the countdown to close.
+  function showSession({ name, place, count, categoryId }: SavedSession) {
+    saved = { link: { id: '', title: name, url: '', openable: false }, place, count, categoryId };
     paused = false;
     timer = countdown(CLOSE_AFTER_MS, fadeOut);
   }
