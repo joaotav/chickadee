@@ -3,6 +3,7 @@
   import icon from '@/assets/icon.svg';
   import LinkIcon from '@/components/LinkIcon.svelte';
   import SaveForm from '@/components/SaveForm.svelte';
+  import PrototypeSwitcher from '@/components/PrototypeSwitcher.svelte';
   import SessionForm from '@/components/SessionForm.svelte';
   import { getWorkspace } from '@/lib/bookmarks';
   import { countdown } from '@/lib/countdown';
@@ -69,11 +70,12 @@
       error = err instanceof Error ? err.message : String(err);
       return;
     }
-    const space = spaces.find((space) => space.categories.some((category) => category.id === categoryId))!;
-    const place = placeName(space, space.categories.find((category) => category.id === categoryId));
+    // PROTOTYPE: saving into the Workspace folder itself goes to Unsorted (#98).
+    const space = spaces.find((space) => space.categories.some((category) => category.id === categoryId));
+    const place = space ? placeName(space, space.categories.find((category) => category.id === categoryId)) : '📥 Unsorted';
     saved = {
       link: { id: '', title, url, openable: true, ...(icon && { icon }) },
-      place: space.emoji ? `${space.emoji} ${place}` : place,
+      place: space?.emoji ? `${space.emoji} ${place}` : place,
       categoryId,
     };
     // Pointer moves over the form don't count, so the countdown and its line start running.
@@ -199,9 +201,14 @@
       title={loaded.page.title}
       spaces={loaded.spaces}
       categoryId={loaded.lastCategoryId}
+      rootId={loaded.rootId}
       onsave={save}
       oncancel={() => window.close()}
     />
+  {/if}
+  <!-- PROTOTYPE: switches between the category picker variants (#100). -->
+  {#if import.meta.env.DEV && !saved && mode === 'page'}
+    <PrototypeSwitcher />
   {/if}
 </main>
 

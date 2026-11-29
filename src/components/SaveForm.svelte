@@ -1,12 +1,15 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { defaultTitle, joinEmoji, placesOf, shorten, toWebUrl, type Space } from '@/lib/tree';
+  import { proto } from '@/lib/prototype.svelte';
+  import { defaultTitle, placesOf, toWebUrl, type Space } from '@/lib/tree';
+  import CategoryPicker from './CategoryPicker.svelte';
 
   let {
     url: initialUrl,
     title: initialTitle,
     spaces,
     categoryId: initialCategoryId,
+    rootId,
     onsave,
     oncancel,
   }: {
@@ -15,6 +18,8 @@
     spaces: Space[];
     /** The category selected at first. Without it, or if it no longer exists, the first one. */
     categoryId: string | undefined;
+    /** PROTOTYPE: the Workspace folder, for saving to Unsorted (#98). */
+    rootId: string;
     onsave: (categoryId: string, url: string, title: string) => void;
     oncancel: () => void;
   } = $props();
@@ -27,7 +32,7 @@
   let categoryId = $state(
     untrack(() => {
       const ids = groups.flatMap((space) => space.categories.map((category) => category.id));
-      return initialCategoryId && ids.includes(initialCategoryId) ? initialCategoryId : ids[0]!;
+      return initialCategoryId && [rootId, ...ids].includes(initialCategoryId) ? initialCategoryId : (ids[0] ?? rootId);
     }),
   );
   let message = $state<string | null>(null);
@@ -61,20 +66,7 @@
     <input bind:value={url} aria-invalid={message !== null} oninput={() => (message = null)} />
   </label>
   {#if message}<p class="message" role="alert">{message}</p>{/if}
-  <label>
-    <span>Category</span>
-    <select bind:value={categoryId}>
-      {#each groups as space (space.id)}
-        <!-- Long names are cut, since the browser's list grows as wide as its longest option. -->
-        <optgroup label={shorten(joinEmoji(space.emoji, space.name))}>
-          {#each space.categories as category (category.id)}
-            {@const label = shorten(category.title)}
-            <option value={category.id} title={label === category.title ? undefined : category.title}>{label}</option>
-          {/each}
-        </optgroup>
-      {/each}
-    </select>
-  </label>
+  <CategoryPicker {spaces} {rootId} bind:value={categoryId} variant={proto.variant} />
   <div class="buttons">
     <button type="button" onclick={oncancel}>Cancel</button>
     <!-- Saving an already-saved page adds a second copy. -->
