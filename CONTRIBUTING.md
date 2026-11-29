@@ -25,7 +25,7 @@ Each issue gets one type and usually one area. The other labels are added when t
 | Type | `bug`, `enhancement`, `documentation`, `chore`, `tracking` | What kind of work it is. The issue templates add `bug`, `enhancement` or `tracking`. `chore` is tooling, CI and maintenance. |
 | Area | `area: new tab`, `area: popup`, `area: search`, `area: design`, `area: release` | The part of the extension it touches. `design` is how things look, `release` is packaging, signing and store listings. |
 | Concern | `usability`, `accessibility` | Something is hard to find, understand or use, or a barrier for people with disabilities. Can apply to any area. |
-| Status | `needs decision` | The issue has open choices, listed under "To decide", to agree on before work starts. Remove it once they're settled. |
+| Status | `needs triage`, `needs decision` | `needs triage`: new and not reviewed yet. The bug report and feature request templates add it; remove it once the issue has its labels and, if planned, a milestone. `needs decision`: the issue has open choices, listed under "To decide", to agree on before work starts. Remove it once they're settled. |
 
 Dependabot adds `dependencies` and `javascript` to its own pull requests. GitHub's default labels, like `duplicate` and `wontfix`, keep their usual meaning.
 
