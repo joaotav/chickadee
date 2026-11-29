@@ -71,7 +71,7 @@ A settings panel lets the user change how the page looks. The MVP ships the Grid
 
 | Setting | Options |
 |---|---|
-| Theme | Tokyo Night, Rosé Pine, Dracula, Neutral dark, Rosé Pine Dawn (light) |
+| Theme | Dark: Neutral dark, Rosé Pine, Dracula, Nord, Gruvbox Dark, Everforest Dark. Light: Neutral light, Rosé Pine Dawn, Solarized Light. Tokyo Night was removed in #104, being close to Neutral dark. |
 | Density | Comfortable, Compact |
 | Titles | One line, up to two lines, title + URL |
 | Card sizing | Fixed width: cards share a column width. Fit content: each card is as wide as its longest link, between the card width and twice that. Masonry always uses fixed width. |

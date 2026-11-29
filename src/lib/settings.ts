@@ -3,12 +3,17 @@ import { browser } from 'wxt/browser';
 /** Every value each setting can take, with the label the settings panel shows for it. */
 export const OPTIONS = {
   layout: { grid: 'Grid' },
+  // Dark themes first, then light ones.
   theme: {
     'neutral-dark': 'Neutral dark',
-    'tokyo-night': 'Tokyo Night',
     'rose-pine': 'Rosé Pine',
     dracula: 'Dracula',
+    nord: 'Nord',
+    'gruvbox-dark': 'Gruvbox Dark',
+    'everforest-dark': 'Everforest Dark',
+    'neutral-light': 'Neutral light',
     'rose-pine-dawn': 'Rosé Pine Dawn',
+    'solarized-light': 'Solarized Light',
   },
   density: { comfortable: 'Comfortable', compact: 'Compact' },
   titles: { 'one-line': 'One line', 'two-lines': 'Up to two lines', 'with-url': 'Title and URL' },

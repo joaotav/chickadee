@@ -218,3 +218,16 @@ test('the Unsorted card and tab cannot be renamed', async ({ dashboard }) => {
   await expect(dashboard.getByRole('button', { name: /Actions for space/ })).toHaveCount(0);
   await expect(dashboard.getByRole('button', { name: '+ New category' })).toHaveCount(0);
 });
+
+test('the icon picker takes the light look in light themes', async ({ dashboard }) => {
+  for (const [theme, look] of [['neutral-dark', 'dark'], ['solarized-light', 'light'], ['neutral-light', 'light']]) {
+    await dashboard.evaluate((theme) => chrome.storage.sync.set({ settings: { theme } }), theme);
+    await expect(dashboard.locator('html')).toHaveAttribute('data-theme', theme!);
+    await dashboard.getByRole('button', { name: 'New space' }).click();
+    const form = dashboard.getByRole('form', { name: 'New space' });
+    await form.getByRole('button', { name: 'Icon' }).click();
+    await expect(form.locator('emoji-picker')).toContainClass(look!);
+    // The picker covers the form's buttons, so a reload closes it.
+    await dashboard.reload();
+  }
+});

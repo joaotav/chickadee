@@ -12,6 +12,7 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Improvements
 
+- **Five new themes:** Neutral light, a plain light theme to match Neutral dark, Solarized Light, Nord, Gruvbox Dark and Everforest Dark. Settings lists the dark themes first, then the light ones. Tokyo Night is gone, being very close to Neutral dark, and if you used it, Chickadee switches to Neutral dark. Every theme's text is also a little easier on the eyes: secondary text, like URLs and counts, is easier to read, and the brightest text is softer ([#104](https://github.com/joaotav/chickadee/issues/104))
 - **Messages say Dismiss instead of OK,** in the popup and on the new tab page, since the button only closes the message ([#103](https://github.com/joaotav/chickadee/issues/103))
 - **Edit a bookmark's title and URL in one form,** from **Edit bookmark** in its **⋯** menu, which replaces **Rename** and **Edit URL**. The form is the same as **+ Add bookmark** ([#82](https://github.com/joaotav/chickadee/issues/82))
 - **Spaces, and categories in the same space, can't share a name.** **New space**, **Rename space**, **+ New category**, a category's **Rename** and the popup's **All tabs** say so when a name is taken, ignoring the space's icon and letter case. Moving a category to a space that already has one with its name asks to merge them, and **Undo** splits them again ([#92](https://github.com/joaotav/chickadee/issues/92))

@@ -7,7 +7,7 @@
   --row: #2f3038;
   --row-hover: #3a3b45;
   --fg: #e4e4e7;
-  --muted: #8b8d98;
+  --muted: #9698a3;
   --accent: #8b9cf7;
   --border: #33343c;
   --danger: #f87171;
@@ -24,19 +24,6 @@
   color-scheme: dark;
 }
 
-:root[data-theme='tokyo-night'] {
-  --bg: #1a1b26;
-  --bar: #16161e;
-  --card: #1f2335;
-  --row: #292e42;
-  --row-hover: #343a55;
-  --fg: #c0caf5;
-  --muted: #737aa2;
-  --accent: #7aa2f7;
-  --border: #2f334d;
-  --danger: #f7768e;
-}
-
 :root[data-theme='rose-pine'] {
   --bg: #191724;
   --bar: #1f1d2e;
@@ -50,17 +37,66 @@
   --danger: #eb6f92;
 }
 
+/* Dracula, https://draculatheme.com, MIT license. The text is a softer shade of its
+   foreground and the muted text a lighter one, so both are easy to read for long. */
 :root[data-theme='dracula'] {
   --bg: #21222c;
   --bar: #191a21;
   --card: #282a36;
   --row: #343746;
   --row-hover: #44475a;
-  --fg: #f8f8f2;
-  --muted: #8a90b8;
+  --fg: #eeeee8;
+  --muted: #9ca1c8;
   --accent: #bd93f9;
   --border: #383a4a;
   --danger: #ff5555;
+}
+
+/* Nord, https://www.nordtheme.com, MIT license. The red and the muted text are lighter
+   shades of Nord's own, for contrast. */
+:root[data-theme='nord'] {
+  --bg: #2e3440;
+  --bar: #3b4252;
+  --card: #3b4252;
+  --row: #434c5e;
+  --row-hover: #4c566a;
+  --fg: #eceff4;
+  --muted: #b3bccb;
+  --accent: #88c0d0;
+  --border: #434c5e;
+  --danger: #e0959b;
+}
+
+/* Gruvbox, https://github.com/morhetz/gruvbox, MIT license. The accent is its softer neutral
+   yellow and the muted text its fg3. The Delete button's fill is a lighter shade of its red,
+   for contrast. */
+:root[data-theme='gruvbox-dark'] {
+  --bg: #282828;
+  --bar: #1d2021;
+  --card: #32302f;
+  --row: #3c3836;
+  --row-hover: #504945;
+  --fg: #ebdbb2;
+  --muted: #bdae93;
+  --accent: #d79921;
+  --border: #3c3836;
+  --danger: #fb4934;
+  --danger-fill: #fc5c49;
+}
+
+/* Everforest, https://github.com/sainnhe/everforest, MIT license. The muted text is a lighter
+   shade of its grey, for contrast. */
+:root[data-theme='everforest-dark'] {
+  --bg: #272e33;
+  --bar: #1e2326;
+  --card: #2e383c;
+  --row: #374145;
+  --row-hover: #414b50;
+  --fg: #d3c6aa;
+  --muted: #a7b3aa;
+  --accent: #a7c080;
+  --border: #374145;
+  --danger: #e67e80;
 }
 
 :root[data-theme='rose-pine-dawn'] {
@@ -70,13 +106,51 @@
   --row: #f2e9e1;
   --row-hover: #dfdad9;
   --fg: #575279;
-  --muted: #797593;
+  --muted: #6a6684;
   --accent: #907aa9;
   --border: #dfdad9;
   --danger: #b4637a;
-  /* Darker shades of iris and love, so the light text on filled buttons is easy to read. */
+  /* Darker shades of subtle, iris and love, so muted text and the light text on filled
+     buttons are easy to read. */
   --accent-fill: #6f5888;
   --danger-fill: #98495f;
+
+  color-scheme: light;
+}
+
+/* Neutral light, the light counterpart of Neutral dark. Cards are off-white and the text
+   dark grey rather than black, which is easier on the eyes than full contrast. */
+:root[data-theme='neutral-light'] {
+  --bg: #f4f4f6;
+  --bar: #ebebef;
+  --card: #fcfcfd;
+  --row: #f0f0f3;
+  --row-hover: #e2e2e8;
+  --fg: #2b2d35;
+  --muted: #5f616c;
+  --accent: #4f5fd6;
+  --border: #e0e0e6;
+  --danger: #c62828;
+
+  color-scheme: light;
+}
+
+/* Solarized, https://ethanschoonover.com/solarized, MIT license. The text sits between its
+   base02 and base01, softer than the darkest; the muted text, bar, hover and button fills are
+   shades of its own colors, for contrast. */
+:root[data-theme='solarized-light'] {
+  --bg: #eee8d5;
+  --bar: #e6dfc6;
+  --card: #fdf6e3;
+  --row: #eee8d5;
+  --row-hover: #e4dcc4;
+  --fg: #1e3f49;
+  --muted: #4f656c;
+  --accent: #268bd2;
+  --border: #e4dcc4;
+  --danger: #dc322f;
+  --accent-fill: #1c6aa0;
+  --danger-fill: #b52825;
 
   color-scheme: light;
 }
