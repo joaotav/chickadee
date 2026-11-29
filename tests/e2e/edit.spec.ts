@@ -226,7 +226,8 @@ test('the icon picker takes the light look in light themes', async ({ dashboard 
     await dashboard.getByRole('button', { name: 'New space' }).click();
     const form = dashboard.getByRole('form', { name: 'New space' });
     await form.getByRole('button', { name: 'Icon' }).click();
-    await expect(form.locator('emoji-picker')).toHaveClass(new RegExp(`\b${look}\b`));
-    await form.getByRole('button', { name: 'Cancel' }).click();
+    await expect(form.locator('emoji-picker')).toContainClass(look!);
+    // The picker covers the form's buttons, so a reload closes it.
+    await dashboard.reload();
   }
 });
