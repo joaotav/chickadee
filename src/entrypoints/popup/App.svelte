@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import icon from '@/assets/icon.svg';
   import LinkIcon from '@/components/LinkIcon.svelte';
   import SaveForm from '@/components/SaveForm.svelte';
   import SessionForm from '@/components/SessionForm.svelte';
@@ -9,15 +10,16 @@
   import { currentPage, savePage, type Page } from '@/lib/save';
   import { hasTabs, requestTabs, saveSession, windowPages } from '@/lib/session';
   import { getSettings } from '@/lib/settings';
+  import { openChickadee } from '@/lib/tabs';
   import { joinEmoji, placeName, toSpaces, toWebUrl, type Link, type Space } from '@/lib/tree';
 
   // How long "Saved to …" shows before the popup closes on its own.
-  const CLOSE_AFTER_MS = 4000;
+  const CLOSE_AFTER_MS = 6000;
 
   let loaded = $state<{ page: Page | null; spaces: Space[]; lastCategoryId?: string; rootId: string } | null>(null);
-  // The saved bookmark, or the saved session's name and how many links it has, and where it
-  // went with the space's icon.
-  let saved = $state<{ link: Link; place: string; count?: number } | null>(null);
+  // The saved bookmark, or the saved session's name and how many links it has, where it went
+  // with the space's icon, and the category it's in.
+  let saved = $state<{ link: Link; place: string; count?: number; categoryId: string } | null>(null);
   // Saving the current page, or all the window's tabs as a session.
   let mode = $state<'page' | 'session'>('page');
   // How many tabs a session would save. Unknown until the `tabs` permission is granted.
@@ -69,6 +71,7 @@
     saved = {
       link: { id: '', title, url, openable: true, ...(icon && { icon }) },
       place: space.emoji ? `${space.emoji} ${place}` : place,
+      categoryId,
     };
     // Pointer moves over the form don't count, so the countdown and its line start running.
     paused = false;
@@ -82,23 +85,30 @@
       return;
     }
     const pages = await windowPages();
+    let categoryId: string;
     if (pages.length === 0) {
       notice = 'No web pages are open in this window, apart from pinned tabs.';
       return;
     }
     try {
-      await saveSession(spaceId, name, pages);
+      categoryId = await saveSession(spaceId, name, pages);
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
       return;
     }
     const space = loaded!.spaces.find((space) => space.id === spaceId)!;
-    saved = { link: { id: '', title: name, url: '', openable: false }, place: joinEmoji(space.emoji, space.name), count: pages.length };
+    saved = { link: { id: '', title: name, url: '', openable: false }, place: joinEmoji(space.emoji, space.name), count: pages.length, categoryId };
     paused = false;
     timer = countdown(CLOSE_AFTER_MS, fadeOut);
   }
 
-  // Closing on its own fades the message out first. OK closes the popup at once.
+  // Opens the Chickadee page in a new tab, at a category if given, and closes the popup.
+  async function open(categoryId?: string) {
+    await openChickadee(categoryId);
+    window.close();
+  }
+
+  // Closing on its own fades the message out first. Dismiss closes the popup at once.
   function fadeOut() {
     fading = true;
     setTimeout(() => window.close(), 150);
@@ -119,6 +129,7 @@
   }}
 >
   {#if !saved && loaded}
+    <button class="open" title="Opens in a new tab" onclick={() => void open()}><img src={icon} alt="" />Open the Chickadee app</button>
     <div class="modes" role="group" aria-label="Save">
       <button aria-pressed={mode === 'page'} onclick={() => (mode = 'page')}>This page</button>
       <button aria-pressed={mode === 'session'} onclick={() => (mode = 'session')}>All tabs</button>
@@ -130,6 +141,7 @@
   {#if error}
     <p class="notice">Couldn't save: {error}</p>
   {:else if saved}
+    {@const categoryId = saved.categoryId}
     <div class="saved" role="status">
       <p class="heading">Saved</p>
       <div class="bookmark">
@@ -142,10 +154,12 @@
           <span class="title">{saved.link.title}</span>
         {/if}
       </div>
-      <p class="place" title="in {saved.place}">in {saved.place}</p>
+      <p class="place" id="place" title="in {saved.place}">in {saved.place}</p>
     </div>
     <div class="buttons">
-      <button onclick={() => window.close()}>OK</button>
+      <!-- Screen readers also read where it goes, from the line above. -->
+      <button class="go" aria-describedby="place" onclick={() => void open(categoryId)}>Go to category</button>
+      <button class="dismiss" onclick={() => window.close()}>Dismiss</button>
     </div>
     <!-- A line along the bottom that shrinks as the time runs out, like the new tab page's messages. -->
     <div class="countdown" class:paused style:animation-duration="{CLOSE_AFTER_MS}ms" aria-hidden="true"></div>
@@ -178,6 +192,27 @@
     position: relative;
     width: 320px;
     padding: 14px 16px 16px;
+  }
+  /* As wide as the switch below it, and quieter than Save. */
+  .open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 32px;
+    /* The gap sets the way into the app apart from saving, below. */
+    margin-bottom: 21px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  .open:hover {
+    background: var(--row-hover);
+  }
+  .open img {
+    width: 16px;
+    height: 16px;
   }
   .modes {
     display: flex;
@@ -295,18 +330,31 @@
       transform: scaleX(0);
     }
   }
+  /* Under the message: the way to the category across the popup, like Open the Chickadee app,
+     and Dismiss quieter below it. */
   .buttons {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 16px;
   }
-  .buttons button {
-    height: 28px;
-    padding: 0 12px;
-    border-radius: 6px;
-    color: var(--accent);
-    font-weight: 600;
+  .go {
+    width: 100%;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-weight: 500;
+  }
+  /* As big as Go to category, without its border, so its hover fills the same shape. */
+  .dismiss {
+    width: 100%;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--muted);
   }
   .buttons button:hover {
     background: var(--row-hover);
+    color: var(--fg);
   }
 </style>

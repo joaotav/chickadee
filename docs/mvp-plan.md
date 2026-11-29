@@ -321,7 +321,9 @@ Verify: move a link down within its own category, then up, then into another cat
 - On Firefox, store `tab.favIconUrl` as `icon:<newId>` when it's `https:` or `data:`.
 - If the URL is already in `Workspace`, the popup says which category it's in, and its Save button reads "Save anyway", since saving adds a second copy (#44).
 - **All tabs**, at the top of the popup next to **This page**, saves the window's web pages as a new category in a chosen space, named like "Session 22 Nov, 14:30", leaving out pinned tabs. Reading every tab's URL needs the `tabs` permission, which is optional and asked for the first time (#35).
-- After saving, the popup shows "Saved", the bookmark as it looks on the new tab page, and where it went, like "in 💼 Work › Repos". It closes after 4 seconds, with a line along the bottom counting down, or at once with OK (#78).
+- After saving, the popup shows "Saved", the bookmark as it looks on the new tab page, and where it went, like "in 💼 Work › Repos". It closes after 6 seconds, with a line along the bottom counting down, or at once with Dismiss (#78, #103).
+- **Go to category**, above **Dismiss**, opens Chickadee at the category the page or tabs went into: the page shows its space, opens its card if collapsed, scrolls to it and outlines it with three soft pulses of the accent color (#103).
+- **Open the Chickadee app**, a full-width button with the extension's icon above **This page | All tabs**, opens Chickadee in a new tab by its own address, so it can be reached even when the browser's new tab page is set to something else (#99).
 
 Verify: save a page from each browser. It appears on an open new tab. On Firefox, it shows the site's icon.
 

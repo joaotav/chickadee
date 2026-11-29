@@ -10,7 +10,7 @@
     ondismiss,
   }: {
     message: string;
-    /** Without it, the toast shows OK instead of Undo. */
+    /** Without it, the toast shows Dismiss instead of Undo. */
     onundo?: () => void;
     ondismiss: () => void;
   } = $props();
@@ -48,7 +48,7 @@
   {#if onundo}
     <button onclick={onundo}>Undo</button>
   {:else}
-    <button onclick={ondismiss}>OK</button>
+    <button onclick={ondismiss}>Dismiss</button>
   {/if}
   <!-- A line around the toast that shrinks as its time runs out. -->
   <svg class="countdown" aria-hidden="true">

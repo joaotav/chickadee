@@ -6,10 +6,13 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Features
 
+- **Open Chickadee from the toolbar popup,** with **Open the Chickadee app** at the top. It opens Chickadee in a new tab even when the browser's new tab page is set to something else ([#99](https://github.com/joaotav/chickadee/issues/99))
+- **Go straight to what you just saved,** with **Go to category** in the popup's "Saved" message. Chickadee opens on the category and outlines its card for a moment. The message now stays for 6 seconds instead of 4, to leave time for it ([#103](https://github.com/joaotav/chickadee/issues/103))
 - **Export and import your bookmarks,** from the new **Bookmarks** section of the settings panel, as a bookmarks file that browsers and other tools can read. Import works with files from Firefox, Chrome and most bookmark tools, merges spaces with the same name after asking, never changes what you have, and **Undo** removes what it added. The empty page offers it too, for bringing your links in from another browser ([#41](https://github.com/joaotav/chickadee/issues/41))
 
 ### Improvements
 
+- **Messages say Dismiss instead of OK,** in the popup and on the new tab page, since the button only closes the message ([#103](https://github.com/joaotav/chickadee/issues/103))
 - **Edit a bookmark's title and URL in one form,** from **Edit bookmark** in its **⋯** menu, which replaces **Rename** and **Edit URL**. The form is the same as **+ Add bookmark** ([#82](https://github.com/joaotav/chickadee/issues/82))
 - **Spaces, and categories in the same space, can't share a name.** **New space**, **Rename space**, **+ New category**, a category's **Rename** and the popup's **All tabs** say so when a name is taken, ignoring the space's icon and letter case. Moving a category to a space that already has one with its name asks to merge them, and **Undo** splits them again ([#92](https://github.com/joaotav/chickadee/issues/92))
 - **Links saved more than once are marked,** with a red warning sign. Clicking it lists the other places the link is saved in, so you can delete the copies you don't need. Turn the marks off in the settings panel, under **Links saved more than once** ([#45](https://github.com/joaotav/chickadee/issues/45))

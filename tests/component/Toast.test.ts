@@ -14,11 +14,11 @@ describe('Toast', () => {
     expect(onundo).toHaveBeenCalledOnce();
   });
 
-  it('shows OK instead of Undo without onundo, which dismisses it', async () => {
+  it('shows Dismiss instead of Undo without onundo, which dismisses it', async () => {
     const ondismiss = vi.fn();
     render(Toast, { message: 'Couldn’t restore “Repos”', ondismiss });
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: 'OK' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(ondismiss).toHaveBeenCalledOnce();
   });
 
