@@ -23,3 +23,23 @@ test('the popup can open Chickadee before there is anything to save into', async
   await expect(page.getByText('Create a category on the new tab page first')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open the Chickadee app' })).toBeVisible();
 });
+
+test('Chickadee opened at a category shows its space, opens its card and outlines it for a moment', async ({ context, dashboard }) => {
+  const ids = await addBookmarks(dashboard, [
+    ...sample,
+    { title: 'Home', children: [{ title: 'Media', children: [{ title: 'Radio', url: 'https://example.com/' }] }] },
+  ]);
+  await dashboard.getByRole('tab', { name: 'Home' }).click();
+  await dashboard.getByRole('button', { name: 'Collapse all' }).click();
+  await dashboard.getByRole('tab', { name: '💼 Work' }).click();
+
+  const page = await context.newPage();
+  await page.goto(`${dashboard.url()}#category=${ids['Media']}`);
+  await expect(page.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('link', { name: 'Radio' })).toBeVisible();
+  const slot = page.locator('.slot[aria-label="Media"]');
+  await expect(slot).toHaveClass(/arrived/);
+  await expect(slot).not.toHaveClass(/arrived/, { timeout: 6000 });
+  // The address is cleared, so reloading doesn't go there again.
+  expect(new URL(page.url()).hash).toBe('');
+});

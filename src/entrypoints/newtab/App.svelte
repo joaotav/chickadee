@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { dragHandleZone, setKeyboardDragTrigger, type DndEvent } from 'svelte-dnd-action';
   import { flip } from 'svelte/animate';
   import CategoryCard from '@/components/CategoryCard.svelte';
@@ -19,7 +19,7 @@
   import { defaultTitle, joinEmoji, otherCopies, sameName, toSpaces, UNSORTED, type Category, type Link, type Space } from '@/lib/tree';
   import { pickFile, saveFile } from '@/lib/files';
   import { importFile, takenSpaces, undoImport } from '@/lib/import';
-  import { openInBackground } from '@/lib/tabs';
+  import { arrivalCategory, openInBackground } from '@/lib/tabs';
   import { merge, remove, restore, unmerge, type Merged } from '@/lib/undo';
 
   let spaces = $state<Space[] | null>(null);
@@ -293,6 +293,24 @@
     void setSettings(next);
   }
 
+  // How long a card stays outlined after Chickadee was opened at its category.
+  const ARRIVAL_MS = 4000;
+  let arrivedId = $state<string | null>(null);
+
+  // Opened at a category, from the popup's "Take me there": shows its space, opens its card,
+  // scrolls to it and outlines it for a moment. The address is cleared, so a reload stays put.
+  async function arrive(categoryId: string) {
+    history.replaceState(null, '', location.pathname);
+    const space = spaces?.find((space) => space.categories.some((category) => category.id === categoryId));
+    if (!space) return;
+    select(space.id);
+    if (collapsed.includes(categoryId)) toggle(categoryId);
+    arrivedId = categoryId;
+    await tick();
+    document.querySelector('.slot.arrived')?.scrollIntoView({ block: 'nearest' });
+    setTimeout(() => (arrivedId = null), ARRIVAL_MS);
+  }
+
   // Both only touch the active space, so other spaces keep their own state.
   const collapseAll = () => saveCollapsed([...new Set([...collapsed, ...cardIds])]);
   const expandAll = () => saveCollapsed(collapsed.filter((id) => !cardIds.includes(id)));
@@ -306,6 +324,8 @@
     void (async () => {
       [activeId, collapsed, settings] = await Promise.all([getActiveSpaceId(), getCollapsed(), getSettings()]);
       await load();
+      const target = arrivalCategory(location.hash);
+      if (target) await arrive(target);
     })();
     return () => {
       unsubscribe();
@@ -404,7 +424,7 @@
       onfinalize={dropCard}
     >
       {#each cards as card (card.id)}
-        <div class="slot" aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: FLIP_MS }}>
+        <div class="slot" class:arrived={card.id === arrivedId} aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: FLIP_MS }}>
           {#if card.category}
             {@const category = card.category}
             <CategoryCard
@@ -546,6 +566,36 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(var(--card-width), 1fr));
     align-items: start;
+  }
+  /* The card Chickadee was opened at: an accent outline that softly pulses three times, then
+     fades out, over ARRIVAL_MS. With reduced motion, it stays still instead. */
+  .arrived {
+    border-radius: 10px;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    animation: arrived 4000ms ease-in-out forwards;
+  }
+  @keyframes arrived {
+    from {
+      outline-color: transparent;
+    }
+    12%,
+    44%,
+    76% {
+      outline-color: var(--accent);
+    }
+    28%,
+    60% {
+      outline-color: color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    to {
+      outline-color: transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arrived {
+      animation: none;
+    }
   }
   .notice {
     max-width: 520px;
