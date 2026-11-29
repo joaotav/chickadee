@@ -62,7 +62,7 @@ describe('SettingsPanel', () => {
   it('closes on Escape and gives focus back to the settings button', async () => {
     render(SettingsPanel, props);
     await open();
-    screen.getByRole('radio', { name: 'Tokyo Night' }).focus();
+    screen.getByRole('radio', { name: 'Nord' }).focus();
     await fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('button', { name: 'Settings' })).toHaveFocus();

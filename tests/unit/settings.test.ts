@@ -3,6 +3,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import {
   cacheSettings,
   DEFAULTS,
+  OPTIONS,
   getCachedSettings,
   getSettings,
   setSettings,
@@ -43,6 +44,24 @@ describe('toSettings', () => {
 
   it('falls back field by field for missing or unknown values', () => {
     expect(toSettings({ theme: 'dracula', density: 'roomy', sizing: 7 })).toEqual({ ...DEFAULTS, theme: 'dracula' });
+  });
+
+  it('offers the dark themes first, then the light ones', () => {
+    expect(Object.keys(OPTIONS.theme)).toEqual([
+      'neutral-dark',
+      'rose-pine',
+      'dracula',
+      'nord',
+      'gruvbox-dark',
+      'everforest-dark',
+      'neutral-light',
+      'rose-pine-dawn',
+      'solarized-light',
+    ]);
+  });
+
+  it('opens a removed theme, like Tokyo Night, as Neutral dark', () => {
+    expect(toSettings({ ...custom, theme: 'tokyo-night' })).toEqual({ ...custom, theme: 'neutral-dark' });
   });
 
   it('drops fields it does not know', () => {

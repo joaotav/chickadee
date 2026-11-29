@@ -24,19 +24,6 @@
   color-scheme: dark;
 }
 
-:root[data-theme='tokyo-night'] {
-  --bg: #1a1b26;
-  --bar: #16161e;
-  --card: #1f2335;
-  --row: #292e42;
-  --row-hover: #343a55;
-  --fg: #c0caf5;
-  --muted: #737aa2;
-  --accent: #7aa2f7;
-  --border: #2f334d;
-  --danger: #f7768e;
-}
-
 :root[data-theme='rose-pine'] {
   --bg: #191724;
   --bar: #1f1d2e;
@@ -63,6 +50,51 @@
   --danger: #ff5555;
 }
 
+/* Nord, https://www.nordtheme.com, MIT license. The red and the muted text are lighter
+   shades of Nord's own, for contrast. */
+:root[data-theme='nord'] {
+  --bg: #2e3440;
+  --bar: #3b4252;
+  --card: #3b4252;
+  --row: #434c5e;
+  --row-hover: #4c566a;
+  --fg: #eceff4;
+  --muted: #b3bccb;
+  --accent: #88c0d0;
+  --border: #434c5e;
+  --danger: #e0959b;
+}
+
+/* Gruvbox, https://github.com/morhetz/gruvbox, MIT license. The Delete button's fill is a
+   lighter shade of its red, for contrast. */
+:root[data-theme='gruvbox-dark'] {
+  --bg: #282828;
+  --bar: #1d2021;
+  --card: #32302f;
+  --row: #3c3836;
+  --row-hover: #504945;
+  --fg: #ebdbb2;
+  --muted: #a89984;
+  --accent: #fabd2f;
+  --border: #3c3836;
+  --danger: #fb4934;
+  --danger-fill: #fc5c49;
+}
+
+/* Everforest, https://github.com/sainnhe/everforest, MIT license. */
+:root[data-theme='everforest-dark'] {
+  --bg: #272e33;
+  --bar: #1e2326;
+  --card: #2e383c;
+  --row: #374145;
+  --row-hover: #414b50;
+  --fg: #d3c6aa;
+  --muted: #9da9a0;
+  --accent: #a7c080;
+  --border: #374145;
+  --danger: #e67e80;
+}
+
 :root[data-theme='rose-pine-dawn'] {
   --bg: #faf4ed;
   --bar: #f2e9e1;
@@ -77,6 +109,41 @@
   /* Darker shades of iris and love, so the light text on filled buttons is easy to read. */
   --accent-fill: #6f5888;
   --danger-fill: #98495f;
+
+  color-scheme: light;
+}
+
+/* Neutral light, the light counterpart of Neutral dark. */
+:root[data-theme='neutral-light'] {
+  --bg: #f4f4f6;
+  --bar: #ebebef;
+  --card: #ffffff;
+  --row: #f0f0f3;
+  --row-hover: #e2e2e8;
+  --fg: #1f2027;
+  --muted: #5f616c;
+  --accent: #4f5fd6;
+  --border: #e0e0e6;
+  --danger: #c62828;
+
+  color-scheme: light;
+}
+
+/* Solarized, https://ethanschoonover.com/solarized, MIT license. The bar, the hover and the
+   button fills are shades of its own colors, for contrast. */
+:root[data-theme='solarized-light'] {
+  --bg: #eee8d5;
+  --bar: #e6dfc6;
+  --card: #fdf6e3;
+  --row: #eee8d5;
+  --row-hover: #e4dcc4;
+  --fg: #073642;
+  --muted: #586e75;
+  --accent: #268bd2;
+  --border: #e4dcc4;
+  --danger: #dc322f;
+  --accent-fill: #1c6aa0;
+  --danger-fill: #b52825;
 
   color-scheme: light;
 }
