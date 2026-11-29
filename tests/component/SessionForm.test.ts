@@ -7,6 +7,13 @@ const spaces: Space[] = [
   { id: 's1', name: 'Work', emoji: '💼', unsorted: [], categories: [] },
   { id: 's2', name: 'Home', emoji: null, unsorted: [], categories: [] },
 ];
+// Types into the Space box and picks the first match.
+const pickSpace = async (text: string) => {
+  const space = screen.getByRole('combobox', { name: 'Space' });
+  await fireEvent.focus(space);
+  await fireEvent.input(space, { target: { value: text } });
+  await fireEvent.keyDown(space, { key: 'Enter' });
+};
 const props = { spaces, count: null, onsave: () => {}, oncancel: () => {} };
 
 describe('SessionForm', () => {
@@ -17,23 +24,22 @@ describe('SessionForm', () => {
     expect([name.selectionStart, name.selectionEnd]).toEqual([0, name.value.length]);
   });
 
-  it('cuts long space names in the list and the taken-name message, keeping the full name in the tooltip', async () => {
+  it('lists the spaces, with the full name in each tooltip, and cuts a long one in the taken-name message', async () => {
     const long = 'Recipes and cooking ideas for the weekend, with a long name';
     const category = { id: 'c3', title: 'Taken', links: [] };
     render(SessionForm, { ...props, spaces: [...spaces, { id: 's3', name: long, emoji: '🏠', unsorted: [], categories: [category] }], spaceId: 's3' });
-    const options = screen.getAllByRole('option');
-    expect(options.map((option) => option.textContent)).toEqual(['💼 Work', 'Home', '🏠 Recipes and cooking ideas for the wee…']);
-    expect(options.map((option) => option.getAttribute('title'))).toEqual([null, null, `🏠 ${long}`]);
+    await fireEvent.focus(screen.getByRole('combobox', { name: 'Space' }));
+    expect(screen.getAllByRole('option').map((option) => option.getAttribute('title'))).toEqual(['💼 Work', 'Home', `🏠 ${long}`]);
     await fireEvent.input(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Taken' } });
     expect(screen.getByRole('alert')).toHaveTextContent('There\'s already a category called “Taken” in 🏠 Recipes and cooking ideas for the wee…');
   });
 
   it('starts on the given space, or the first one when it is gone', () => {
     const { unmount } = render(SessionForm, { ...props, spaceId: 's2' });
-    expect(screen.getByRole('combobox', { name: 'Space' })).toHaveValue('s2');
+    expect(screen.getByRole('combobox', { name: 'Space' })).toHaveValue('Home');
     unmount();
     render(SessionForm, { ...props, spaceId: 'deleted' });
-    expect(screen.getByRole('combobox', { name: 'Space' })).toHaveValue('s1');
+    expect(screen.getByRole('combobox', { name: 'Space' })).toHaveValue('💼 Work');
   });
 
   it('refuses the name of a category already in the picked space', async () => {
@@ -51,7 +57,7 @@ describe('SessionForm', () => {
     expect(onsave).not.toHaveBeenCalled();
 
     // Another space can have one called that, and Unsorted counts while the space has loose links.
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Space' }), { target: { value: 's2' } });
+    await pickSpace('home');
     expect(screen.queryByRole('alert')).toBeNull();
     await fireEvent.input(name, { target: { value: 'Unsorted' } });
     expect(screen.getByRole('alert')).toHaveTextContent('There\'s already a category called “Unsorted” in Home');
@@ -72,7 +78,7 @@ describe('SessionForm', () => {
   it('saves to the chosen space with the typed name, or the default name when it is cleared', async () => {
     const onsave = vi.fn();
     render(SessionForm, { ...props, onsave });
-    await fireEvent.change(screen.getByRole('combobox', { name: 'Space' }), { target: { value: 's2' } });
+    await pickSpace('home');
     await fireEvent.input(screen.getByRole('textbox', { name: 'Name' }), { target: { value: '  Taxes 2026 ' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Save tabs' }));
     expect(onsave).toHaveBeenLastCalledWith('s2', 'Taxes 2026');

@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from '@playwright/test';
-import { addBookmarks, expect, test, type Seed } from './fixtures';
+import { addBookmarks, expect, pick, test, type Seed } from './fixtures';
 
 const sample: Seed[] = [
   { title: '💼 Work', children: [{ title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }] }] },
@@ -40,7 +40,7 @@ test("saves the window's web pages as a category in the chosen space, and the ne
   const page = await popupWithTabs(context, dashboard, { allow: true });
   await page.getByRole('button', { name: 'All tabs' }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Release');
-  await page.getByRole('combobox', { name: 'Space' }).selectOption({ label: '🏠 Home' });
+  await pick(page, 'Space', 'Home');
   await page.getByRole('button', { name: 'Save tabs' }).click();
 
   await expect(page.getByRole('status')).toHaveText('Saved Release 2 bookmarks in 🏠 Home');
@@ -73,7 +73,7 @@ test('after saving tabs, Go to category opens Chickadee at the new category', as
   const page = await popupWithTabs(context, dashboard, { allow: true });
   await page.getByRole('button', { name: 'All tabs' }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Release');
-  await page.getByRole('combobox', { name: 'Space' }).selectOption({ label: '🏠 Home' });
+  await pick(page, 'Space', 'Home');
   await page.getByRole('button', { name: 'Save tabs' }).click();
 
   const opened = context.waitForEvent('page');
