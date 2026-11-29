@@ -106,7 +106,7 @@
     window.close();
   }
 
-  // Closing on its own fades the message out first. OK closes the popup at once.
+  // Closing on its own fades the message out first. Dismiss closes the popup at once.
   function fadeOut() {
     fading = true;
     setTimeout(() => window.close(), 150);
@@ -154,7 +154,7 @@
       <p class="place" title="in {saved.place}">in {saved.place}</p>
     </div>
     <div class="buttons">
-      <button onclick={() => window.close()}>OK</button>
+      <button onclick={() => window.close()}>Dismiss</button>
     </div>
     <!-- A line along the bottom that shrinks as the time runs out, like the new tab page's messages. -->
     <div class="countdown" class:paused style:animation-duration="{CLOSE_AFTER_MS}ms" aria-hidden="true"></div>

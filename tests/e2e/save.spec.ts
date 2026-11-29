@@ -47,7 +47,7 @@ test('a line along the bottom counts down, pausing while the pointer is over the
   await expect.poll(state).toBe('paused');
 });
 
-test('closes after 4 seconds once saved, or at once with OK', async ({ dashboard, popup }) => {
+test('closes after 4 seconds once saved, or at once with Dismiss', async ({ dashboard, popup }) => {
   await addBookmarks(dashboard, sample);
   const page = await popup(gitlab);
   await page.clock.install();
@@ -65,7 +65,7 @@ test('closes after 4 seconds once saved, or at once with OK', async ({ dashboard
   await again.getByRole('button', { name: 'Save' }).click();
   const closedAgain = again.waitForEvent('close');
   // A real click can fail when the page closes before Playwright's checks after it finish.
-  await again.getByRole('button', { name: 'OK' }).dispatchEvent('click');
+  await again.getByRole('button', { name: 'Dismiss' }).dispatchEvent('click');
   await closedAgain;
 });
 
