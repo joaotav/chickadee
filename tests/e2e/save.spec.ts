@@ -47,7 +47,7 @@ test('a line along the bottom counts down, pausing while the pointer is over the
   await expect.poll(state).toBe('paused');
 });
 
-test('closes after 4 seconds once saved, or at once with Dismiss', async ({ dashboard, popup }) => {
+test('closes after 6 seconds once saved, or at once with Dismiss', async ({ dashboard, popup }) => {
   await addBookmarks(dashboard, sample);
   const page = await popup(gitlab);
   await page.clock.install();
@@ -55,7 +55,7 @@ test('closes after 4 seconds once saved, or at once with Dismiss', async ({ dash
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('status')).toHaveText(/in 💼 Work › Repos/);
   await expect(page.getByRole('button', { name: 'This page' })).toHaveCount(0);
-  await page.clock.runFor(3900);
+  await page.clock.runFor(5900);
   expect(page.isClosed()).toBe(false);
   const closed = page.waitForEvent('close');
   await page.clock.runFor(300);

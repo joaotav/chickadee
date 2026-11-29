@@ -43,3 +43,21 @@ test('Chickadee opened at a category shows its space, opens its card and outline
   // The address is cleared, so reloading doesn't go there again.
   expect(new URL(page.url()).hash).toBe('');
 });
+
+test('after saving, Go to category opens Chickadee at the category the page went into', async ({ context, dashboard, popup }) => {
+  await addBookmarks(dashboard, [...sample, { title: 'Home', children: [{ title: 'Media', children: [] }] }]);
+  const page = await popup(gitlab);
+  await page.getByRole('combobox', { name: 'Category' }).selectOption({ label: 'Media' });
+  await page.getByRole('button', { name: 'Save' }).click();
+  const button = page.getByRole('button', { name: 'Go to category' });
+  await expect(button).toHaveAccessibleDescription('in Home › Media');
+
+  const opened = context.waitForEvent('page');
+  const closed = page.waitForEvent('close');
+  await button.dispatchEvent('click');
+  const chickadee = await opened;
+  await closed;
+  await expect(chickadee.getByRole('tab', { name: 'Home' })).toHaveAttribute('aria-selected', 'true');
+  await expect(chickadee.locator('.slot[aria-label="Media"]')).toHaveClass(/arrived/);
+  await expect(chickadee.getByRole('link', { name: 'Explore · GitLab' })).toBeVisible();
+});

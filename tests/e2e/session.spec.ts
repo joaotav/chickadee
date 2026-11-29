@@ -67,3 +67,19 @@ test('saves nothing when the permission is declined, and says so', async ({ cont
   expect(await childTitles(dashboard, ids['💼 Work']!)).toEqual(['Repos']);
   expect(await childTitles(dashboard, ids['🏠 Home']!)).toEqual([]);
 });
+
+test('after saving tabs, Go to category opens Chickadee at the new category', async ({ context, dashboard }) => {
+  await addBookmarks(dashboard, sample);
+  const page = await popupWithTabs(context, dashboard, { allow: true });
+  await page.getByRole('button', { name: 'All tabs' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Release');
+  await page.getByRole('combobox', { name: 'Space' }).selectOption({ label: '🏠 Home' });
+  await page.getByRole('button', { name: 'Save tabs' }).click();
+
+  const opened = context.waitForEvent('page');
+  // A real click can fail when the page closes before Playwright's checks after it finish.
+  await page.getByRole('button', { name: 'Go to category' }).dispatchEvent('click');
+  const chickadee = await opened;
+  await expect(chickadee.getByRole('tab', { name: '🏠 Home' })).toHaveAttribute('aria-selected', 'true');
+  await expect(chickadee.locator('.slot[aria-label="Release"]')).toHaveClass(/arrived/);
+});

@@ -297,7 +297,7 @@
   const ARRIVAL_MS = 4000;
   let arrivedId = $state<string | null>(null);
 
-  // Opened at a category, from the popup's "Take me there": shows its space, opens its card,
+  // Opened at a category, from the popup's "Go to category": shows its space, opens its card,
   // scrolls to it and outlines it for a moment. The address is cleared, so a reload stays put.
   async function arrive(categoryId: string) {
     history.replaceState(null, '', location.pathname);
