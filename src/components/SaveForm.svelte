@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { defaultTitle, joinEmoji, placesOf, shorten, toWebUrl, type Space } from '@/lib/tree';
+  import { defaultTitle, joinEmoji, placesOf, toWebUrl, type Space } from '@/lib/tree';
+  import PlacePicker, { type PickerGroup } from './PlacePicker.svelte';
 
   let {
     url: initialUrl,
@@ -13,20 +14,31 @@
     url: string;
     title: string;
     spaces: Space[];
-    /** The category selected at first. Without it, or if it no longer exists, the first one. */
+    /** The category chosen at first. Without it, or if it no longer exists, the first one. */
     categoryId: string | undefined;
     onsave: (categoryId: string, url: string, title: string) => void;
     oncancel: () => void;
   } = $props();
 
-  // Only spaces with categories can be picked from.
-  const groups = $derived(spaces.filter((space) => space.categories.length > 0));
+  // The categories by space. Spaces without categories are left out.
+  const groups = $derived<PickerGroup[]>(
+    spaces
+      .filter((space) => space.categories.length > 0)
+      .map((space) => ({
+        label: joinEmoji(space.emoji, space.name),
+        options: space.categories.map((category) => ({
+          id: category.id,
+          label: category.title,
+          place: joinEmoji(space.emoji, `${space.name} › ${category.title}`),
+        })),
+      })),
+  );
 
   let url = $state(untrack(() => initialUrl));
   let title = $state(untrack(() => initialTitle));
   let categoryId = $state(
     untrack(() => {
-      const ids = groups.flatMap((space) => space.categories.map((category) => category.id));
+      const ids = groups.flatMap((group) => group.options.map((option) => option.id));
       return initialCategoryId && ids.includes(initialCategoryId) ? initialCategoryId : ids[0]!;
     }),
   );
@@ -61,20 +73,7 @@
     <input bind:value={url} aria-invalid={message !== null} oninput={() => (message = null)} />
   </label>
   {#if message}<p class="message" role="alert">{message}</p>{/if}
-  <label>
-    <span>Category</span>
-    <select bind:value={categoryId}>
-      {#each groups as space (space.id)}
-        <!-- Long names are cut, since the browser's list grows as wide as its longest option. -->
-        <optgroup label={shorten(joinEmoji(space.emoji, space.name))}>
-          {#each space.categories as category (category.id)}
-            {@const label = shorten(category.title)}
-            <option value={category.id} title={label === category.title ? undefined : category.title}>{label}</option>
-          {/each}
-        </optgroup>
-      {/each}
-    </select>
-  </label>
+  <PlacePicker label="Category" {groups} bind:value={categoryId} />
   <div class="buttons">
     <button type="button" onclick={oncancel}>Cancel</button>
     <!-- Saving an already-saved page adds a second copy. -->
@@ -109,8 +108,7 @@
     color: var(--muted);
     font-size: 12px;
   }
-  input,
-  select {
+  input {
     width: 100%;
     height: 30px;
     padding: 0 8px;
@@ -121,8 +119,7 @@
     color: var(--fg);
     font: inherit;
   }
-  input:focus,
-  select:focus {
+  input:focus {
     border-color: var(--accent);
   }
   .message {

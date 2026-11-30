@@ -101,6 +101,9 @@ export function shorten(name: string, max = 40): string {
   return parts.length <= max ? name : `${parts.slice(0, max - 1).join('').trimEnd()}…`;
 }
 
+/** Text lowercased and without accents, for matching what's typed: "midia" finds "Mídia". */
+export const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 /** Whether two space or category names count as the same name: letter case doesn't matter. */
 export const sameName = (a: string, b: string) => a.trim().localeCompare(b.trim(), undefined, { sensitivity: 'accent' }) === 0;
 

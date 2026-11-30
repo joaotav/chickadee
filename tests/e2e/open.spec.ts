@@ -1,4 +1,4 @@
-import { addBookmarks, expect, test, type Seed } from './fixtures';
+import { addBookmarks, expect, pick, test, type Seed } from './fixtures';
 
 const sample: Seed[] = [{ title: '💼 Work', children: [{ title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }] }] }];
 
@@ -47,7 +47,7 @@ test('Chickadee opened at a category shows its space, opens its card and outline
 test('after saving, Go to category opens Chickadee at the category the page went into', async ({ context, dashboard, popup }) => {
   await addBookmarks(dashboard, [...sample, { title: 'Home', children: [{ title: 'Media', children: [] }] }]);
   const page = await popup(gitlab);
-  await page.getByRole('combobox', { name: 'Category' }).selectOption({ label: 'Media' });
+  await pick(page, 'Category', 'Media');
   await page.getByRole('button', { name: 'Save' }).click();
   const button = page.getByRole('button', { name: 'Go to category' });
   await expect(button).toHaveAccessibleDescription('in Home › Media');

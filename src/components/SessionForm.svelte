@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { sessionName } from '@/lib/session';
   import { joinEmoji, sameName, shorten, UNSORTED, type Space } from '@/lib/tree';
+  import PlacePicker, { type PickerGroup } from './PlacePicker.svelte';
 
   let {
     spaces,
@@ -24,6 +25,13 @@
   let picked = $state(untrack(() => (spaces.some((space) => space.id === spaceId) ? spaceId! : spaces[0]!.id)));
 
   const select = (input: HTMLInputElement) => input.select();
+
+  const spaceGroups = $derived<PickerGroup[]>([
+    {
+      label: null,
+      options: spaces.map((space) => ({ id: space.id, label: joinEmoji(space.emoji, space.name), place: joinEmoji(space.emoji, space.name) })),
+    },
+  ]);
 
   // A category already in the picked space with the typed name. Unsorted counts while the
   // space has loose links, as on the new tab page.
@@ -54,17 +62,7 @@
     <span>Name</span>
     <input bind:value={name} aria-invalid={clash !== undefined} {@attach select} />
   </label>
-  <label>
-    <span>Space</span>
-    <select bind:value={picked} aria-label="Space">
-      <!-- Long names are cut, since the browser's list grows as wide as its longest option. -->
-      {#each spaces as space (space.id)}
-        {@const full = joinEmoji(space.emoji, space.name)}
-        {@const label = shorten(full)}
-        <option value={space.id} title={label === full ? undefined : full}>{label}</option>
-      {/each}
-    </select>
-  </label>
+  <PlacePicker label="Space" groups={spaceGroups} bind:value={picked} />
   {#if clash !== undefined}
     <p class="message" role="alert">There's already a category called “{clash}” in <span class="space">{shorten(joinEmoji(space.emoji, space.name))}</span></p>
   {/if}
@@ -94,8 +92,7 @@
     color: var(--muted);
     font-size: 12px;
   }
-  input,
-  select {
+  input {
     height: 30px;
     padding: 0 8px;
     border: 1px solid var(--border);
@@ -105,8 +102,7 @@
     color: var(--fg);
     font: inherit;
   }
-  input:focus,
-  select:focus {
+  input:focus {
     border-color: var(--accent);
   }
   .message {

@@ -14,13 +14,11 @@
     /** Places the menu switches to when the item is chosen, with a search field above them. */
     places?: { groups: PlaceGroup[]; onpick: (id: string) => void };
   }
-
-  // Lowercase and without accents, so "midia" matches "Mídia".
-  const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 </script>
 
 <script lang="ts">
   import { tick } from 'svelte';
+  import { plain } from '@/lib/tree';
 
   let {
     label,

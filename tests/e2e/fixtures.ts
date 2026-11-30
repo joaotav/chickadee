@@ -72,6 +72,14 @@ export const test = base.extend<{
 
 export { expect };
 
+/** Picks a place in one of the popup's Category or Space boxes, by typing and pressing Enter. */
+export async function pick(page: Page, box: 'Category' | 'Space', text: string): Promise<void> {
+  const input = page.getByRole('combobox', { name: box });
+  await input.click();
+  await input.fill(text);
+  await input.press('Enter');
+}
+
 /**
  * Creates bookmarks inside `parentId` (the Workspace folder by default) through the real
  * bookmarks API, the same as adding them in the browser's bookmark manager. Returns the new

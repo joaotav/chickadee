@@ -6,6 +6,7 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Features
 
+- **Find a category by typing,** when saving from the toolbar popup. The **Category** box opens a list of your categories by space, and typing part of a category's or space's name narrows it, so there's no scrolling through dozens of them. **All tabs** finds its space the same way ([#100](https://github.com/joaotav/chickadee/issues/100))
 - **Open Chickadee from the toolbar popup,** with **Open the Chickadee app** at the top. It opens Chickadee in a new tab even when the browser's new tab page is set to something else ([#99](https://github.com/joaotav/chickadee/issues/99))
 - **Go straight to what you just saved,** with **Go to category** in the popup's "Saved" message. Chickadee opens on the category and outlines its card for a moment. The message now stays for 6 seconds instead of 4, to leave time for it ([#103](https://github.com/joaotav/chickadee/issues/103))
 - **Export and import your bookmarks,** from the new **Bookmarks** section of the settings panel, as a bookmarks file that browsers and other tools can read. Import works with files from Firefox, Chrome and most bookmark tools, merges spaces with the same name after asking, never changes what you have, and **Undo** removes what it added. The empty page offers it too, for bringing your links in from another browser ([#41](https://github.com/joaotav/chickadee/issues/41))
@@ -20,8 +21,9 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Bug fixes
 
+- **The popup's lists follow the theme.** The open **Category** and **Space** lists showed in the browser's own colors, like plain white in Rosé Pine Dawn. They're now drawn in the theme's colors ([#101](https://github.com/joaotav/chickadee/issues/101))
 - **Saving all tabs for the first time works in one go in Firefox.** Firefox's permission prompt opened hidden under the popup, and closing the popup to reach it lost the save. Now **Save tabs** closes the popup to show the prompt, and your tabs are saved as soon as you allow it, with the popup coming back to say so ([#105](https://github.com/joaotav/chickadee/issues/105))
-- **Long names no longer stretch the popup's lists across the screen.** In the **Category** and **Space** lists, names longer than 40 characters are cut with "…", and hovering one shows it whole ([#95](https://github.com/joaotav/chickadee/issues/95))
+- **Long names no longer stretch the popup's lists across the screen.** In the **Category** and **Space** lists, long names are cut with "…", and hovering one shows it whole ([#95](https://github.com/joaotav/chickadee/issues/95))
 
 ## 0.3.0 - 2026-11-22
 

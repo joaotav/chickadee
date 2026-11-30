@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { addBookmarks, expect, test, type Seed } from './fixtures';
+import { addBookmarks, expect, pick, test, type Seed } from './fixtures';
 
 const sample: Seed[] = [
   {
@@ -25,7 +25,7 @@ test('saves the current page into a category, and an open new tab shows it', asy
   await expect(page.getByRole('textbox', { name: 'URL' })).toHaveValue('https://gitlab.com/explore');
 
   await page.getByRole('textbox', { name: 'Title' }).fill('GitLab');
-  await page.getByRole('combobox', { name: 'Category' }).selectOption({ label: 'Docs' });
+  await pick(page, 'Category', 'Docs');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('status')).toHaveText('Saved GitLab in 💼 Work › Docs');
 
@@ -72,12 +72,12 @@ test('closes after 6 seconds once saved, or at once with Dismiss', async ({ dash
 test('opens on the last used category, and says where a page is already saved', async ({ dashboard, popup }) => {
   await addBookmarks(dashboard, sample);
   const first = await popup(gitlab);
-  await first.getByRole('combobox', { name: 'Category' }).selectOption({ label: 'Media' });
+  await pick(first, 'Category', 'Media');
   await first.getByRole('button', { name: 'Save' }).click();
   await expect(first.getByRole('status')).toHaveText(/in Home › Media/);
 
   const second = await popup({ url: 'https://github.com/', title: 'GitHub' });
-  await expect(second.getByRole('combobox', { name: 'Category' }).locator('option:checked')).toHaveText('Media');
+  await expect(second.getByRole('combobox', { name: 'Category' })).toHaveValue('Home › Media');
   await expect(second.getByText('Already in Work › Repos')).toBeVisible();
   await second.getByRole('button', { name: 'Save anyway' }).click();
   await expect(second.getByRole('status')).toHaveText(/in Home › Media/);
