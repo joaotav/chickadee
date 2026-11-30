@@ -21,6 +21,7 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Bug fixes
 
+- **Space tabs no longer jump when you switch spaces.** The selected tab widens to fit its ⋯ menu, which made the tabs after it jump into place. They now glide along with the sliding highlight ([#114](https://github.com/joaotav/chickadee/issues/114))
 - **The popup's lists follow the theme.** The open **Category** and **Space** lists showed in the browser's own colors, like plain white in Rosé Pine Dawn. They're now drawn in the theme's colors ([#101](https://github.com/joaotav/chickadee/issues/101))
 - **Saving all tabs for the first time works in one go in Firefox.** Firefox's permission prompt opened hidden under the popup, and closing the popup to reach it lost the save. Now **Save tabs** closes the popup to show the prompt, and your tabs are saved as soon as you allow it, with the popup coming back to say so ([#105](https://github.com/joaotav/chickadee/issues/105))
 - **Long names no longer stretch the popup's lists across the screen.** In the **Category** and **Space** lists, long names are cut with "…", and hovering one shows it whole ([#95](https://github.com/joaotav/chickadee/issues/95))
