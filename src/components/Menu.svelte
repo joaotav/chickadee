@@ -25,6 +25,7 @@
     items,
     align = 'right',
     text,
+    vertical = false,
   }: {
     label: string;
     items: MenuItem[];
@@ -32,6 +33,8 @@
     text?: string;
     /** Which edge of the button the list lines up with. Left suits a button near the left of the page. */
     align?: 'left' | 'right';
+    /** PROTOTYPE (#114): ⋮ instead of ⋯, in a narrower button. */
+    vertical?: boolean;
   } = $props();
 
   let open = $state(false);
@@ -130,9 +133,11 @@
 <svelte:window onclick={onWindowClick} onkeydown={onWindowKeydown} />
 
 <div class="menu" class:open bind:this={root}>
-  <button class="toggle" class:text aria-label={label} aria-expanded={open} bind:this={toggleButton} onclick={() => (open = !open)}>
+  <button class="toggle" class:text class:vertical aria-label={label} aria-expanded={open} bind:this={toggleButton} onclick={() => (open = !open)}>
     {#if text}
       {text}
+    {:else if vertical}
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.5" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="8" cy="12.5" r="1.3" /></svg>
     {:else}
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="12.5" cy="8" r="1.3" /></svg>
     {/if}
@@ -198,6 +203,9 @@
     height: 22px;
     border-radius: 5px;
     color: var(--muted);
+  }
+  .toggle.vertical {
+    width: 18px;
   }
   .toggle.text {
     width: auto;

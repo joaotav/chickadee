@@ -10,6 +10,9 @@
   import { readFile, toHtml, type BookmarksFile } from '@/lib/bookmarks-file';
   import SpaceForm from '@/components/SpaceForm.svelte';
   import SpaceTabs from '@/components/SpaceTabs.svelte';
+  import Menu from '@/components/Menu.svelte';
+  import PrototypeSwitcher from '@/components/PrototypeSwitcher.svelte';
+  import { proto } from '@/lib/prototype.svelte';
   import Toast from '@/components/Toast.svelte';
   import type { PlaceGroup } from '@/components/Menu.svelte';
   import { create, getWorkspace, move, position, subscribe, update } from '@/lib/bookmarks';
@@ -356,6 +359,19 @@
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
         </button>
       {/if}
+      <!-- PROTOTYPE (#114): one menu for the selected space, by the + button. -->
+      {#if proto.variant === 'end' && active && isRealSpace(active)}
+        {@const tab = () => document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')!}
+        <Menu
+          label="Actions for space {active.name}"
+          align="left"
+          vertical
+          items={[
+            { label: `Rename ${joinEmoji(active.emoji, active.name)}`, onselect: () => openUnderTab('rename', tab()) },
+            { label: `Delete ${joinEmoji(active.emoji, active.name)}`, onselect: () => openUnderTab('delete', tab()), danger: true },
+          ]}
+        />
+      {/if}
       {#if spaceForm}
         <div class="popover" style:left="{spaceForm === 'new' ? 0 : tabOffset}px">
           {#if spaceForm === 'delete'}
@@ -471,6 +487,11 @@
     </div>
   {/if}
 </main>
+
+<!-- PROTOTYPE: switches between the space tab menu variants (#114). -->
+{#if import.meta.env.DEV}
+  <PrototypeSwitcher />
+{/if}
 
 {#if toast}
   <!-- Keyed, so a new delete restarts the countdown. -->

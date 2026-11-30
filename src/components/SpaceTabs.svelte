@@ -5,6 +5,7 @@
   import Menu from '@/components/Menu.svelte';
   import { fitTabs } from '@/lib/fit';
   import { joinEmoji, type Space } from '@/lib/tree';
+  import { proto } from '@/lib/prototype.svelte';
 
   let {
     spaces,
@@ -36,6 +37,10 @@
   // Only the selected space's tab has a ⋯ menu, so it's clear which space the menu changes.
   // Unsorted has none.
   const selected = $derived(ordered.find((space) => space.id === activeId && space.id !== unsortedId));
+  // PROTOTYPE (#114): which tab gets room for the menu, and whether the menu is on the tab.
+  const widens = (space: Space) => (proto.variant === 'current' || proto.variant === 'animated') && space.id === selected?.id;
+  const roomy = $derived(proto.variant === 'padding');
+  const reserved = $derived(proto.variant === 'reserved' || proto.variant === 'equal');
 
   // The tabs that fit are shown, always with the selected one, and the rest are listed in a
   // menu. A hidden copy of every tab gives their full widths. Until that and the room are
@@ -46,10 +51,12 @@
   // The gap between tabs, and the track's padding and border.
   const GAP = 2;
   const PAD = 8;
+  // PROTOTYPE (#114): every tab as wide as the widest.
+  const equalWidth = $derived(proto.variant === 'equal' ? Math.max(0, ...ordered.map((space) => widths[space.id] ?? 0)) : 0);
   const shown = $derived.by(() => {
     if (!(MORE in widths) || room <= 0) return new Set(ordered.map((space) => space.id));
     const fit = fitTabs(
-      ordered.map((space) => widths[space.id] ?? 0),
+      ordered.map((space) => equalWidth || (widths[space.id] ?? 0)),
       ordered.findIndex((space) => space.id === activeId),
       room - PAD,
       widths[MORE]! + GAP,
@@ -70,6 +77,7 @@
   $effect(() => {
     void ordered;
     void selected;
+    void proto.variant;
     measureWidths();
   });
 
@@ -101,6 +109,21 @@
   function measure() {
     const tab = track && selectedTab();
     if (!tab) return;
+    // PROTOTYPE (#114): the tabs are still growing or shrinking, so the pill goes to where
+    // they end up, worked out from their full widths.
+    if (proto.variant === 'animated' && MORE in widths) {
+      const ids = [...track.querySelectorAll<HTMLElement>('[role="tab"]')].map((el) => el.dataset.id!);
+      let left = track.querySelector<HTMLElement>('[role="tab"]')!.offsetLeft;
+      for (const id of ids) {
+        if (id === activeId) {
+          indicator = { left, width: widths[id]! };
+          break;
+        }
+        left += widths[id]! + GAP;
+      }
+      if (!animated) requestAnimationFrame(() => (animated = true));
+      return;
+    }
     indicator = { left: tab.offsetLeft, width: tab.offsetWidth };
     if (!animated) requestAnimationFrame(() => (animated = true));
   }
@@ -111,6 +134,8 @@
     void activeId;
     void spaces;
     void movable;
+    void proto.variant;
+    void widths;
     measure();
   });
 
@@ -130,7 +155,7 @@
   <div class="measurer" aria-hidden="true">
     <div class="row" bind:this={measurer}>
       {#each ordered as space (space.id)}
-        <span class="tab" class:with-menu={space.id === selected?.id} data-id={space.id}>{@render label(space)}</span>
+        <span class="tab" class:with-menu={widens(space)} class:roomy class:reserved data-id={space.id}>{@render label(space)}</span>
       {/each}
       <span class="more" data-id={MORE}>{ordered.length} more ▾</span>
     </div>
@@ -162,7 +187,12 @@
           class="tab"
           role="tab"
           aria-selected={space.id === activeId}
-          class:with-menu={space.id === selected?.id}
+          class:with-menu={widens(space)}
+          class:roomy
+          class:reserved
+          class:grows={proto.variant === 'animated'}
+          data-id={space.id}
+          style:width={equalWidth ? `${equalWidth}px` : undefined}
           onclick={() => onselect(space.id)}
           onmouseenter={(event) => showCutName(event, space)}
           animate:flip={{ duration: FLIP_MS }}
@@ -172,7 +202,14 @@
       {/each}
     </div>
     {#if unsorted && shown.has(unsorted.id)}
-      <button class="tab" role="tab" aria-selected={unsorted.id === activeId} onclick={() => onselect(unsorted.id)}>
+      <button
+        class="tab"
+        class:roomy
+        class:reserved
+        data-id={unsorted.id}
+        style:width={equalWidth ? `${equalWidth}px` : undefined}
+        role="tab"
+        aria-selected={unsorted.id === activeId} onclick={() => onselect(unsorted.id)}>
         {@render label(unsorted)}
       </button>
     {/if}
@@ -187,11 +224,12 @@
   <!-- Outside the tab list, so the list holds only tabs and each tab stays one element that can
        be dragged. It sits over the end of the selected tab, which leaves room for it, and slides
        along with the pill. -->
-  {#if selected}
-    <div class="tab-menu" class:animated style:transform="translateX({indicator.left + indicator.width}px)">
+  {#if selected && proto.variant !== 'end'}
+    <div class="tab-menu" class:animated class:roomy class:on-hover={proto.variant === 'hover'} style:transform="translateX({indicator.left + indicator.width}px)">
       <Menu
         label="Actions for space {selected.name}"
         align="left"
+        vertical={roomy}
         items={[
           { label: 'Rename', onselect: () => onrename(selectedTab()) },
           { label: 'Delete', onselect: () => ondelete(selectedTab()), danger: true },
@@ -274,6 +312,38 @@
     position: absolute;
     top: 7px;
     left: -28px;
+  }
+  /* PROTOTYPE (#114): 10px more on the right of every tab, where the ⋮ fits, 3px in from the
+     pill's edge. */
+  .tab.roomy {
+    padding-right: 24px;
+  }
+  .tab-menu.roomy {
+    left: -21px;
+  }
+  .tab.reserved {
+    padding-right: 34px;
+  }
+  .tab.grows {
+    transition:
+      color 0.15s,
+      padding-right 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  /* Shown while the selected tab or the menu is hovered, focused or open, with the end of the
+     name fading under it. */
+  .tab-menu.on-hover {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .track:has(.tab[aria-selected='true']:hover) .tab-menu.on-hover,
+  .tab-menu.on-hover:hover,
+  .tab-menu.on-hover:focus-within,
+  .tab-menu.on-hover:has(:global(.open)) {
+    opacity: 1;
+  }
+  .track:has(.tab-menu.on-hover:hover, .tab-menu.on-hover:focus-within, .tab-menu.on-hover :global(.open), .tab[aria-selected='true']:hover)
+    .tab[aria-selected='true'] {
+    mask-image: linear-gradient(to left, transparent 30px, #000 46px);
   }
   .tab-menu.animated {
     transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
