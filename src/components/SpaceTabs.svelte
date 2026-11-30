@@ -49,10 +49,10 @@
   const shown = $derived.by(() => {
     if (!(MORE in widths) || room <= 0) return new Set(ordered.map((space) => space.id));
     const fit = fitTabs(
-      ordered.map((space) => widths[space.id] ?? 0),
+      ordered.map((space) => Math.ceil(widths[space.id] ?? 0)),
       ordered.findIndex((space) => space.id === activeId),
       room - PAD,
-      widths[MORE]! + GAP,
+      Math.ceil(widths[MORE]!) + GAP,
       GAP,
     );
     return new Set(fit.map((index) => ordered[index]!.id));
@@ -61,7 +61,7 @@
 
   function measureWidths() {
     widths = Object.fromEntries(
-      [...measurer.children].map((child) => [(child as HTMLElement).dataset.id!, Math.ceil(child.getBoundingClientRect().width)]),
+      [...measurer.children].map((child) => [(child as HTMLElement).dataset.id!, child.getBoundingClientRect().width]),
     );
   }
 
@@ -98,10 +98,19 @@
   // Off for the first measurement, so the pill appears in place instead of sliding in from the left.
   let animated = $state(false);
 
+  // The tabs grow or shrink for the selected one's ⋯ over the same time the pill slides, so the
+  // pill goes where the selected tab ends up: after the full widths of the tabs before it.
   function measure() {
     const tab = track && selectedTab();
     if (!tab) return;
-    indicator = { left: tab.offsetLeft, width: tab.offsetWidth };
+    const tabs = [...track.querySelectorAll<HTMLElement>('.tablist [role="tab"]')];
+    const ids = tabs.slice(0, tabs.indexOf(tab) + 1).map((each) => each.dataset.id!);
+    if (ids.every((id) => id in widths)) {
+      const left = tabs[0]!.offsetLeft + ids.slice(0, -1).reduce((sum, id) => sum + widths[id]! + GAP, 0);
+      indicator = { left, width: widths[tab.dataset.id!]! };
+    } else {
+      indicator = { left: tab.offsetLeft, width: tab.offsetWidth };
+    }
     if (!animated) requestAnimationFrame(() => (animated = true));
   }
 
@@ -111,6 +120,7 @@
     void activeId;
     void spaces;
     void movable;
+    void widths;
     measure();
   });
 
@@ -163,6 +173,7 @@
           role="tab"
           aria-selected={space.id === activeId}
           class:with-menu={space.id === selected?.id}
+          data-id={space.id}
           onclick={() => onselect(space.id)}
           onmouseenter={(event) => showCutName(event, space)}
           animate:flip={{ duration: FLIP_MS }}
@@ -172,7 +183,7 @@
       {/each}
     </div>
     {#if unsorted && shown.has(unsorted.id)}
-      <button class="tab" role="tab" aria-selected={unsorted.id === activeId} onclick={() => onselect(unsorted.id)}>
+      <button class="tab" role="tab" data-id={unsorted.id} aria-selected={unsorted.id === activeId} onclick={() => onselect(unsorted.id)}>
         {@render label(unsorted)}
       </button>
     {/if}
@@ -268,6 +279,17 @@
   }
   .tab.with-menu {
     padding-right: 34px;
+  }
+  /* Only the tabs shown, not the copies measured. */
+  .tablist .tab {
+    transition:
+      color 0.15s,
+      padding-right 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tablist .tab {
+      transition: color 0.15s;
+    }
   }
   /* Its right edge lines up with the pill's, less the room left for it in the tab. */
   .tab-menu {
