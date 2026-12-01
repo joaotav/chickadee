@@ -4,26 +4,30 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ## Unreleased
 
+## 0.4.0 - 2026-11-30
+
+Export and import your bookmarks, find a category by typing when saving, go straight from the popup to what you just saved, spot links saved more than once, and pick from five new themes.
+
 ### Features
 
+- **Export and import your bookmarks,** from the new **Bookmarks** section of the settings panel, as a bookmarks file that browsers and other tools can read. Import works with files from Firefox, Chrome and most bookmark tools, merges spaces with the same name after asking, never changes what you have, and **Undo** removes what it added. The empty page offers it too, for bringing your links in from another browser ([#41](https://github.com/joaotav/chickadee/issues/41))
 - **Find a category by typing,** when saving from the toolbar popup. The **Category** box opens a list of your categories by space, and typing part of a category's or space's name narrows it, so there's no scrolling through dozens of them. **All tabs** finds its space the same way ([#100](https://github.com/joaotav/chickadee/issues/100))
 - **Open Chickadee from the toolbar popup,** with **Open the Chickadee app** at the top. It opens Chickadee in a new tab even when the browser's new tab page is set to something else ([#99](https://github.com/joaotav/chickadee/issues/99))
 - **Go straight to what you just saved,** with **Go to category** in the popup's "Saved" message. Chickadee opens on the category and outlines its card for a moment. The message now stays for 6 seconds instead of 4, to leave time for it ([#103](https://github.com/joaotav/chickadee/issues/103))
-- **Export and import your bookmarks,** from the new **Bookmarks** section of the settings panel, as a bookmarks file that browsers and other tools can read. Import works with files from Firefox, Chrome and most bookmark tools, merges spaces with the same name after asking, never changes what you have, and **Undo** removes what it added. The empty page offers it too, for bringing your links in from another browser ([#41](https://github.com/joaotav/chickadee/issues/41))
 
 ### Improvements
 
 - **Five new themes:** Neutral light, a plain light theme to match Neutral dark, Solarized Light, Nord, Gruvbox Dark and Everforest Dark. Settings lists the dark themes first, then the light ones. Tokyo Night is gone, being very close to Neutral dark, and if you used it, Chickadee switches to Neutral dark. Every theme's text is also a little easier on the eyes: secondary text, like URLs and counts, is easier to read, and the brightest text is softer ([#104](https://github.com/joaotav/chickadee/issues/104))
-- **Messages say Dismiss instead of OK,** in the popup and on the new tab page, since the button only closes the message ([#103](https://github.com/joaotav/chickadee/issues/103))
-- **Edit a bookmark's title and URL in one form,** from **Edit bookmark** in its **⋯** menu, which replaces **Rename** and **Edit URL**. The form is the same as **+ Add bookmark** ([#82](https://github.com/joaotav/chickadee/issues/82))
-- **Spaces, and categories in the same space, can't share a name.** **New space**, **Rename space**, **+ New category**, a category's **Rename** and the popup's **All tabs** say so when a name is taken, ignoring the space's icon and letter case. Moving a category to a space that already has one with its name asks to merge them, and **Undo** splits them again ([#92](https://github.com/joaotav/chickadee/issues/92))
 - **Links saved more than once are marked,** with a red warning sign. Clicking it lists the other places the link is saved in, so you can delete the copies you don't need. Turn the marks off in the settings panel, under **Links saved more than once** ([#45](https://github.com/joaotav/chickadee/issues/45))
+- **Spaces, and categories in the same space, can't share a name.** **New space**, **Rename space**, **+ New category**, a category's **Rename** and the popup's **All tabs** say so when a name is taken, ignoring the space's icon and letter case. Moving a category to a space that already has one with its name asks to merge them, and **Undo** splits them again ([#92](https://github.com/joaotav/chickadee/issues/92))
+- **Edit a bookmark's title and URL in one form,** from **Edit bookmark** in its **⋯** menu, which replaces **Rename** and **Edit URL**. The form is the same as **+ Add bookmark** ([#82](https://github.com/joaotav/chickadee/issues/82))
+- **Messages say Dismiss instead of OK,** in the popup and on the new tab page, since the button only closes the message ([#103](https://github.com/joaotav/chickadee/issues/103))
 
 ### Bug fixes
 
+- **Saving all tabs for the first time works in one go in Firefox.** Firefox's permission prompt opened hidden under the popup, and closing the popup to reach it lost the save. Now **Save tabs** closes the popup to show the prompt, and your tabs are saved as soon as you allow it, with the popup coming back to say so ([#105](https://github.com/joaotav/chickadee/issues/105))
 - **Space tabs no longer jump when you switch spaces.** The selected tab widens to fit its ⋯ menu, which made the tabs after it jump into place. They now glide along with the sliding highlight ([#114](https://github.com/joaotav/chickadee/issues/114))
 - **The popup's lists follow the theme.** The open **Category** and **Space** lists showed in the browser's own colors, like plain white in Rosé Pine Dawn. They're now drawn in the theme's colors ([#101](https://github.com/joaotav/chickadee/issues/101))
-- **Saving all tabs for the first time works in one go in Firefox.** Firefox's permission prompt opened hidden under the popup, and closing the popup to reach it lost the save. Now **Save tabs** closes the popup to show the prompt, and your tabs are saved as soon as you allow it, with the popup coming back to say so ([#105](https://github.com/joaotav/chickadee/issues/105))
 - **Long names no longer stretch the popup's lists across the screen.** In the **Category** and **Space** lists, long names are cut with "…", and hovering one shows it whole ([#95](https://github.com/joaotav/chickadee/issues/95))
 
 ## 0.3.0 - 2026-11-22
