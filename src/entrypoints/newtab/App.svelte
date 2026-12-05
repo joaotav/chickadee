@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { dragHandleZone, setKeyboardDragTrigger, type DndEvent } from 'svelte-dnd-action';
   import { flip } from 'svelte/animate';
+  import { prefersReducedMotion } from 'svelte/motion';
   import CategoryCard from '@/components/CategoryCard.svelte';
   import DeleteSpace from '@/components/DeleteSpace.svelte';
   import NewCategory from '@/components/NewCategory.svelte';
@@ -83,7 +84,8 @@
   // moved, the "Unsorted" card stays first and the new category button last.
   type Card = { id: string; category?: Category };
   const NEW_CATEGORY = 'new-category';
-  const FLIP_MS = 150;
+  // With reduced motion, the cards jump to their new order instead of sliding.
+  const flipMs = $derived(prefersReducedMotion.current ? 0 : 150);
   let cards = $derived<Card[]>(
     active
       ? [
@@ -415,7 +417,7 @@
       use:dragHandleZone={{
         items: cards,
         type: 'category',
-        flipDurationMs: FLIP_MS,
+        flipDurationMs: flipMs,
         zoneTabIndex: -1,
         dropTargetStyle: {},
         useCursorForDetection: true,
@@ -424,7 +426,7 @@
       onfinalize={dropCard}
     >
       {#each cards as card (card.id)}
-        <div class="slot" class:arrived={card.id === arrivedId} aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: FLIP_MS }}>
+        <div class="slot" class:arrived={card.id === arrivedId} aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: flipMs }}>
           {#if card.category}
             {@const category = card.category}
             <CategoryCard

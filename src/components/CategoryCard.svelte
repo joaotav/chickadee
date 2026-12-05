@@ -1,6 +1,7 @@
 <script lang="ts">
   import { dragHandleZone, type DndEvent } from 'svelte-dnd-action';
   import { flip } from 'svelte/animate';
+  import { prefersReducedMotion } from 'svelte/motion';
   import { slide } from 'svelte/transition';
   import { outside } from '@/lib/outside';
   import { sameName, type Link } from '@/lib/tree';
@@ -71,7 +72,8 @@
   // Follows the dragged link around, until the move is saved and the links come back from
   // the browser.
   let rows = $derived(links);
-  const FLIP_MS = 150;
+  // With reduced motion, links jump to their new order and the card opens or closes at once.
+  const motionMs = $derived(prefersReducedMotion.current ? 0 : 150);
 
   function drop({ detail }: CustomEvent<DndEvent<Link>>) {
     rows = detail.items;
@@ -201,14 +203,14 @@
     </div>
   {/if}
   {#if !collapsed}
-    <div id="links-{id}" class="body" transition:slide={{ duration: 150 }}>
+    <div id="links-{id}" class="body" transition:slide={{ duration: motionMs }}>
       <div class="links">
         <ul
           aria-label="Links in {title}"
           use:dragHandleZone={{
             items: rows,
             type: 'link',
-            flipDurationMs: FLIP_MS,
+            flipDurationMs: motionMs,
             zoneTabIndex: -1,
             dropTargetStyle: {},
             useCursorForDetection: true,
@@ -217,7 +219,7 @@
           onfinalize={drop}
         >
           {#each rows as link (link.id)}
-            <li aria-label={link.title} animate:flip={{ duration: FLIP_MS }}>
+            <li aria-label={link.title} animate:flip={{ duration: motionMs }}>
               <LinkItem
                 {link}
                 onupdate={(changes) => onupdatelink(link.id, changes)}
@@ -326,6 +328,11 @@
   }
   .collapsed .chevron svg {
     transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chevron svg {
+      transition: none;
+    }
   }
   button:hover .chevron {
     background: var(--row-hover);
