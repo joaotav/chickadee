@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { dndzone, type DndEvent } from 'svelte-dnd-action';
   import { flip } from 'svelte/animate';
+  import { prefersReducedMotion } from 'svelte/motion';
   import Menu from '@/components/Menu.svelte';
   import { fitTabs } from '@/lib/fit';
   import { joinEmoji, type Space } from '@/lib/tree';
@@ -76,7 +77,8 @@
   // Follows the dragged tab around, until the move is saved and the spaces come back from
   // the browser. Only the tabs shown can be dragged.
   let movable = $derived(ordered.filter((space) => space.id !== unsortedId && shown.has(space.id)));
-  const FLIP_MS = 150;
+  // With reduced motion, the tabs jump to their new order instead of sliding.
+  const flipMs = $derived(prefersReducedMotion.current ? 0 : 150);
 
   function drop({ detail }: CustomEvent<DndEvent<Space>>) {
     movable = detail.items;
@@ -158,7 +160,7 @@
       use:dndzone={{
         items: movable,
         type: 'space',
-        flipDurationMs: FLIP_MS,
+        flipDurationMs: flipMs,
         zoneTabIndex: -1,
         dropTargetStyle: {},
         autoAriaDisabled: true,
@@ -176,7 +178,7 @@
           data-id={space.id}
           onclick={() => onselect(space.id)}
           onmouseenter={(event) => showCutName(event, space)}
-          animate:flip={{ duration: FLIP_MS }}
+          animate:flip={{ duration: flipMs }}
         >
           {@render label(space)}
         </button>
@@ -290,6 +292,9 @@
     .tablist .tab {
       transition: color 0.15s;
     }
+    .indicator.animated {
+      transition: none;
+    }
   }
   /* Its right edge lines up with the pill's, less the room left for it in the tab. */
   .tab-menu {
@@ -299,6 +304,11 @@
   }
   .tab-menu.animated {
     transition: transform 0.25s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tab-menu.animated {
+      transition: none;
+    }
   }
   .tab:hover,
   .tab[aria-selected='true'] {

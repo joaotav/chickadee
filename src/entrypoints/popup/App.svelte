@@ -54,7 +54,7 @@
       if (session) showSession(session);
       if (await hasTabs()) tabCount = (await windowPages()).length;
     } catch (err) {
-      error = err instanceof Error ? err.message : String(err);
+      error = `Couldn't load your bookmarks: ${err instanceof Error ? err.message : String(err)}`;
     }
   });
 
@@ -66,7 +66,7 @@
     try {
       await savePage(categoryId, { url, title, ...(icon && { favIconUrl: icon }) });
     } catch (err) {
-      error = err instanceof Error ? err.message : String(err);
+      error = `Couldn't save: ${err instanceof Error ? err.message : String(err)}`;
       return;
     }
     const space = spaces.find((space) => space.categories.some((category) => category.id === categoryId))!;
@@ -106,7 +106,7 @@
     try {
       categoryId = await saveSession(spaceId, name, pages);
     } catch (err) {
-      error = err instanceof Error ? err.message : String(err);
+      error = `Couldn't save: ${err instanceof Error ? err.message : String(err)}`;
       return;
     }
     const space = loaded!.spaces.find((space) => space.id === spaceId)!;
@@ -157,7 +157,7 @@
     <p class="notice warn">{notice}</p>
   {/if}
   {#if error}
-    <p class="notice">Couldn't save: {error}</p>
+    <p class="notice">{error}</p>
   {:else if saved}
     {@const categoryId = saved.categoryId}
     <div class="saved" role="status">

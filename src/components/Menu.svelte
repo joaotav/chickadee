@@ -119,6 +119,12 @@
     if (open && !event.composedPath().includes(root)) open = false;
   }
 
+  // Tabbing out of the menu closes it. A focused item that goes away, like one replaced by the
+  // places, leaves without a new target, and keeps it open.
+  function onFocusout(event: FocusEvent) {
+    if (open && event.relatedTarget && !root.contains(event.relatedTarget as Node)) open = false;
+  }
+
   function onWindowKeydown(event: KeyboardEvent) {
     if (open && event.key === 'Escape') {
       open = false;
@@ -129,7 +135,7 @@
 
 <svelte:window onclick={onWindowClick} onkeydown={onWindowKeydown} />
 
-<div class="menu" class:open bind:this={root}>
+<div class="menu" class:open bind:this={root} onfocusout={onFocusout}>
   <button class="toggle" class:text aria-label={label} aria-expanded={open} bind:this={toggleButton} onclick={() => (open = !open)}>
     {#if text}
       {text}
@@ -190,6 +196,11 @@
   .menu {
     position: relative;
     flex: none;
+  }
+  /* Above what comes after it, also while the button fades in, which would otherwise draw
+     the list under the rows below. */
+  .menu.open {
+    z-index: 20;
   }
   .toggle {
     display: grid;

@@ -70,11 +70,13 @@
   .open {
     width: 100%;
     padding: 2px 4px;
+    border-radius: 6px;
     color: var(--muted);
     font-weight: 600;
     text-align: left;
   }
   .open:hover {
+    background: var(--row);
     color: var(--fg);
   }
   /* The same form as + Add bookmark. */

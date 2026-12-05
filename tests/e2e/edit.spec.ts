@@ -110,9 +110,12 @@ test('creates a category and adds links to it', async ({ dashboard }) => {
 test('refuses to add an address that is not a web page', async ({ dashboard }) => {
   await addBookmarks(dashboard, [{ title: 'Work', children: [{ title: 'Repos', children: [] }] }]);
   await dashboard.getByRole('button', { name: '+ Add bookmark' }).click();
-  await dashboard.getByRole('textbox', { name: 'URL' }).fill('javascript:alert(1)');
-  await dashboard.keyboard.press('Enter');
-  await expect(dashboard.getByText('Enter a web address, like example.com')).toHaveRole('alert');
+  // Chrome's address parser escapes spaces in a host name, where the standard refuses it.
+  for (const url of ['javascript:alert(1)', 'not a url']) {
+    await dashboard.getByRole('textbox', { name: 'URL' }).fill(url);
+    await dashboard.keyboard.press('Enter');
+    await expect(dashboard.getByText('Enter a web address, like example.com')).toHaveRole('alert');
+  }
   await dashboard.keyboard.press('Escape');
   await expect(dashboard.getByRole('textbox', { name: 'URL' })).toBeHidden();
   await expect(dashboard.getByRole('link')).toHaveCount(0);
