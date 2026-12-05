@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultTitle, joinEmoji, otherCopies, placesOf, sameName, shorten, splitEmoji, toSpaces, toWebUrl, UNSORTED } from '@/lib/tree';
+import { defaultTitle, joinEmoji, keepUnchanged, otherCopies, placesOf, sameName, shorten, splitEmoji, toSpaces, toWebUrl, UNSORTED } from '@/lib/tree';
 import { folder, link, separator } from '../fixtures/trees';
 
 describe('splitEmoji', () => {
@@ -156,6 +156,44 @@ describe('sameName', () => {
   it('tells apart names that differ in letters or accents', () => {
     expect(sameName('Work', 'Works')).toBe(false);
     expect(sameName('Café', 'Cafe')).toBe(false);
+  });
+});
+
+describe('keepUnchanged', () => {
+  const read = (title = 'Gmail', url = 'https://mail.google.com', icons = new Map<string, string>()) =>
+    toSpaces(
+      folder('w', 'Workspace', [
+        folder('s1', 'Work', [link('loose', 'Loose', 'https://example.com/'), folder('c1', 'Daily', [link('l1', title, url)]), folder('c2', 'Repos', [link('l2', 'GitHub', 'https://github.com/')])]),
+      ]),
+      icons,
+    );
+
+  it('keeps the link lists that are the same as before, so their cards stay as they are', () => {
+    const before = read();
+    const after = keepUnchanged(read(), before);
+    expect(after[0]!.unsorted).toBe(before[0]!.unsorted);
+    expect(after[0]!.categories[0]).toBe(before[0]!.categories[0]);
+    expect(after[0]!.categories[1]).toBe(before[0]!.categories[1]);
+  });
+
+  it('takes the new list where a link changed its title, address or icon', () => {
+    const before = read();
+    for (const after of [read('Mail'), read('Gmail', 'https://gmail.com'), read('Gmail', 'https://mail.google.com', new Map([['l1', 'data:image/png;base64,AA']]))]) {
+      const kept = keepUnchanged(after, before);
+      expect(kept[0]!.categories[0]).toBe(after[0]!.categories[0]);
+      expect(kept[0]!.categories[1]).toBe(before[0]!.categories[1]);
+    }
+  });
+
+  it('takes the new category where links were added or its name changed', () => {
+    const before = read();
+    const after = read();
+    after[0]!.categories[1]!.links.push({ id: 'l3', title: 'GitLab', url: 'https://gitlab.com/', openable: true });
+    after[0]!.categories[0]!.title = 'Today';
+    const kept = keepUnchanged(after, before);
+    expect(kept[0]!.categories[1]!.links.map((link) => link.id)).toEqual(['l2', 'l3']);
+    expect(kept[0]!.categories[0]!.title).toBe('Today');
+    expect(keepUnchanged(after, null)).toBe(after);
   });
 });
 

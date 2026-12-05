@@ -131,9 +131,19 @@
       toggleButton.focus();
     }
   }
-</script>
 
-<svelte:window onclick={onWindowClick} onkeydown={onWindowKeydown} />
+  // Listens on the window only while open. Every link has a menu, and thousands of closed ones
+  // listening made showing and leaving a big space slow.
+  $effect(() => {
+    if (!open) return;
+    addEventListener('click', onWindowClick);
+    addEventListener('keydown', onWindowKeydown);
+    return () => {
+      removeEventListener('click', onWindowClick);
+      removeEventListener('keydown', onWindowKeydown);
+    };
+  });
+</script>
 
 <div class="menu" class:open bind:this={root} onfocusout={onFocusout}>
   <button class="toggle" class:text aria-label={label} aria-expanded={open} bind:this={toggleButton} onclick={() => (open = !open)}>

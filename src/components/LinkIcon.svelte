@@ -9,8 +9,9 @@
   let failed = $state(false);
 </script>
 
+<!-- Lazy, so a space with many links doesn't wait for the icons far below the screen. -->
 {#if icon && !failed}
-  <img class="icon" src={icon} alt="" onerror={() => (failed = true)} />
+  <img class="icon" src={icon} alt="" loading="lazy" decoding="async" onerror={() => (failed = true)} />
 {:else}
   <span class="icon tile" style:--hue={tile.hue}>{tile.letter}</span>
 {/if}

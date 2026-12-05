@@ -141,9 +141,6 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-  .row > :global(.grip svg) {
-    visibility: hidden;
-  }
   .row > :global(.menu:not(.open) .toggle:not(:hover)) {
     background: var(--row-hover);
   }
