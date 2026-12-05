@@ -435,7 +435,7 @@
     top: 0;
     left: 0;
     margin: 0;
-    padding: 0 4px;
+    padding: 0 8px;
     color: var(--muted);
     line-height: var(--row-height);
     pointer-events: none;
