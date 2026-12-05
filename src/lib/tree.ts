@@ -48,7 +48,10 @@ export function toWebUrl(input: string): string | null {
   const hasScheme = /^[a-z][a-z\d+.-]*:(?!\d)/i.test(text);
   try {
     const url = new URL(hasScheme ? text : `https://${text}`);
-    return OPENABLE_PROTOCOLS.has(url.protocol) && url.hostname && !url.username && !url.password ? url.href : null;
+    // Chrome escapes spaces in a host name, turning "not a url" into "not%20a%20url", where
+    // the standard and Firefox refuse it.
+    const validHost = url.hostname && !url.hostname.includes('%');
+    return OPENABLE_PROTOCOLS.has(url.protocol) && validHost && !url.username && !url.password ? url.href : null;
   } catch {
     return null;
   }
