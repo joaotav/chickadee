@@ -169,8 +169,8 @@
   .toggle {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     border-radius: 8px;
     color: var(--muted);
   }
