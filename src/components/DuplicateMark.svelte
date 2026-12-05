@@ -18,11 +18,21 @@
       button.focus();
     }
   }
+
+  // Listens on the window only while open, since every copy of a link has a mark.
+  let root: HTMLElement;
+  $effect(() => {
+    if (!open) return;
+    addEventListener('keydown', onkeydown);
+    const stop = outside(() => (open = false))(root);
+    return () => {
+      removeEventListener('keydown', onkeydown);
+      stop();
+    };
+  });
 </script>
 
-<svelte:window {onkeydown} />
-
-<div class="duplicate-mark" class:open {@attach outside(() => (open = false))}>
+<div class="duplicate-mark" class:open bind:this={root}>
   <button class="mark" title={label} aria-label={label} aria-expanded={open} bind:this={button} onclick={() => (open = !open)}>
     <!-- Lucide's "triangle-alert" icon, https://lucide.dev, ISC license. -->
     <svg viewBox="0 0 24 24" aria-hidden="true">
