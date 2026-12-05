@@ -18,13 +18,14 @@
   import { isFolder, type BookmarkNode } from '@/lib/node';
   import { getActiveSpaceId, getCollapsed, getIcons, setActiveSpaceId, setCollapsed, watchCollapsed, watchIcons } from '@/lib/meta';
   import { cacheSettings, getCachedSettings, getSettings, setSettings, watchSettings, type Settings } from '@/lib/settings';
-  import { defaultTitle, joinEmoji, otherCopies, sameName, toSpaces, UNSORTED, type Category, type Link, type Space } from '@/lib/tree';
+  import { defaultTitle, joinEmoji, keepUnchanged, otherCopies, sameName, toSpaces, UNSORTED, type Category, type Link, type Space } from '@/lib/tree';
   import { pickFile, saveFile } from '@/lib/files';
   import { importFile, takenSpaces, undoImport } from '@/lib/import';
   import { arrivalCategory, openInBackground } from '@/lib/tabs';
   import { merge, remove, restore, unmerge, type Merged } from '@/lib/undo';
 
-  let spaces = $state<Space[] | null>(null);
+  // Replaced on each read, never changed in place, so it needn't be deeply reactive.
+  let spaces = $state.raw<Space[] | null>(null);
   let rootId = $state<string | undefined>();
   // The new space form shows under the + button. Rename and the delete question show under the
   // selected tab, `tabOffset` pixels to the left of the + button.
@@ -64,7 +65,7 @@
     try {
       const [workspace, icons] = await Promise.all([getWorkspace(), getIcons()]);
       rootId = workspace.id;
-      spaces = toSpaces(workspace, icons);
+      spaces = keepUnchanged(toSpaces(workspace, icons), spaces);
       error = null;
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);

@@ -131,6 +131,32 @@ export function toSpaces(workspace: BookmarkNode, icons: Icons = new Map()): Spa
   return spaces;
 }
 
+/**
+ * `next` with the categories and link lists of `previous` kept wherever they're the same, so
+ * after the bookmarks are read again only the cards that changed update.
+ */
+export function keepUnchanged(next: Space[], previous: Space[] | null): Space[] {
+  if (!previous) return next;
+  const spaces = new Map(previous.map((space) => [space.id, space]));
+  const categories = new Map(previous.flatMap((space) => space.categories).map((category) => [category.id, category]));
+  return next.map((space) => {
+    const unsorted = spaces.get(space.id)?.unsorted;
+    return {
+      ...space,
+      unsorted: unsorted && sameLinks(unsorted, space.unsorted) ? unsorted : space.unsorted,
+      categories: space.categories.map((category) => {
+        const old = categories.get(category.id);
+        return old && old.title === category.title && sameLinks(old.links, category.links) ? old : category;
+      }),
+    };
+  });
+}
+
+// `openable` follows from the address, so it needs no comparing.
+const sameLinks = (a: Link[], b: Link[]) =>
+  a.length === b.length &&
+  a.every((link, i) => link.id === b[i]!.id && link.title === b[i]!.title && link.url === b[i]!.url && link.icon === b[i]!.icon);
+
 /** Where a link lives, like "Work › Repos". */
 export const placeName = (space: Space, category?: Category) =>
   category ? `${space.name} › ${category.title}` : space.name === UNSORTED ? UNSORTED : `${space.name} › ${UNSORTED}`;
