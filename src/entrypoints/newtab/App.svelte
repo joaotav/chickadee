@@ -98,6 +98,46 @@
       : [],
   );
 
+  // A big space's cards are drawn a few hundred links at a time, a batch per frame, so the first
+  // ones show at once instead of after all of them. Only showing another space starts over, not
+  // reading the bookmarks again.
+  const FIRST_BATCH = 150;
+  const BATCH = 300;
+  // How many links come before each card. A collapsed card shows none, and every card counts
+  // as one more, so empty ones still take a turn.
+  const linksBefore = $derived.by(() => {
+    let sum = 0;
+    return cards.map((card) => {
+      const before = sum;
+      const links = card.category?.links ?? (card.id === NEW_CATEGORY ? [] : (active?.unsorted ?? []));
+      sum += (collapsed.includes(card.id) ? 0 : links.length) + 1;
+      return before;
+    });
+  });
+  let drawUpTo = $state(Infinity);
+  const shownSpaceId = $derived(active?.id);
+  $effect.pre(() => {
+    void shownSpaceId;
+    drawUpTo = FIRST_BATCH;
+    let frame = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // After each frame is painted, the next batch.
+    const next = () => {
+      frame = requestAnimationFrame(() => {
+        timer = setTimeout(() => {
+          if (drawUpTo > (linksBefore.at(-1) ?? 0)) return;
+          drawUpTo += BATCH;
+          next();
+        });
+      });
+    };
+    next();
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+  });
+
   function dropCard({ detail }: CustomEvent<DndEvent<Card>>) {
     // A category dropped before "Unsorted" or after the new category button goes back between them.
     const rank = (card: Card) => (card.category ? 1 : card.id === NEW_CATEGORY ? 2 : 0);
@@ -332,6 +372,9 @@
     if (collapsed.includes(categoryId)) toggle(categoryId);
     arrivedId = categoryId;
     await tick();
+    // Every card, so the ones before it have their height.
+    drawUpTo = Infinity;
+    await tick();
     document.querySelector('.slot.arrived')?.scrollIntoView({ block: 'nearest' });
     setTimeout(() => (arrivedId = null), ARRIVAL_MS);
   }
@@ -448,9 +491,11 @@
       onconsider={({ detail }) => (cards = detail.items)}
       onfinalize={dropCard}
     >
-      {#each cards as card (card.id)}
+      {#each cards as card, i (card.id)}
         <div class="slot" class:arrived={card.id === arrivedId} data-id={card.id} aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: flipMs }}>
-          {#if card.category}
+          {#if linksBefore[i]! >= drawUpTo}
+            <!-- Drawn with a later batch. -->
+          {:else if card.category}
             {@const category = card.category}
             <CategoryCard
               id={category.id}
