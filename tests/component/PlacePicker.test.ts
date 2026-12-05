@@ -52,6 +52,15 @@ describe('PlacePicker', () => {
     expect(screen.getByText('No matches')).toBeInTheDocument();
   });
 
+  it('highlights the place under the pointer, so Enter then picks it', async () => {
+    const box = setup();
+    await fireEvent.focus(box);
+    await fireEvent.mouseMove(screen.getByRole('option', { name: /Mídia/ }));
+    expect(box).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: /Mídia/ }).id);
+    await fireEvent.keyDown(box, { key: 'Enter' });
+    expect(box).toHaveValue('Home › Mídia');
+  });
+
   it('picks with the arrow keys and Enter, then closes and shows the new place', async () => {
     const box = setup();
     await fireEvent.focus(box);
