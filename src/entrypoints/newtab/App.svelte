@@ -2,6 +2,7 @@
   import { onMount, tick } from 'svelte';
   import { dragHandleZone, setKeyboardDragTrigger, type DndEvent } from 'svelte-dnd-action';
   import { flip } from 'svelte/animate';
+  import { prefersReducedMotion } from 'svelte/motion';
   import CategoryCard from '@/components/CategoryCard.svelte';
   import DeleteSpace from '@/components/DeleteSpace.svelte';
   import NewCategory from '@/components/NewCategory.svelte';
@@ -13,6 +14,7 @@
   import Toast from '@/components/Toast.svelte';
   import type { PlaceGroup } from '@/components/Menu.svelte';
   import { create, getWorkspace, move, position, subscribe, update } from '@/lib/bookmarks';
+  import { itemToFocus, refocus } from '@/lib/focus';
   import { isFolder, type BookmarkNode } from '@/lib/node';
   import { getActiveSpaceId, getCollapsed, getIcons, setActiveSpaceId, setCollapsed, watchCollapsed, watchIcons } from '@/lib/meta';
   import { cacheSettings, getCachedSettings, getSettings, setSettings, watchSettings, type Settings } from '@/lib/settings';
@@ -83,7 +85,8 @@
   // moved, the "Unsorted" card stays first and the new category button last.
   type Card = { id: string; category?: Category };
   const NEW_CATEGORY = 'new-category';
-  const FLIP_MS = 150;
+  // With reduced motion, the cards jump to their new order instead of sliding.
+  const flipMs = $derived(prefersReducedMotion.current ? 0 : 150);
   let cards = $derived<Card[]>(
     active
       ? [
@@ -121,6 +124,19 @@
       await load();
       select(id);
     }
+    closeSpaceForm();
+  }
+
+  let bar: HTMLElement;
+  let popover = $state<HTMLElement>();
+  let newSpaceButton = $state<HTMLButtonElement>();
+  const selectedTab = () => document.querySelector('[role="tab"][aria-selected="true"]');
+
+  // Focus in the space form goes back to what opened it: + for a new space, and for the
+  // others the selected tab's ⋯, or the tab itself when it has none.
+  function closeSpaceForm() {
+    const opener = spaceForm === 'new' ? () => newSpaceButton : () => document.querySelector('.tab-menu .toggle') ?? selectedTab();
+    void refocus(popover, opener);
     spaceForm = null;
   }
 
@@ -145,8 +161,10 @@
   }
 
   function deleteSpace(space: Space) {
+    const deleting = deleteItem(space.id, `Deleted space “${joinEmoji(space.emoji, space.name)}”`);
+    // Its tab goes away, so focus moves to the tab selected after it.
+    void refocus(bar, selectedTab, deleting.then(load));
     spaceForm = null;
-    void deleteItem(space.id, `Deleted space “${joinEmoji(space.emoji, space.name)}”`);
   }
 
   async function deleteItem(id: string, message: string) {
@@ -157,9 +175,13 @@
   const deleteLink = (link: Link) => void deleteItem(link.id, `Deleted “${link.title}”`);
 
   async function undoDelete(deleted: BookmarkNode) {
+    const leaving = document.querySelector('.toast');
     toast = null;
+    const restoring = restore(deleted);
+    // Focus on Undo moves to what came back, once it shows.
+    void refocus(leaving, itemToFocus, restoring.then(async (id) => (await load(), id)));
     try {
-      const id = await restore(deleted);
+      const id = await restoring;
       // A restored space opens again.
       if (deleted.parentId === rootId && isFolder(deleted)) {
         await load();
@@ -195,8 +217,10 @@
     toast = {
       message,
       undo: () => {
+        const leaving = document.querySelector('.toast');
         toast = null;
         moveItem(id, from.parentId, from.before);
+        void refocus(leaving, itemToFocus, moving.then(load).then(() => id));
       },
     };
   }
@@ -336,7 +360,7 @@
   });
 </script>
 
-<header class="bar">
+<header class="bar" bind:this={bar}>
   <div class="spaces" bind:clientWidth={spacesWidth}>
     {#if spaces && spaces.length > 0}
       <SpaceTabs
@@ -352,16 +376,16 @@
     {/if}
     <div class="space-actions" bind:this={spaceActions} bind:clientWidth={actionsWidth}>
       {#if spaces}
-        <button class="new-space" aria-label="New space" onclick={() => (spaceForm = 'new')}>
+        <button class="new-space" aria-label="New space" bind:this={newSpaceButton} onclick={() => (spaceForm = 'new')}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
         </button>
       {/if}
       {#if spaceForm}
-        <div class="popover" style:left="{spaceForm === 'new' ? 0 : tabOffset}px">
+        <div class="popover" style:left="{spaceForm === 'new' ? 0 : tabOffset}px" bind:this={popover}>
           {#if spaceForm === 'delete'}
             {#if active}
               {@const space = active}
-              <DeleteSpace {space} ondelete={() => deleteSpace(space)} oncancel={() => (spaceForm = null)} />
+              <DeleteSpace {space} ondelete={() => deleteSpace(space)} oncancel={closeSpaceForm} />
             {/if}
           {:else}
             {#key spaceForm}
@@ -371,7 +395,7 @@
                 name={spaceForm === 'rename' ? active?.name : ''}
                 taken={(spaces ?? []).filter((space) => spaceForm === 'new' || space.id !== active?.id).map((space) => space.name)}
                 onsave={saveSpace}
-                oncancel={() => (spaceForm = null)}
+                oncancel={closeSpaceForm}
               />
             {/key}
           {/if}
@@ -415,7 +439,7 @@
       use:dragHandleZone={{
         items: cards,
         type: 'category',
-        flipDurationMs: FLIP_MS,
+        flipDurationMs: flipMs,
         zoneTabIndex: -1,
         dropTargetStyle: {},
         useCursorForDetection: true,
@@ -424,7 +448,7 @@
       onfinalize={dropCard}
     >
       {#each cards as card (card.id)}
-        <div class="slot" class:arrived={card.id === arrivedId} aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: FLIP_MS }}>
+        <div class="slot" class:arrived={card.id === arrivedId} data-id={card.id} aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: flipMs }}>
           {#if card.category}
             {@const category = card.category}
             <CategoryCard

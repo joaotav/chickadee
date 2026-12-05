@@ -23,9 +23,23 @@ test('switching spaces resizes the tabs smoothly, with the pill ending over the 
   expect(Math.abs(pill.width - tab.width)).toBeLessThan(1);
 });
 
-test('switching spaces resizes the tabs at once when reduced motion is on', async ({ dashboard }) => {
+// Animations that move or resize something. Fading colors aren't motion, so they stay.
+const moving = (page: Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((animation) => !['color', 'background-color', 'border-color', 'opacity'].includes((animation as CSSTransition).transitionProperty))
+      .map((animation) => (animation as CSSTransition).transitionProperty ?? 'animation'),
+  );
+
+test('switching spaces and collapsing cards move nothing when reduced motion is on', async ({ dashboard }) => {
   await dashboard.emulateMedia({ reducedMotion: 'reduce' });
   await addBookmarks(dashboard, spaces);
   await dashboard.getByRole('tab').nth(2).click();
-  expect(await resizing(dashboard)).toBe(0);
+  expect(await moving(dashboard)).toEqual([]);
+
+  await dashboard.getByRole('button', { name: /^Links/ }).click();
+  expect(await moving(dashboard)).toEqual([]);
+  await dashboard.getByRole('button', { name: /^Links/ }).click();
+  expect(await moving(dashboard)).toEqual([]);
 });

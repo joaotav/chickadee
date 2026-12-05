@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { refocus } from '@/lib/focus';
   import { defaultTitle, type Link } from '@/lib/tree';
   import DuplicateMark from './DuplicateMark.svelte';
   import Grip from './Grip.svelte';
@@ -32,10 +33,16 @@
     const newTitle = title || defaultTitle(url);
     const changes = { ...(url !== link.url && { url }), ...(newTitle !== link.title && { title: newTitle }) };
     if (Object.keys(changes).length > 0) onupdate?.(changes);
-    editing = false;
+    closeForm();
   }
 
   let row: HTMLElement;
+
+  // Focus in the form goes back to the ⋯ menu it was opened from.
+  function closeForm() {
+    void refocus(row, () => row.querySelector('.menu .toggle'));
+    editing = false;
+  }
 
   // Pressing the link drags it, as pressing its grip would. The drag only starts once the
   // pointer moves a few pixels, so a click still opens the link.
@@ -58,7 +65,7 @@
 
 <div class="row" class:duplicate={alsoIn.length > 0 && !editing} bind:this={row}>
   {#if editing}
-    <LinkForm url={link.url} title={link.title} submit="Save" onsave={save} oncancel={() => (editing = false)} />
+    <LinkForm url={link.url} title={link.title} submit="Save" onsave={save} oncancel={closeForm} />
   {:else if link.openable}
     <a class="link" href={link.url} title={`${link.title}\n${link.url}`} onmousedown={dragFromLink}>{@render content()}</a>
   {:else}
