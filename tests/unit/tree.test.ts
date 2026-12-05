@@ -170,6 +170,10 @@ describe('toWebUrl', () => {
     expect(toWebUrl('localhost:3000/admin')).toBe('https://localhost:3000/admin');
   });
 
+  it('escapes spaces in the path', () => {
+    expect(toWebUrl('example.com/a b')).toBe('https://example.com/a%20b');
+  });
+
   it('refuses addresses that are not web pages', () => {
     for (const input of ['javascript:alert(1)', 'data:text/html,hi', 'file:///etc/passwd', 'about:config', 'mailto:me@example.com']) {
       expect(toWebUrl(input), input).toBeNull();
