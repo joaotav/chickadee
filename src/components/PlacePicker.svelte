@@ -107,6 +107,7 @@
     title={option.place}
     tabindex="-1"
     onmousedown={(event) => event.preventDefault()}
+    onmousemove={() => (active = options.findIndex((each) => each.id === option.id))}
     onclick={() => pick(option)}
   >
     <span class="name">{option.label}</span>
