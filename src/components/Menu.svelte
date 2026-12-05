@@ -191,6 +191,11 @@
     position: relative;
     flex: none;
   }
+  /* Above what comes after it, also while the button fades in, which would otherwise draw
+     the list under the rows below. */
+  .menu.open {
+    z-index: 20;
+  }
   .toggle {
     display: grid;
     place-items: center;
