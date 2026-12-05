@@ -4,6 +4,18 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ## Unreleased
 
+### Improvements
+
+- **The keyboard stays where you were after an action.** After deleting, moving, renaming, adding, editing or Undo, focus goes to the nearest link, card or button instead of back to the top of the page, and a ⋯ menu closes when you Tab out of it ([#122](https://github.com/joaotav/chickadee/issues/122))
+- **A few controls match the rest of the page.** The popup's category list highlights the option under the pointer, "No links yet" lines up with the links, the Settings button is the size of the other top bar buttons, and **+ New category** lights up on hover like **+ Add bookmark** ([#126](https://github.com/joaotav/chickadee/issues/126))
+
+### Bug fixes
+
+- **Reduced motion stops every slide and fold.** With the system's reduced-motion setting on, the space highlight, folding cards and reordering now change at once ([#123](https://github.com/joaotav/chickadee/issues/123))
+- **A link's ⋯ menu no longer opens behind the links below it** for a moment, when opened quickly or from the keyboard ([#124](https://github.com/joaotav/chickadee/issues/124))
+- **Chrome refuses an address with spaces in its site name,** like "not a url", with the usual message, instead of saving it as a broken bookmark ([#125](https://github.com/joaotav/chickadee/issues/125))
+- **The popup says it couldn't load your bookmarks** when loading fails, instead of "Couldn't save" ([#126](https://github.com/joaotav/chickadee/issues/126))
+
 ## 0.4.0 - 2026-11-30
 
 Export and import your bookmarks, find a category by typing when saving, go straight from the popup to what you just saved, spot links saved more than once, and pick from five new themes.
