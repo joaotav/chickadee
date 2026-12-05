@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SettingsPanel from '@/components/SettingsPanel.svelte';
 import { pickFile } from '@/lib/files';
@@ -11,21 +11,21 @@ const props = { settings: DEFAULTS, onchange: () => {}, onexport: () => {}, onim
 
 const open = async () => {
   await fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-  return screen.getByRole('dialog', { name: 'Settings' });
+  return screen.getByRole('group', { name: 'Settings' });
 };
 
 describe('SettingsPanel', () => {
   it('starts closed', () => {
     render(SettingsPanel, props);
     expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
   });
 
   it('opens a group of choices for each setting, with the current ones selected', async () => {
     render(SettingsPanel, { ...props, settings: { ...DEFAULTS, theme: 'dracula' } });
-    await open();
+    const panel = await open();
     expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getAllByRole('group').map((group) => group.querySelector('legend')?.textContent)).toEqual([
+    expect(within(panel).getAllByRole('group').map((group) => group.querySelector('legend')?.textContent)).toEqual([
       'Layout',
       'Theme',
       'Density',
@@ -54,9 +54,9 @@ describe('SettingsPanel', () => {
     render(SettingsPanel, props);
     await open();
     await fireEvent.click(screen.getByRole('radio', { name: 'Fixed width' }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Settings' })).toBeInTheDocument();
     await fireEvent.click(document.body);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
   });
 
   it('closes on Escape and gives focus back to the settings button', async () => {
@@ -64,7 +64,7 @@ describe('SettingsPanel', () => {
     await open();
     screen.getByRole('radio', { name: 'Nord' }).focus();
     await fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Settings' })).toHaveFocus();
   });
 
@@ -72,7 +72,7 @@ describe('SettingsPanel', () => {
     render(SettingsPanel, props);
     await open();
     await fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
   });
 
   describe('Bookmarks', () => {
@@ -94,12 +94,12 @@ describe('SettingsPanel', () => {
       vi.mocked(pickFile).mockResolvedValue(null);
       await fireEvent.click(screen.getByRole('button', { name: 'Import…' }));
       expect(onimport).not.toHaveBeenCalled();
-      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByRole('group', { name: 'Settings' })).toBeInTheDocument();
 
       vi.mocked(pickFile).mockResolvedValue('<dl></dl>');
       await fireEvent.click(screen.getByRole('button', { name: 'Import…' }));
       await vi.waitFor(() => expect(onimport).toHaveBeenCalledWith('<dl></dl>'));
-      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
     });
 
     it('asks first when spaces in the file are already here', async () => {
@@ -124,7 +124,7 @@ describe('SettingsPanel', () => {
       await vi.waitFor(() => screen.getByRole('button', { name: 'Keep separate' }));
       await fireEvent.click(screen.getByRole('button', { name: 'Keep separate' }));
       expect(run).toHaveBeenLastCalledWith('separate');
-      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
 
       await ask();
       await fireEvent.click(screen.getByRole('button', { name: 'Merge' }));

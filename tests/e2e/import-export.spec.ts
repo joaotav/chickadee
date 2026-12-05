@@ -33,7 +33,7 @@ async function importFrom(page: Page, button: string, file: { name: string; buff
 
 const settings = async (page: Page) => {
   await page.getByRole('button', { name: 'Settings' }).click();
-  return page.getByRole('dialog', { name: 'Settings' });
+  return page.getByRole('group', { name: 'Settings', exact: true });
 };
 
 const firefoxExport = { name: 'bookmarks.html', buffer: readFileSync('tests/fixtures/files/firefox.html') };

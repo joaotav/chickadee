@@ -104,7 +104,7 @@
     </svg>
   </button>
   {#if open}
-    <div id="settings-panel" class="panel" role="dialog" aria-label="Settings">
+    <div id="settings-panel" class="panel" role="group" aria-label="Settings">
       {#each GROUPS as group (group.key)}
         <fieldset>
           <legend>{group.label}</legend>
