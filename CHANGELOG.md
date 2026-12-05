@@ -6,6 +6,7 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Improvements
 
+- **Big spaces are much faster.** Switching to a space with thousands of links shows its first cards in about 50 ms, down from nearly 2 seconds, opening a new tab on one takes about a third of the time, and the page no longer stalls for a moment after each bookmark change ([#115](https://github.com/joaotav/chickadee/issues/115), [#127](https://github.com/joaotav/chickadee/issues/127), [#128](https://github.com/joaotav/chickadee/issues/128))
 - **The keyboard stays where you were after an action.** After deleting, moving, renaming, adding, editing or Undo, focus goes to the nearest link, card or button instead of back to the top of the page, and a ⋯ menu closes when you Tab out of it ([#122](https://github.com/joaotav/chickadee/issues/122))
 - **A few controls match the rest of the page.** The popup's category list highlights the option under the pointer, "No links yet" lines up with the links, the Settings button is the size of the other top bar buttons, and **+ New category** lights up on hover like **+ Add bookmark** ([#126](https://github.com/joaotav/chickadee/issues/126))
 
