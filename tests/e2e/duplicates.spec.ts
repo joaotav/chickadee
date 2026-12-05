@@ -30,6 +30,6 @@ test('the settings can turn the marks off', async ({ dashboard }) => {
   ]);
   await expect(dashboard.getByRole('button', { name: 'Saved 2 times' })).toHaveCount(2);
   await dashboard.getByRole('button', { name: 'Settings' }).click();
-  await dashboard.getByRole('dialog', { name: 'Settings' }).getByRole('radio', { name: 'Don’t mark' }).check();
+  await dashboard.getByRole('group', { name: 'Settings', exact: true }).getByRole('radio', { name: 'Don’t mark' }).check();
   await expect(dashboard.getByRole('button', { name: /^Saved/ })).toHaveCount(0);
 });
