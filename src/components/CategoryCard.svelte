@@ -3,6 +3,7 @@
   import { flip } from 'svelte/animate';
   import { prefersReducedMotion } from 'svelte/motion';
   import { slide } from 'svelte/transition';
+  import { refocus } from '@/lib/focus';
   import { outside } from '@/lib/outside';
   import { sameName, type Link } from '@/lib/tree';
   import AddLink from './AddLink.svelte';
@@ -106,8 +107,39 @@
   function moveTo(spaceId: string) {
     const merging = onmove?.(spaceId);
     if (merging) {
-      asking = { label: `Merge ${title}`, question: merging.question, detail: merging.detail, answer: 'Merge', onanswer: merging.merge };
+      const onanswer = () => {
+        leaveCard();
+        merging.merge();
+      };
+      asking = { label: `Merge ${title}`, question: merging.question, detail: merging.detail, answer: 'Merge', onanswer };
+    } else {
+      leaveCard();
     }
+  }
+
+  let card: HTMLElement;
+
+  // The card is going away: focus in it moves to the next card's header, or the one before.
+  function leaveCard() {
+    const slot = card.parentElement!;
+    const other = slot.nextElementSibling ?? slot.previousElementSibling;
+    const next = other?.querySelector('h2 button') ?? other?.querySelector('button');
+    void refocus(card, () => next);
+  }
+
+  // A link's row is going away: focus in it moves to the next link, the one before, or
+  // + Add bookmark.
+  function leaveRow() {
+    const row = document.activeElement?.closest('li');
+    if (!row || !card.contains(row)) return;
+    const next = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector('a[href], button') ?? card.querySelector('.add button');
+    void refocus(row, () => next);
+  }
+
+  // Focus in the name field goes back to the header.
+  function closeRename() {
+    void refocus(header, () => header.querySelector('h2 button'));
+    renaming = false;
   }
 
   const focus = (button: HTMLButtonElement) => button.focus();
@@ -128,11 +160,22 @@
     ...(urls.length > 0 ? [{ label: 'Open all bookmarks', onselect: openAll }] : []),
     ...(onrename ? [{ label: 'Rename', onselect: () => (renaming = true) }] : []),
     ...(onmove && spaces.length > 0 ? [{ label: 'Move to…', places: { groups: spaces, onpick: moveTo } }] : []),
-    ...(ondelete ? [{ label: 'Delete', onselect: ondelete, danger: true }] : []),
+    ...(ondelete
+      ? [
+          {
+            label: 'Delete',
+            onselect: () => {
+              leaveCard();
+              ondelete();
+            },
+            danger: true,
+          },
+        ]
+      : []),
   ]);
 </script>
 
-<section class="card" class:collapsed>
+<section class="card" class:collapsed bind:this={card}>
   <div class="header" class:draggable={ondelete} bind:this={header}>
     {#if ondelete && !renaming}
       <Grip label="Move {title}" />
@@ -145,9 +188,9 @@
           const clash = taken.find((other) => sameName(other, text));
           if (clash) return `There's already a category called “${clash}”`;
           onrename?.(text);
-          renaming = false;
+          closeRename();
         }}
-        oncancel={() => (renaming = false)}
+        oncancel={closeRename}
       />
     {:else}
       <h2>
@@ -219,13 +262,20 @@
           onfinalize={drop}
         >
           {#each rows as link (link.id)}
-            <li aria-label={link.title} animate:flip={{ duration: motionMs }}>
+            <li aria-label={link.title} data-id={link.id} animate:flip={{ duration: motionMs }}>
               <LinkItem
                 {link}
                 onupdate={(changes) => onupdatelink(link.id, changes)}
-                ondelete={() => ondeletelink(link)}
+                ondelete={() => {
+                  leaveRow();
+                  ondeletelink(link);
+                }}
                 places={otherPlaces}
-                onmove={onmovelinkto && ((categoryId) => onmovelinkto(link, categoryId))}
+                onmove={onmovelinkto &&
+                  ((categoryId) => {
+                    leaveRow();
+                    onmovelinkto(link, categoryId);
+                  })}
                 alsoIn={alsoIn.get(link.id)}
               />
             </li>
