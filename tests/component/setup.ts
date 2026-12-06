@@ -21,3 +21,12 @@ Element.prototype.scrollIntoView ??= function () {};
 // Svelte's prefersReducedMotion reads a media query. Here nothing matches.
 window.matchMedia ??= (query) =>
   ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList;
+
+// jsdom has dialogs, but can't open one as a window over the page. Here it only shows and hides.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.open = false;
+  this.dispatchEvent(new Event('close'));
+};

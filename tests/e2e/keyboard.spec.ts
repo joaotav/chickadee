@@ -52,3 +52,32 @@ test('number keys switch spaces, except while typing', async ({ dashboard }) => 
   await expect(box).toHaveValue('1');
   await expect(selected).toHaveText('Home');
 });
+
+test('Settings shows the keyboard shortcuts in a window', async ({ dashboard }) => {
+  await addBookmarks(dashboard, sample);
+  await dashboard.getByRole('button', { name: 'Settings' }).click();
+  const button = dashboard.getByRole('button', { name: 'Keyboard shortcuts' });
+  await button.click();
+  const shortcuts = dashboard.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await expect(shortcuts).toBeVisible();
+
+  // The keys don't reach the page behind it.
+  await dashboard.keyboard.press('2');
+  await expect(dashboard.getByRole('tab', { selected: true })).toHaveText(/Work/);
+
+  // Esc closes only the window, and focus goes back to its button.
+  await dashboard.keyboard.press('Escape');
+  await expect(shortcuts).toBeHidden();
+  await expect(dashboard.getByRole('group', { name: 'Settings' })).toBeVisible();
+  await expect(button).toBeFocused();
+
+  // So do a click outside it and its Close button.
+  await button.click();
+  await dashboard.mouse.click(5, 5);
+  await expect(shortcuts).toBeHidden();
+  await expect(dashboard.getByRole('group', { name: 'Settings' })).toBeVisible();
+  await button.click();
+  await shortcuts.getByRole('button', { name: 'Close' }).click();
+  await expect(shortcuts).toBeHidden();
+  await expect(button).toBeFocused();
+});
