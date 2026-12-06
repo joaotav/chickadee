@@ -47,7 +47,7 @@ test('a line along the bottom counts down, pausing while the pointer is over the
   await expect.poll(state).toBe('paused');
 });
 
-test('closes after 6 seconds once saved, or at once with Dismiss', async ({ dashboard, popup }) => {
+test('closes after 6 seconds once saved', async ({ dashboard, popup }) => {
   await addBookmarks(dashboard, sample);
   const page = await popup(gitlab);
   await page.clock.install();
@@ -60,13 +60,54 @@ test('closes after 6 seconds once saved, or at once with Dismiss', async ({ dash
   const closed = page.waitForEvent('close');
   await page.clock.runFor(300);
   await closed;
+});
 
-  const again = await popup(gitlab);
-  await again.getByRole('button', { name: 'Save' }).click();
-  const closedAgain = again.waitForEvent('close');
-  // A real click can fail when the page closes before Playwright's checks after it finish.
-  await again.getByRole('button', { name: 'Dismiss' }).dispatchEvent('click');
-  await closedAgain;
+test('Undo removes the saved page and shows the form as it was, which saves again', async ({ dashboard, popup }) => {
+  const ids = await addBookmarks(dashboard, sample);
+  // The category used last, which Undo puts back.
+  const first = await popup(gitlab);
+  await pick(first, 'Category', 'Docs');
+  await first.getByRole('button', { name: 'Save' }).click();
+  await expect(first.getByRole('status')).toHaveText(/in 💼 Work › Docs/);
+
+  const page = await popup({ url: 'https://codeberg.org/', title: 'Codeberg' });
+  await page.clock.install();
+  await page.getByRole('textbox', { name: 'Title' }).fill('Code hosting');
+  await pick(page, 'Category', 'Repos');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toHaveText(/in 💼 Work › Repos/);
+  expect(await childTitles(dashboard, ids['Repos']!)).toEqual(['GitHub', 'Code hosting']);
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('textbox', { name: 'Title' })).toHaveValue('Code hosting');
+  await expect(page.getByRole('textbox', { name: 'URL' })).toHaveValue('https://codeberg.org/');
+  await expect(page.getByRole('combobox', { name: 'Category' })).toHaveValue('💼 Work › Repos');
+  expect(await childTitles(dashboard, ids['Repos']!)).toEqual(['GitHub']);
+  // The countdown stopped, so the form stays.
+  await page.clock.runFor(10_000);
+  expect(page.isClosed()).toBe(false);
+
+  await pick(page, 'Category', 'Media');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved Code hosting in Home › Media');
+  expect(await childTitles(dashboard, ids['Media']!)).toEqual(['Code hosting']);
+});
+
+test('after Undo, the next popup opens on the category used before', async ({ dashboard, popup }) => {
+  await addBookmarks(dashboard, sample);
+  const first = await popup(gitlab);
+  await pick(first, 'Category', 'Docs');
+  await first.getByRole('button', { name: 'Save' }).click();
+  await expect(first.getByRole('status')).toBeVisible();
+
+  const page = await popup({ url: 'https://codeberg.org/', title: 'Codeberg' });
+  await pick(page, 'Category', 'Media');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('textbox', { name: 'Title' })).toBeVisible();
+
+  const next = await popup({ url: 'https://sourcehut.org/', title: 'Sourcehut' });
+  await expect(next.getByRole('combobox', { name: 'Category' })).toHaveValue('💼 Work › Docs');
 });
 
 test('opens on the last used category, and says where a page is already saved', async ({ dashboard, popup }) => {

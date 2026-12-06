@@ -99,3 +99,40 @@ test('opens on Saved after the background script saved the tabs, the first time 
   const again = await popupWithTabs(context, dashboard, { allow: true, granted: true });
   await expect(again.getByRole('button', { name: 'This page' })).toBeVisible();
 });
+
+test('Undo removes the saved tabs and shows the form as it was', async ({ context, dashboard }) => {
+  const ids = await addBookmarks(dashboard, sample);
+  const page = await popupWithTabs(context, dashboard, { allow: true });
+  await page.getByRole('button', { name: 'All tabs' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Release');
+  await pick(page, 'Space', 'Home');
+  await page.getByRole('button', { name: 'Save tabs' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved Release 2 bookmarks in 🏠 Home');
+  expect(await childTitles(dashboard, ids['🏠 Home']!)).toEqual(['Release']);
+
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Release');
+  await expect(page.getByRole('combobox', { name: 'Space' })).toHaveValue('🏠 Home');
+  await expect(page.getByRole('button', { name: 'All tabs' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await childTitles(dashboard, ids['🏠 Home']!)).toEqual([]);
+  // The name is free again, so it saves without a taken-name message.
+  await page.getByRole('button', { name: 'Save tabs' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved Release 2 bookmarks in 🏠 Home');
+  expect(await childTitles(dashboard, ids['🏠 Home']!)).toEqual(['Release']);
+});
+
+test('Undo works after the background script saved the tabs, the first time in Firefox', async ({ context, dashboard }) => {
+  const ids = await addBookmarks(dashboard, [
+    ...sample.slice(0, 1),
+    { title: '🏠 Home', children: [{ title: 'Release', children: [{ title: 'GitLab', url: 'https://gitlab.com/' }] }] },
+  ]);
+  await dashboard.evaluate(
+    (categoryId) => chrome.storage.session.set({ savedSession: { name: 'Release', place: '🏠 Home', count: 1, categoryId, at: Date.now() } }),
+    ids['Release']!,
+  );
+  const page = await popupWithTabs(context, dashboard, { allow: true, granted: true });
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Release');
+  await expect(page.getByRole('combobox', { name: 'Space' })).toHaveValue('🏠 Home');
+  expect(await childTitles(dashboard, ids['🏠 Home']!)).toEqual([]);
+});
