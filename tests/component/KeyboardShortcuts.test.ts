@@ -25,9 +25,10 @@ describe('KeyboardShortcuts', () => {
     expect(rows(window)).toEqual([
       '/: Search across all spaces',
       '1–9: Switch to space 1–9',
+      'Ctrl+Click: Open a bookmark in a new tab',
       '↑ ↓: Select a bookmark',
       '↵: Open in the current tab',
-      'Ctrl+↵ or Ctrl+Click: Open in a new tab',
+      'Ctrl+↵: Open in a new tab',
       'Esc: Clear the search box',
       'Tab: Select the next item',
       'Shift+Tab: Select the previous item',
@@ -38,7 +39,7 @@ describe('KeyboardShortcuts', () => {
 
   it('names Cmd on a Mac', () => {
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
-    expect(rows(setup())).toContain('⌘+↵ or ⌘+Click: Open in a new tab');
+    expect(rows(setup())).toEqual(expect.arrayContaining(['⌘+Click: Open a bookmark in a new tab', '⌘+↵: Open in a new tab']));
   });
 
   it('closes with its Close button or a click outside it', async () => {

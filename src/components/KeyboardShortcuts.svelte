@@ -30,6 +30,8 @@
         <dd>Search across all spaces</dd>
         <dt><kbd>1</kbd>–<kbd>9</kbd></dt>
         <dd>Switch to space 1–9</dd>
+        <dt><kbd>{mod}</kbd>+<kbd>Click</kbd></dt>
+        <dd>Open a bookmark in a new tab</dd>
       </dl>
     </section>
     <section>
@@ -39,7 +41,7 @@
         <dd>Select a bookmark</dd>
         <dt><kbd>↵</kbd></dt>
         <dd>Open in the current tab</dd>
-        <dt><kbd>{mod}</kbd>+<kbd>↵</kbd> or <kbd>{mod}</kbd>+<kbd>Click</kbd></dt>
+        <dt><kbd>{mod}</kbd>+<kbd>↵</kbd></dt>
         <dd>Open in a new tab</dd>
         <dt><kbd>Esc</kbd></dt>
         <dd>Clear the search box</dd>
