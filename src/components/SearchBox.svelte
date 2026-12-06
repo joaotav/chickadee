@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { modKey, shortcutKey } from '@/lib/keys';
   import { createSearch, type Result } from '@/lib/search';
   import type { Space } from '@/lib/tree';
   import LinkIcon from './LinkIcon.svelte';
@@ -30,8 +31,7 @@
     rowHeight = list?.firstElementChild?.getBoundingClientRect().height ?? 0;
   });
 
-  // Macs use Cmd where other systems use Ctrl.
-  const mod = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl';
+  const mod = modKey();
 
   function choose(result: Result, background: boolean) {
     onopen(result.link.url, background);
@@ -58,9 +58,7 @@
 
   // "/" jumps to the search box, unless it's typed into a field.
   function onWindowKeydown(event: KeyboardEvent) {
-    const target = event.target as HTMLElement;
-    const typing = target.closest('input, textarea, select, [contenteditable]');
-    if (event.key !== '/' || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (shortcutKey(event) !== '/') return;
     event.preventDefault();
     input.focus();
   }

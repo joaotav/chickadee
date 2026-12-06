@@ -159,4 +159,15 @@ describe('SearchBox', () => {
     expect(box).toHaveFocus();
     other.remove();
   });
+
+  it('focuses with "/" typed with AltGr, but not with Ctrl, Alt or Cmd', async () => {
+    const { box } = setup();
+    for (const modifier of ['ctrlKey', 'altKey', 'metaKey']) {
+      await fireEvent.keyDown(document.body, { key: '/', [modifier]: true });
+      expect(box).not.toHaveFocus();
+    }
+    // Windows reports AltGr as Ctrl and Alt.
+    await fireEvent.keyDown(document.body, { key: '/', ctrlKey: true, altKey: true, modifierAltGraph: true });
+    expect(box).toHaveFocus();
+  });
 });
