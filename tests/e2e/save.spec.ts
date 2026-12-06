@@ -79,6 +79,7 @@ test('Undo removes the saved page and shows the form as it was, which saves agai
   expect(await childTitles(dashboard, ids['Repos']!)).toEqual(['GitHub', 'Code hosting']);
 
   await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('status')).toHaveText('Action undone. The bookmark was removed.');
   await expect(page.getByRole('textbox', { name: 'Title' })).toHaveValue('Code hosting');
   await expect(page.getByRole('textbox', { name: 'URL' })).toHaveValue('https://codeberg.org/');
   await expect(page.getByRole('combobox', { name: 'Category' })).toHaveValue('💼 Work › Repos');

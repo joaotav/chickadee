@@ -38,6 +38,8 @@
     | { kind: 'session'; categoryId: string; spaceId: string; name: string };
   let lastSave = $state<Save | null>(null);
   let restored = $state<Save | null>(null);
+  // What Undo removed, for the form it brings back to say above its buttons.
+  let undoneNote = $state<string>();
 
   const hasCategories = $derived(loaded?.spaces.some((space) => space.categories.length > 0));
   // A session is a new category, so it goes in a space, not in the "Unsorted" tab.
@@ -166,6 +168,7 @@
       return;
     }
     restored = save;
+    undoneNote = `Action undone. ${save.kind === 'page' ? 'The bookmark was removed.' : 'The saved tabs were removed.'}`;
     mode = save.kind;
     saved = null;
   }
@@ -239,6 +242,7 @@
         spaces={sessionSpaces}
         spaceId={back?.spaceId ?? lastSpaceId}
         name={back?.name}
+        note={undoneNote}
         count={tabCount}
         onsave={saveTabs}
         oncancel={() => window.close()}
@@ -255,6 +259,7 @@
       title={back?.title ?? loaded.page.title}
       spaces={loaded.spaces}
       categoryId={back?.categoryId ?? loaded.lastCategoryId}
+      note={undoneNote}
       onsave={save}
       oncancel={() => window.close()}
     />

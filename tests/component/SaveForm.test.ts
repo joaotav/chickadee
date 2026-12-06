@@ -94,4 +94,16 @@ describe('SaveForm', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(oncancel).toHaveBeenCalledOnce();
   });
+
+  it('shows a note just above the buttons, as after Undo', () => {
+    render(SaveForm, { ...props, note: 'Action undone. The bookmark was removed.' });
+    const note = screen.getByRole('status');
+    expect(note).toHaveTextContent('Action undone. The bookmark was removed.');
+    expect(note.nextElementSibling).toContainElement(screen.getByRole('button', { name: 'Cancel' }));
+  });
+
+  it('shows no note without one', () => {
+    render(SaveForm, props);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
 });

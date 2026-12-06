@@ -215,22 +215,31 @@
 
   const deleteLink = (link: Link) => void deleteItem(link.id, `Deleted “${link.title}”`);
 
+  // Says what an undo did, once it's done. Undoing takes a moment for a big category, space or
+  // import, and a message that came up meanwhile, like one with Undo for another delete, stays.
+  function confirmUndo(message: string) {
+    if (toast === null) toast = { message };
+  }
+
   async function undoDelete(deleted: BookmarkNode) {
     const leaving = document.querySelector('.toast');
     toast = null;
     const restoring = restore(deleted);
     // Focus on Undo moves to what came back, once it shows.
     void refocus(leaving, itemToFocus, restoring.then(async (id) => (await load(), id)));
+    const space = deleted.parentId === rootId && isFolder(deleted);
     try {
       const id = await restoring;
       // A restored space opens again.
-      if (deleted.parentId === rootId && isFolder(deleted)) {
+      if (space) {
         await load();
         select(id);
       }
     } catch {
       toast = { message: `Couldn't restore “${deleted.title}”` };
+      return;
     }
+    confirmUndo(`Restored ${space ? 'space ' : ''}“${deleted.title}”`);
   }
 
   // Where categories and links can move to: the spaces, not counting the "Unsorted" tab,
@@ -251,8 +260,8 @@
       .map((space) => ({ label: spaceLabel(space), places: space.categories.map((category) => ({ id: category.id, label: category.title })) })),
   );
 
-  // Moves to the end of `parentId`. Undo puts it back where it was.
-  async function moveTo(id: string, parentId: string, message: string) {
+  // Moves to the end of `parentId`. Undo puts it back where it was, and says so with `undone`.
+  async function moveTo(id: string, parentId: string, message: string, undone: string) {
     const from = await position(id);
     moveItem(id, parentId, undefined);
     toast = {
@@ -262,6 +271,7 @@
         toast = null;
         moveItem(id, from.parentId, from.before);
         void refocus(leaving, itemToFocus, moving.then(load).then(() => id));
+        confirmUndo(undone);
       },
     };
   }
@@ -278,7 +288,7 @@
         merge: () => void mergeCategory(category, same, space),
       };
     }
-    void moveTo(category.id, spaceId, `Moved “${category.title}” to ${spaceLabel(space)}`);
+    void moveTo(category.id, spaceId, `Moved “${category.title}” to ${spaceLabel(space)}`, `Moved “${category.title}” back`);
   }
 
   async function mergeCategory(category: Category, into: Category, space: Space) {
@@ -292,13 +302,15 @@
       await unmerge(merged);
     } catch {
       toast = { message: `Couldn't put back “${merged.folder.title}”` };
+      return;
     }
+    confirmUndo(`Put back “${merged.folder.title}”`);
   }
 
   function moveLink(link: Link, categoryId: string) {
     const space = realSpaces.find((space) => space.categories.some((category) => category.id === categoryId))!;
     const category = space.categories.find((category) => category.id === categoryId)!;
-    void moveTo(link.id, categoryId, `Moved “${link.title}” to ${spaceLabel(space)} › ${category.title}`);
+    void moveTo(link.id, categoryId, `Moved “${link.title}” to ${spaceLabel(space)} › ${category.title}`, `Moved “${link.title}” back`);
   }
 
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -337,9 +349,10 @@
     const refused = result.refused > 0 ? `. ${plural(result.refused, 'bookmark')} the browser didn't accept ${result.refused === 1 ? 'was' : 'were'} left out` : '';
     toast = {
       message: `Imported ${plural(result.links, 'bookmark')} in ${plural(result.spaces.length, 'space')}${refused}`,
-      undo: () => {
+      undo: async () => {
         toast = null;
-        void undoImport(result.created);
+        await undoImport(result.created);
+        confirmUndo('Removed the imported bookmarks');
       },
     };
   }
