@@ -5,6 +5,7 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import Menu from '@/components/Menu.svelte';
   import { fitTabs } from '@/lib/fit';
+  import { shortcutKey } from '@/lib/keys';
   import { joinEmoji, type Space } from '@/lib/tree';
 
   let {
@@ -33,6 +34,15 @@
 
   const unsorted = $derived(spaces.find((space) => space.id === unsortedId));
   const ordered = $derived([...spaces.filter((space) => space.id !== unsortedId), ...(unsorted ? [unsorted] : [])]);
+
+  // 1 to 9 switch to that space, in the order the tabs are shown, unless typed into a field.
+  function onWindowKeydown(event: KeyboardEvent) {
+    const key = shortcutKey(event);
+    const space = key && /^[1-9]$/.test(key) ? ordered[Number(key) - 1] : undefined;
+    if (!space) return;
+    event.preventDefault();
+    onselect(space.id);
+  }
 
   // Only the selected space's tab has a ⋯ menu, so it's clear which space the menu changes.
   // Unsorted has none.
@@ -136,6 +146,8 @@
     return () => removeEventListener('resize', measure);
   });
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 <div class="track" bind:this={track}>
   <!-- Every tab at its full width, out of sight, to work out which ones fit. -->

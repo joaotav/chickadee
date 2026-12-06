@@ -32,3 +32,23 @@ test('"/" focuses the search after a click anywhere outside a text field', async
   await dashboard.keyboard.press('Escape');
   await slash();
 });
+
+test('number keys switch spaces, except while typing', async ({ dashboard }) => {
+  await addBookmarks(dashboard, sample);
+  const selected = dashboard.getByRole('tab', { selected: true });
+  await expect(selected).toHaveText(/Work/);
+
+  await dashboard.locator('main').click();
+  await dashboard.keyboard.press('3');
+  await expect(selected).toHaveText('Reading');
+  await dashboard.keyboard.press('2');
+  await expect(selected).toHaveText('Home');
+  await dashboard.keyboard.press('9');
+  await expect(selected).toHaveText('Home');
+
+  const box = dashboard.getByRole('combobox', { name: 'Search all spaces' });
+  await box.click();
+  await dashboard.keyboard.press('1');
+  await expect(box).toHaveValue('1');
+  await expect(selected).toHaveText('Home');
+});
