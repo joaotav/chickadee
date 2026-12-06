@@ -141,8 +141,8 @@ export class Firefox {
    * Creates bookmarks inside the Workspace folder through the real bookmarks API, the same as
    * adding them in the browser's bookmark manager. Returns the new IDs by title.
    */
-  addBookmarks(seeds: Seed[]): Promise<Record<string, string>> {
-    return this.run(async (seeds: Seed[]) => {
+  async addBookmarks(seeds: Seed[]): Promise<Record<string, string>> {
+    const ids = await this.run(async (seeds: Seed[]) => {
       const ids: Record<string, string> = {};
       const create = async (seed: Seed, parentId: string) => {
         const node = await browser.bookmarks.create({ parentId, title: seed.title, url: seed.url });
@@ -153,6 +153,35 @@ export class Firefox {
       for (const seed of seeds) await create(seed, workspace);
       return ids;
     }, seeds);
+    await this.settled();
+    return ids;
+  }
+
+  /**
+   * Waits until the page has stopped changing: nothing added, removed or sliding into place
+   * for a moment. The bookmarks reach the page one by one, and a menu opened meanwhile gains
+   * items, or is covered by a row that's still moving, so a click lands on something else.
+   * Selenium, unlike Playwright, doesn't wait for what it clicks to hold still.
+   */
+  settled(): Promise<void> {
+    return this.run(
+      () =>
+        new Promise<void>((done) => {
+          const QUIET_MS = 250;
+          const observer = new MutationObserver(() => wait());
+          let timer: ReturnType<typeof setTimeout>;
+          const wait = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+              if (document.getAnimations().length > 0) return wait();
+              observer.disconnect();
+              done();
+            }, QUIET_MS);
+          };
+          observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+          wait();
+        }),
+    );
   }
 
   /** Titles of the folders and links directly in a folder, as the bookmark manager shows them. */
