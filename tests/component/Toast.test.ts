@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Toast from '@/components/Toast.svelte';
 
@@ -51,5 +51,41 @@ describe('Toast', () => {
     unmount();
     vi.advanceTimersByTime(10_000);
     expect(ondismiss).not.toHaveBeenCalled();
+  });
+
+  describe('Ctrl+Z', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('undoes, or Cmd+Z on a Mac', async () => {
+      const onundo = vi.fn();
+      render(Toast, { message: 'Deleted “Repos”', onundo, ondismiss: () => {} });
+      await fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
+      expect(onundo).toHaveBeenCalledOnce();
+      cleanup();
+
+      vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
+      const onMacUndo = vi.fn();
+      render(Toast, { message: 'Deleted “Repos”', onundo: onMacUndo, ondismiss: () => {} });
+      await fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
+      expect(onMacUndo).not.toHaveBeenCalled();
+      await fireEvent.keyDown(document.body, { key: 'z', metaKey: true });
+      expect(onMacUndo).toHaveBeenCalledOnce();
+    });
+
+    it('does nothing while typing, with Shift, or without Undo', async () => {
+      const onundo = vi.fn();
+      const ondismiss = vi.fn();
+      render(Toast, { message: 'Deleted “Repos”', onundo, ondismiss });
+      const input = document.body.appendChild(document.createElement('input'));
+      await fireEvent.keyDown(input, { key: 'z', ctrlKey: true });
+      await fireEvent.keyDown(document.body, { key: 'Z', ctrlKey: true, shiftKey: true });
+      expect(onundo).not.toHaveBeenCalled();
+      input.remove();
+      cleanup();
+
+      render(Toast, { message: 'Couldn’t restore “Repos”', ondismiss });
+      await fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
+      expect(ondismiss).not.toHaveBeenCalled();
+    });
   });
 });

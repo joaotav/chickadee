@@ -8,6 +8,7 @@
     spaces,
     spaceId,
     name: initialName,
+    note,
     count,
     onsave,
     oncancel,
@@ -18,6 +19,8 @@
     spaceId?: string;
     /** The name to start with, instead of one with the date and time. */
     name?: string;
+    /** Shown above the buttons, like what Undo just removed. */
+    note?: string;
     /** How many tabs will be saved, when known. Before the `tabs` permission, it isn't. */
     count: number | null;
     onsave: (spaceId: string, name: string) => void;
@@ -69,6 +72,7 @@
   {#if clash !== undefined}
     <p class="message" role="alert">There's already a category called “{clash}” in <span class="space">{shorten(joinEmoji(space.emoji, space.name))}</span></p>
   {/if}
+  {#if note}<p class="undone" role="status">{note}</p>{/if}
   <div class="buttons">
     <button type="button" onclick={oncancel}>Cancel</button>
     <button type="submit" class="primary" disabled={clash !== undefined}>{count === null ? 'Save tabs' : `Save ${count} ${count === 1 ? 'tab' : 'tabs'}`}</button>
@@ -85,6 +89,16 @@
     margin: 0;
     color: var(--muted);
     font-size: 12px;
+  }
+  /* Like the "Already in" note, wrapping onto more lines instead of cutting it short. */
+  .undone {
+    margin: 0;
+    padding: 6px 10px;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    background: var(--row);
+    font-size: 12px;
+    overflow-wrap: anywhere;
   }
   label {
     display: flex;

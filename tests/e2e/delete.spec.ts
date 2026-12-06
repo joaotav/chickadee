@@ -45,7 +45,8 @@ test('deletes a category with nested links, and undo brings back its structure a
   expect(await tree(dashboard, ids['💼 Work']!)).toEqual(['💼 Work', [['Docs', ['MDN']]]]);
 
   await dashboard.getByRole('button', { name: 'Undo' }).click();
-  await expect(dashboard.getByRole('status')).toBeHidden();
+  await expect(dashboard.getByRole('status')).toHaveText(/Restored “Repos”/);
+  await expect(dashboard.getByRole('button', { name: 'Undo' })).toHaveCount(0);
   await expect(dashboard.getByRole('heading', { level: 2 })).toHaveText([/Repos\s*3/, /Docs/]);
   expect(await tree(dashboard, ids['💼 Work']!)).toEqual(before);
   await expect(dashboard.getByRole('button', { name: /^Repos/ })).toHaveAttribute('aria-expanded', 'false');
@@ -63,7 +64,50 @@ test('deletes a link, and undo puts it back in its place', async ({ dashboard })
 
   await dashboard.getByRole('button', { name: 'Undo' }).click();
   await expect(dashboard.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  await expect(dashboard.getByRole('status')).toHaveText(/Restored “GitHub”/);
   expect(await tree(dashboard, ids['Repos']!)).toEqual(['Repos', ['GitHub', ['Old', ['GitLab']], 'Codeberg']]);
+});
+
+test('Ctrl+Z undoes a delete, but not while typing in the search box', async ({ dashboard }) => {
+  const ids = await addBookmarks(dashboard, sample);
+  await deleteFrom(dashboard, 'Actions for GitHub');
+  await expect(dashboard.getByRole('button', { name: 'Undo' })).toBeVisible();
+
+  // There it undoes the typing.
+  const search = dashboard.getByRole('combobox', { name: 'Search all spaces' });
+  await search.fill('mdn');
+  await search.press('ControlOrMeta+z');
+  await expect(dashboard.getByRole('button', { name: 'Undo' })).toBeVisible();
+  expect(await tree(dashboard, ids['Repos']!)).toEqual(['Repos', [['Old', ['GitLab']], 'Codeberg']]);
+
+  await search.press('Escape');
+  await search.press('Escape');
+  await dashboard.keyboard.press('ControlOrMeta+z');
+  await expect(dashboard.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  await expect(dashboard.getByRole('status')).toHaveText(/Restored “GitHub”/);
+  expect(await tree(dashboard, ids['Repos']!)).toEqual(['Repos', ['GitHub', ['Old', ['GitLab']], 'Codeberg']]);
+});
+
+test("a slow undo's message doesn't take away the Undo of a delete made meanwhile", async ({ dashboard }) => {
+  await addBookmarks(dashboard, sample);
+  await deleteFrom(dashboard, 'Actions for Repos');
+  // Restoring takes a while, as for a category with many bookmarks.
+  await dashboard.evaluate(() => {
+    const create = chrome.bookmarks.create.bind(chrome.bookmarks);
+    chrome.bookmarks.create = (async (details: Parameters<typeof create>[0]) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return create(details);
+    }) as never;
+  });
+  await dashboard.getByRole('button', { name: 'Undo' }).click();
+  await deleteFrom(dashboard, 'Actions for MDN');
+  await expect(dashboard.getByRole('status')).toHaveText(/Deleted “MDN”/);
+
+  await expect(dashboard.getByRole('heading', { level: 2 })).toHaveText([/Repos\s*3/, /Docs/], { timeout: 10_000 });
+  // The undo says it's done just after its last bookmark is back.
+  await dashboard.waitForTimeout(300);
+  await expect(dashboard.getByRole('status')).toHaveText(/Deleted “MDN”/);
+  await expect(dashboard.getByRole('button', { name: 'Undo' })).toBeVisible();
 });
 
 test('asks before deleting a space with bookmarks, and undo opens it again', async ({ dashboard }) => {
@@ -79,6 +123,7 @@ test('asks before deleting a space with bookmarks, and undo opens it again', asy
   await expect(dashboard.getByRole('tab')).toHaveText([/💼\s*Work/, /Home/]);
   await expect(dashboard.getByRole('tab', { name: /Work/ })).toHaveAttribute('aria-selected', 'true');
   await expect(dashboard.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  await expect(dashboard.getByRole('status')).toHaveText(/Restored space “💼 Work”/);
 });
 
 test('keeps the space after Cancel, Escape or a click elsewhere', async ({ dashboard }) => {

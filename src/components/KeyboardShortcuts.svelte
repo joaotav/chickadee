@@ -32,6 +32,8 @@
         <dd>Switch to space 1–9</dd>
         <dt><kbd>{mod}</kbd>+<kbd>Click</kbd></dt>
         <dd>Open a bookmark in a new tab</dd>
+        <dt><kbd>{mod}</kbd>+<kbd>Z</kbd></dt>
+        <dd>Undo, while a message offers it</dd>
       </dl>
     </section>
     <section>

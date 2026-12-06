@@ -31,6 +31,7 @@ test('moves a category to another space with its links and collapse state, and U
   await expect(dashboard.getByRole('button', { name: /^Repos/ })).toHaveAttribute('aria-expanded', 'false');
 
   await dashboard.getByRole('button', { name: 'Undo' }).click();
+  await expect(dashboard.getByRole('status')).toHaveText(/Moved “Repos” back/);
   await expect.poll(() => childTitles(dashboard, ids['💼 Work']!)).toEqual(['Repos', 'Docs']);
   expect(await childTitles(dashboard, ids['🏠 Home']!)).toEqual(['Media']);
 });
@@ -62,6 +63,7 @@ test('asks before merging into a category of the same name, and Undo puts both b
   expect(await childTitles(dashboard, ids['repos']!)).toEqual(['Codeberg', 'GitHub', 'GitLab']);
 
   await dashboard.getByRole('button', { name: 'Undo' }).click();
+  await expect(dashboard.getByRole('status')).toHaveText(/Put back “Repos”/);
   await expect.poll(() => childTitles(dashboard, ids['💼 Work']!)).toEqual(['Repos', 'Docs']);
   expect(await childTitles(dashboard, ids['repos']!)).toEqual(['Codeberg']);
   await expect(dashboard.getByRole('heading', { level: 2 })).toHaveText([/Repos\s*2/, /Docs/]);
@@ -88,6 +90,7 @@ test('moves a link to a category in another space from the keyboard, and Undo pu
   expect(await childTitles(dashboard, ids['Media']!)).toEqual(['YouTube', 'GitHub']);
 
   await dashboard.getByRole('button', { name: 'Undo' }).click();
+  await expect(dashboard.getByRole('status')).toHaveText(/Moved “GitHub” back/);
   await expect.poll(() => childTitles(dashboard, ids['Repos']!)).toEqual(['GitHub', 'GitLab']);
   expect(await childTitles(dashboard, ids['Media']!)).toEqual(['YouTube']);
 });

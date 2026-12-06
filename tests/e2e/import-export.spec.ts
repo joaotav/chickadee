@@ -107,6 +107,7 @@ test('Undo removes only what the import added, merged or kept separate', async (
   await importFrom(dashboard, 'Import…', firefoxExport);
   await dashboard.getByRole('button', { name: 'Merge' }).click();
   await dashboard.getByRole('button', { name: 'Undo' }).click();
+  await expect(dashboard.getByRole('status')).toHaveText(/Removed the imported bookmarks/);
   await expect.poll(() => workspace(dashboard)).toEqual(before);
 
   await settings(dashboard);

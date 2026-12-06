@@ -111,6 +111,7 @@ test('Undo removes the saved tabs and shows the form as it was', async ({ contex
   expect(await childTitles(dashboard, ids['🏠 Home']!)).toEqual(['Release']);
 
   await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('status')).toHaveText('Action undone. The saved tabs were removed.');
   await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Release');
   await expect(page.getByRole('combobox', { name: 'Space' })).toHaveValue('🏠 Home');
   await expect(page.getByRole('button', { name: 'All tabs' })).toHaveAttribute('aria-pressed', 'true');

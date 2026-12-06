@@ -8,6 +8,7 @@
     title: initialTitle,
     spaces,
     categoryId: initialCategoryId,
+    note,
     onsave,
     oncancel,
   }: {
@@ -16,6 +17,8 @@
     spaces: Space[];
     /** The category chosen at first. Without it, or if it no longer exists, the first one. */
     categoryId: string | undefined;
+    /** Shown above the buttons, like what Undo just removed. */
+    note?: string;
     onsave: (categoryId: string, url: string, title: string) => void;
     oncancel: () => void;
   } = $props();
@@ -74,6 +77,7 @@
   </label>
   {#if message}<p class="message" role="alert">{message}</p>{/if}
   <PlacePicker label="Category" {groups} bind:value={categoryId} />
+  {#if note}<p class="undone" role="status">{note}</p>{/if}
   <div class="buttons">
     <button type="button" onclick={oncancel}>Cancel</button>
     <!-- Saving an already-saved page adds a second copy. -->
@@ -98,6 +102,16 @@
     border-radius: 4px;
     background: var(--row);
     font-size: 12px;
+  }
+  /* Like the "Already in" note, wrapping onto more lines instead of cutting it short. */
+  .undone {
+    margin: 0;
+    padding: 6px 10px;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    background: var(--row);
+    font-size: 12px;
+    overflow-wrap: anywhere;
   }
   label {
     display: flex;

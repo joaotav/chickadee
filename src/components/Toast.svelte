@@ -3,6 +3,7 @@
   import { prefersReducedMotion } from 'svelte/motion';
   import { fade, fly } from 'svelte/transition';
   import { countdown } from '@/lib/countdown';
+  import { isUndo } from '@/lib/keys';
 
   let {
     message,
@@ -33,7 +34,16 @@
     if (paused) timer.pause();
     else timer.resume();
   });
+
+  // Ctrl+Z, or Cmd+Z on a Mac, does what Undo does.
+  function onWindowKeydown(event: KeyboardEvent) {
+    if (!onundo || !isUndo(event)) return;
+    event.preventDefault();
+    onundo();
+  }
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 <!-- Global transitions, so they also play when the page adds or removes the toast. -->
 <div
