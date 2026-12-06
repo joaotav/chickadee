@@ -4,27 +4,34 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ## Unreleased
 
-### Improvements
+## 0.5.0 - 2026-12-06
 
-- **Big spaces are much faster.** Switching to a space with thousands of links shows its first cards in about 50 ms, down from nearly 2 seconds, opening a new tab on one takes about a third of the time, and the page no longer stalls for a moment after each bookmark change ([#115](https://github.com/joaotav/chickadee/issues/115), [#127](https://github.com/joaotav/chickadee/issues/127), [#128](https://github.com/joaotav/chickadee/issues/128))
-- **The keyboard stays where you were after an action.** After deleting, moving, renaming, adding, editing or Undo, focus goes to the nearest link, card or button instead of back to the top of the page, and a ⋯ menu closes when you Tab out of it ([#122](https://github.com/joaotav/chickadee/issues/122))
-- **A few controls match the rest of the page.** The popup's category list highlights the option under the pointer, "No links yet" lines up with the links, the Settings button is the size of the other top bar buttons, and **+ New category** lights up on hover like **+ Add bookmark** ([#126](https://github.com/joaotav/chickadee/issues/126))
+Undo a save from the toolbar popup, undo with Ctrl+Z, switch spaces with the number keys and see every keyboard shortcut, with significant performance improvements for large spaces, readable text in every theme, menus that open where there's room and keyboard focus that stays where you were.
+
+### Features
+
+- **Undo a save from the toolbar popup.** **Undo** on the "Saved" message removes the page or tabs just saved and shows the form again as it was, to pick another place and save again. It takes the place of **Dismiss**, since clicking outside the popup or pressing Esc closes it ([#119](https://github.com/joaotav/chickadee/issues/119))
+- **Undo with Ctrl+Z** (Cmd+Z on a Mac) while a message offers **Undo**, on the new tab page or in the toolbar popup. In a text field it still undoes the typing ([#153](https://github.com/joaotav/chickadee/issues/153))
 - **Switch spaces with the number keys.** Pressing 1 to 9 outside a text field switches to that space, in the order the tabs are shown ([#102](https://github.com/joaotav/chickadee/issues/102))
 - **See every keyboard shortcut,** with **Keyboard shortcuts** under **Help** in the settings panel ([#145](https://github.com/joaotav/chickadee/issues/145))
-- **Undo with Ctrl+Z** (Cmd+Z on a Mac) while a message offers **Undo**, on the new tab page or in the toolbar popup. In a text field it still undoes the typing ([#153](https://github.com/joaotav/chickadee/issues/153))
+
+### Improvements
+
+- **Large spaces perform much better.** Switching to a space with thousands of bookmarks shows its first cards in about 50 ms, down from nearly 2 seconds, opening a new tab on one takes about a third of the time, and the page no longer stalls for a moment after each bookmark change ([#115](https://github.com/joaotav/chickadee/issues/115), [#127](https://github.com/joaotav/chickadee/issues/127), [#128](https://github.com/joaotav/chickadee/issues/128))
+- **The keyboard stays where you were after an action.** After deleting, moving, renaming, adding, editing or Undo, focus goes to the nearest bookmark, card or button instead of back to the top of the page, and a ⋯ menu closes when you Tab out of it ([#122](https://github.com/joaotav/chickadee/issues/122))
 - **Undo says what it did,** like "Restored “GitHub”" or "Moved “Repos” back", so it shows even when what came back is out of sight. In the toolbar popup, the form that comes back says "Action undone" ([#153](https://github.com/joaotav/chickadee/issues/153))
 - **Menus open where there's room.** A ⋯ menu near the bottom of the window opens upwards instead of running off-screen, and **Move to…**'s list of places scrolls inside itself when the window is too short for it ([#120](https://github.com/joaotav/chickadee/issues/120))
-- **Undo a save from the toolbar popup.** **Undo** on the "Saved" message removes the page or tabs just saved and shows the form again as it was, to pick another place and save again. It takes the place of **Dismiss**, since clicking outside the popup or pressing Esc closes it ([#119](https://github.com/joaotav/chickadee/issues/119))
 - **One word for what you save: bookmarks.** The page, its settings and the README now say "bookmarks" everywhere, where some places said "links", like "No bookmarks yet" in an empty category ([#141](https://github.com/joaotav/chickadee/issues/141))
+- **A few controls match the rest of the page.** The popup's category list highlights the option under the pointer, "No bookmarks yet" lines up with the bookmarks, the Settings button is the size of the other top bar buttons, and **+ New category** lights up on hover like **+ Add bookmark** ([#126](https://github.com/joaotav/chickadee/issues/126))
 
 ### Bug fixes
 
 - **Red, gray and accent text are easier to read in every theme.** Text that fell below the WCAG AA contrast minimum now reaches it: a hovered **Delete** gets a faint red background instead of the gray one, gray text is lighter on a highlighted row, and the reds and accent text in some themes are a shade lighter or darker ([#133](https://github.com/joaotav/chickadee/issues/133))
 - **Reduced motion stops every slide and fold.** With the system's reduced-motion setting on, the space highlight, folding cards and reordering now change at once ([#123](https://github.com/joaotav/chickadee/issues/123))
-- **A link's ⋯ menu no longer opens behind the links below it** for a moment, when opened quickly or from the keyboard ([#124](https://github.com/joaotav/chickadee/issues/124))
+- **A bookmark's ⋯ menu no longer opens behind the bookmarks below it** for a moment, when opened quickly or from the keyboard ([#124](https://github.com/joaotav/chickadee/issues/124))
+- **"/" focuses the search on keyboard layouts that type it with AltGr** ([#75](https://github.com/joaotav/chickadee/issues/75))
 - **Chrome refuses an address with spaces in its site name,** like "not a url", with the usual message, instead of saving it as a broken bookmark ([#125](https://github.com/joaotav/chickadee/issues/125))
 - **The popup says it couldn't load your bookmarks** when loading fails, instead of "Couldn't save" ([#126](https://github.com/joaotav/chickadee/issues/126))
-- **"/" focuses the search on keyboard layouts that type it with AltGr** ([#75](https://github.com/joaotav/chickadee/issues/75))
 
 ## 0.4.0 - 2026-11-30
 
