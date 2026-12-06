@@ -64,7 +64,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # The runner comes with Firefox and geckodriver.
+      # The runner comes with Firefox and geckodriver, in whichever versions GitHub last
+      # installed. They're printed so that a failure after a Firefox update is easy to tell from
+      # one a change caused.
+      - run: firefox --version && "$GECKOWEBDRIVER/geckodriver" --version
       - run: npm run test:firefox
       # Screenshots of the page as each failed test left it.
       - if: failure()
