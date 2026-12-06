@@ -90,6 +90,21 @@ test('a click still opens a link, and its ⋯ button opens the menu instead of d
   await expect(dashboard).toHaveURL('https://gitlab.com/');
 });
 
+test('Ctrl+Click or a middle click opens a link in a new tab, and Chickadee stays', async ({ context, dashboard }) => {
+  await context.route(/^https?:/, (route) => route.fulfill({ body: 'ok', contentType: 'text/plain' }));
+  await addBookmarks(dashboard, sample);
+  // Counted rather than read: a tab the browser opens itself can load before the route above
+  // reaches it, and then shows wherever the real site redirects.
+  const tabs = () => context.pages().length;
+  const before = tabs();
+
+  await link(dashboard, 'GitHub').click({ modifiers: ['ControlOrMeta'] });
+  await expect.poll(tabs).toBe(before + 1);
+  await link(dashboard, 'GitLab').click({ button: 'middle' });
+  await expect.poll(tabs).toBe(before + 2);
+  expect(new URL(dashboard.url()).pathname).toBe('/newtab.html');
+});
+
 test('moves a link with the keyboard', async ({ dashboard }) => {
   const ids = await addBookmarks(dashboard, sample);
   // The bookmarks are added one by one, so wait until the page has all of them.
