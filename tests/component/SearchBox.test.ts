@@ -88,13 +88,13 @@ describe('SearchBox', () => {
     const keys = () => screen.getByText(/Open in new tab/).parentElement!.textContent?.replace(/\s+/g, ' ').trim();
     const { box } = setup();
     await type(box, 'git');
-    expect(keys()).toBe('↑↓ Select ↵ Open Ctrl ↵ or Ctrl+Click Open in new tab');
+    expect(keys()).toBe('↑↓ Select ↵ Open Ctrl+↵ or Ctrl+Click Open in new tab');
     cleanup();
 
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
     const mac = setup();
     await type(mac.box, 'git');
-    expect(keys()).toBe('↑↓ Select ↵ Open ⌘ ↵ or ⌘+Click Open in new tab');
+    expect(keys()).toBe('↑↓ Select ↵ Open ⌘+↵ or ⌘+Click Open in new tab');
     vi.restoreAllMocks();
   });
 

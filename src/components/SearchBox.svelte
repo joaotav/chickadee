@@ -128,7 +128,7 @@
         <p class="keys" aria-hidden="true">
           <span><kbd>↑↓</kbd> Select</span>
           <span><kbd>↵</kbd> Open</span>
-          <span><kbd>{mod} ↵</kbd> or <kbd>{mod}</kbd>+<kbd>Click</kbd> Open in new tab</span>
+          <span><kbd>{mod}</kbd>+<kbd>↵</kbd> or <kbd>{mod}</kbd>+<kbd>Click</kbd> Open in new tab</span>
         </p>
       {:else}
         <p class="none">No links match</p>
