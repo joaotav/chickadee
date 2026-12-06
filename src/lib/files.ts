@@ -7,12 +7,18 @@ export function saveFile(name: string, text: string, type = 'text/html') {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Asks for a bookmarks file and reads it. Null if the person cancels. */
-export function pickFile(): Promise<string | null> {
+/** Opens the browser's file picker for one file. Null if the person cancels. */
+function pick(accept: string): Promise<File | null> {
   return new Promise((resolve) => {
-    const input = Object.assign(document.createElement('input'), { type: 'file', accept: '.html,.htm,text/html' });
-    input.addEventListener('change', () => void (input.files?.[0]?.text() ?? Promise.resolve(null)).then(resolve));
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept });
+    input.addEventListener('change', () => resolve(input.files?.[0] ?? null));
     input.addEventListener('cancel', () => resolve(null));
     input.click();
   });
 }
+
+/** Asks for a bookmarks file and reads it. Null if the person cancels. */
+export const pickFile = async (): Promise<string | null> => (await pick('.html,.htm,text/html'))?.text() ?? null;
+
+/** Asks for a picture. Null if the person cancels. */
+export const pickPicture = (): Promise<File | null> => pick('image/*');
