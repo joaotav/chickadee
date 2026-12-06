@@ -7,6 +7,7 @@
   let {
     spaces,
     spaceId,
+    name: initialName,
     count,
     onsave,
     oncancel,
@@ -15,13 +16,15 @@
     spaces: Space[];
     /** The space picked at first. */
     spaceId?: string;
+    /** The name to start with, instead of one with the date and time. */
+    name?: string;
     /** How many tabs will be saved, when known. Before the `tabs` permission, it isn't. */
     count: number | null;
     onsave: (spaceId: string, name: string) => void;
     oncancel: () => void;
   } = $props();
 
-  let name = $state(sessionName());
+  let name = $state(untrack(() => initialName) ?? sessionName());
   let picked = $state(untrack(() => (spaces.some((space) => space.id === spaceId) ? spaceId! : spaces[0]!.id)));
 
   const select = (input: HTMLInputElement) => input.select();

@@ -6,12 +6,13 @@
   import SessionForm from '@/components/SessionForm.svelte';
   import { getWorkspace } from '@/lib/bookmarks';
   import { countdown } from '@/lib/countdown';
-  import { getLastCategoryId } from '@/lib/meta';
+  import { getLastCategoryId, setLastCategoryId } from '@/lib/meta';
   import { currentPage, savePage, type Page } from '@/lib/save';
   import { hasTabs, rememberSession, requestTabs, saveSession, takeSavedSession, windowPages, type SavedSession } from '@/lib/session';
   import { getSettings } from '@/lib/settings';
   import { openChickadee } from '@/lib/tabs';
   import { joinEmoji, placeName, toSpaces, toWebUrl, type Link, type Space } from '@/lib/tree';
+  import { remove } from '@/lib/undo';
 
   // How long "Saved to …" shows before the popup closes on its own.
   const CLOSE_AFTER_MS = 6000;
@@ -29,6 +30,13 @@
   let timer: ReturnType<typeof countdown> | undefined;
   let fading = $state(false);
   let paused = $state(false);
+  // What the last save made, for Undo to remove, with what the form held, for the form to
+  // show again as it was.
+  type Save =
+    | { kind: 'page'; id: string; categoryId: string; url: string; title: string }
+    | { kind: 'session'; categoryId: string; spaceId: string; name: string };
+  let lastSave = $state<Save | null>(null);
+  let restored = $state<Save | null>(null);
 
   const hasCategories = $derived(loaded?.spaces.some((space) => space.categories.length > 0));
   // A session is a new category, so it goes in a space, not in the "Unsorted" tab.
@@ -51,7 +59,10 @@
       if (!page || !toWebUrl(page.url)) mode = 'session';
       // Opened by the background script, after it saved all tabs the first time (#105).
       const session = await takeSavedSession();
-      if (session) showSession(session);
+      if (session) {
+        const space = loaded.spaces.find((space) => space.categories.some((category) => category.id === session.categoryId));
+        showSession(session, space?.id);
+      }
       if (await hasTabs()) tabCount = (await windowPages()).length;
     } catch (err) {
       error = `Couldn't load your bookmarks: ${err instanceof Error ? err.message : String(err)}`;
@@ -63,8 +74,9 @@
     // The tab's icon only belongs to pages on the same site.
     const sameSite = new URL(url).hostname === new URL(page!.url).hostname;
     const icon = sameSite ? page!.favIconUrl : undefined;
+    let id: string;
     try {
-      await savePage(categoryId, { url, title, ...(icon && { favIconUrl: icon }) });
+      id = await savePage(categoryId, { url, title, ...(icon && { favIconUrl: icon }) });
     } catch (err) {
       error = `Couldn't save: ${err instanceof Error ? err.message : String(err)}`;
       return;
@@ -76,6 +88,7 @@
       place: space.emoji ? `${space.emoji} ${place}` : place,
       categoryId,
     };
+    lastSave = { kind: 'page', id, categoryId, url, title };
     // Pointer moves over the form don't count, so the countdown and its line start running.
     paused = false;
     timer = countdown(CLOSE_AFTER_MS, fadeOut);
@@ -110,12 +123,14 @@
       return;
     }
     const space = loaded!.spaces.find((space) => space.id === spaceId)!;
-    showSession({ name, place: joinEmoji(space.emoji, space.name), count: pages.length, categoryId });
+    showSession({ name, place: joinEmoji(space.emoji, space.name), count: pages.length, categoryId }, spaceId);
   }
 
-  // Shows "Saved" for a session, and starts the countdown to close.
-  function showSession({ name, place, count, categoryId }: SavedSession) {
+  // Shows "Saved" for a session, and starts the countdown to close. The space it went in is for
+  // the form, if Undo brings it back.
+  function showSession({ name, place, count, categoryId }: SavedSession, spaceId?: string) {
     saved = { link: { id: '', title: name, url: '', openable: false }, place, count, categoryId };
+    lastSave = { kind: 'session', categoryId, spaceId: spaceId ?? '', name };
     paused = false;
     timer = countdown(CLOSE_AFTER_MS, fadeOut);
   }
@@ -126,10 +141,32 @@
     window.close();
   }
 
-  // Closing on its own fades the message out first. Dismiss closes the popup at once.
+  // Closing on its own fades the message out first.
   function fadeOut() {
     fading = true;
     setTimeout(() => window.close(), 150);
+  }
+
+  // Removes what the last save made, by its ID, and shows the form again as it was, to pick
+  // another place. The popup stays open meanwhile.
+  async function undo() {
+    const save = lastSave;
+    if (!save) return;
+    lastSave = null;
+    timer?.stop();
+    try {
+      await remove(save.kind === 'page' ? save.id : save.categoryId);
+      // The category was only the last one used for the save that's gone.
+      if (save.kind === 'page' && loaded!.lastCategoryId) await setLastCategoryId(loaded!.lastCategoryId);
+      // Without the removed category, a session can take its name again.
+      loaded!.spaces = toSpaces(await getWorkspace());
+    } catch (err) {
+      error = `Couldn't undo: ${err instanceof Error ? err.message : String(err)}`;
+      return;
+    }
+    restored = save;
+    mode = save.kind;
+    saved = null;
   }
 </script>
 
@@ -177,7 +214,7 @@
     <div class="buttons">
       <!-- Screen readers also read where it goes, from the line above. -->
       <button class="go" aria-describedby="place" onclick={() => void open(categoryId)}>Go to category</button>
-      <button class="dismiss" onclick={() => window.close()}>Dismiss</button>
+      <button class="undo" onclick={() => void undo()}>Undo</button>
     </div>
     <!-- A line along the bottom that shrinks as the time runs out, like the new tab page's messages. -->
     <div class="countdown" class:paused style:animation-duration="{CLOSE_AFTER_MS}ms" aria-hidden="true"></div>
@@ -187,18 +224,27 @@
     {#if sessionSpaces.length === 0}
       <p class="notice">Create a space on the new tab page first, then save tabs into it.</p>
     {:else}
-      <SessionForm spaces={sessionSpaces} spaceId={lastSpaceId} count={tabCount} onsave={saveTabs} oncancel={() => window.close()} />
+      {@const back = restored?.kind === 'session' ? restored : null}
+      <SessionForm
+        spaces={sessionSpaces}
+        spaceId={back?.spaceId ?? lastSpaceId}
+        name={back?.name}
+        count={tabCount}
+        onsave={saveTabs}
+        oncancel={() => window.close()}
+      />
     {/if}
   {:else if !loaded.page || !toWebUrl(loaded.page.url)}
     <p class="notice">Only web pages can be saved.</p>
   {:else if !hasCategories}
     <p class="notice">Create a category on the new tab page first, then save pages into it.</p>
   {:else}
+    {@const back = restored?.kind === 'page' ? restored : null}
     <SaveForm
-      url={loaded.page.url}
-      title={loaded.page.title}
+      url={back?.url ?? loaded.page.url}
+      title={back?.title ?? loaded.page.title}
       spaces={loaded.spaces}
-      categoryId={loaded.lastCategoryId}
+      categoryId={back?.categoryId ?? loaded.lastCategoryId}
       onsave={save}
       oncancel={() => window.close()}
     />
@@ -349,7 +395,7 @@
     }
   }
   /* Under the message: the way to the category across the popup, like Open the Chickadee app,
-     and Dismiss quieter below it. */
+     and Undo below it. Clicking outside the popup or Esc closes it. */
   .buttons {
     display: flex;
     flex-direction: column;
@@ -364,15 +410,19 @@
     border-radius: 8px;
     font-weight: 500;
   }
-  /* As big as Go to category, without its border, so its hover fills the same shape. */
-  .dismiss {
+  .go:hover {
+    background: var(--row-hover);
+  }
+  /* Like Undo in the new tab page's messages. As big as Go to category, without its border, so
+     its hover fills the same shape. */
+  .undo {
     width: 100%;
     height: 32px;
     border-radius: 8px;
-    color: var(--muted);
+    color: var(--accent);
+    font-weight: 600;
   }
-  .buttons button:hover {
+  .undo:hover {
     background: var(--row-hover);
-    color: var(--fg);
   }
 </style>

@@ -24,6 +24,11 @@ describe('SessionForm', () => {
     expect([name.selectionStart, name.selectionEnd]).toEqual([0, name.value.length]);
   });
 
+  it('starts with a given name, as when Undo brings the form back', () => {
+    render(SessionForm, { ...props, name: 'Release' });
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Release');
+  });
+
   it('lists the spaces, with the full name in each tooltip, and cuts a long one in the taken-name message', async () => {
     const long = 'Recipes and cooking ideas for the weekend, with a long name';
     const category = { id: 'c3', title: 'Taken', links: [] };
