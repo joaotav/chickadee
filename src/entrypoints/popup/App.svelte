@@ -419,7 +419,7 @@
     width: 100%;
     height: 32px;
     border-radius: 8px;
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: 600;
   }
   .undo:hover {

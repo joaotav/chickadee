@@ -224,7 +224,7 @@
   }
   .check {
     margin-left: auto;
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .none {
     padding: 5px 8px;

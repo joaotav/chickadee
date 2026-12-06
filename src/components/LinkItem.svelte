@@ -138,7 +138,7 @@
   }
   .row > :global(.grip:focus-visible) {
     opacity: 1;
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-text);
     outline-offset: 2px;
   }
   .row > :global(.menu:not(.open) .toggle:not(:hover)) {
@@ -180,6 +180,9 @@
     display: none;
     color: var(--muted);
     font-size: 11px;
+  }
+  a.link:hover .url {
+    color: var(--muted-hover);
   }
   /* Titles that take more than one line make the row grow, with the icon at the top. */
   :global(:root:is([data-titles='two-lines'], [data-titles='with-url'])) .link {
