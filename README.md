@@ -24,7 +24,7 @@ Download the files from the [latest release](https://github.com/joaotav/chickade
 
 The extension stays loaded after restarts. To update, replace the folder's contents with a newer release and click the reload button on the extension's card.
 
-Display settings sync through the browser's own sync: in Firefox when **Add-ons** is checked in the sync settings, and in Chrome when sync is on. The bookmarks themselves sync like any other bookmarks.
+Display settings sync through the browser's own sync: in Firefox when **Add-ons** is checked in the sync settings, and in Chrome when sync is on. The bookmarks themselves sync like any other bookmarks. A background picture, if you choose one in the settings, stays on the computer you chose it on.
 
 ## How bookmarks map to the page
 

@@ -129,6 +129,8 @@ Other Bookmarks/                 Firefox: unfiled_____   Chrome: folderType "oth
 | `activeSpaceId` | folder ID of the last selected space | tab click |
 | `icon:<bookmarkId>` | favicon URL captured when saving (Firefox only) | popup |
 | `lastCategoryId` | folder ID of the category the popup saved to last | popup |
+| `background` | `{ place, fade }`: where the background picture shows and how faded it is | settings panel |
+| `backgroundPicture` | the background picture, as a `data:` URL of a JPEG at most 1920 pixels wide or tall | settings panel |
 
 Metadata whose bookmark no longer exists is ignored when read and pruned on startup.
 
@@ -141,6 +143,8 @@ Metadata whose bookmark no longer exists is ignored when read and pruned on star
 A missing or partial `settings` object falls back to the defaults field by field, so adding a setting later needs no migration.
 
 The new tab page also keeps a copy of the last applied settings in its own `localStorage`. Unlike `storage.sync`, it can be read before the page first draws, so new tabs open with the right theme instead of flashing the default. `storage.sync` stays the source of truth and overwrites the copy when they differ.
+
+The background picture (#159) is kept the same way, with `storage.local` as the source of truth and a copy in `localStorage` so new tabs draw it from the start. It stays out of `storage.sync`, which has room for about 100 kB: a picture is a few hundred. It's stored apart from its place and fade, so moving the fade's slider doesn't write the picture again. On the page, `data-picture` on `<html>` says where it shows, and anything that would sit straight on the picture, like the top bar's buttons or **+ New category**, gets a solid color behind it, since no contrast can be promised over a picture.
 
 ### View model
 

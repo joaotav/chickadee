@@ -4,6 +4,10 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ## Unreleased
 
+### Features
+
+- **Choose a background picture.** **Background picture** in the settings panel shows a picture from your computer behind the whole page, the top bar only, or below the top bar, as faded as you like. Cards and buttons stay solid, so text never sits on the picture. The picture is shrunk and kept on that computer only: it isn't sent anywhere, and doesn't sync ([#159](https://github.com/joaotav/chickadee/issues/159))
+
 ## 0.5.0 - 2026-12-06
 
 Undo a save from the toolbar popup, undo with Ctrl+Z, switch spaces with the number keys and see every keyboard shortcut, with significant performance improvements for large spaces, readable text in every theme, menus that open where there's room and keyboard focus that stays where you were.
