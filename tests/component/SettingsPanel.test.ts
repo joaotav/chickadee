@@ -1,13 +1,23 @@
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SettingsPanel from '@/components/SettingsPanel.svelte';
-import { pickFile } from '@/lib/files';
+import { shrinkPicture, type Background } from '@/lib/background';
+import { pickFile, pickPicture } from '@/lib/files';
 import { DEFAULTS } from '@/lib/settings';
 
 // The file picker is the browser's own window, so the tests say what was picked.
-vi.mock('@/lib/files', () => ({ pickFile: vi.fn() }));
+vi.mock('@/lib/files', () => ({ pickFile: vi.fn(), pickPicture: vi.fn() }));
+// Shrinking a picture needs a real browser's canvas.
+vi.mock('@/lib/background', async (original) => ({ ...(await original<typeof import('@/lib/background')>()), shrinkPicture: vi.fn() }));
 
-const props = { settings: DEFAULTS, onchange: () => {}, onexport: () => {}, onimport: () => undefined };
+const props = {
+  settings: DEFAULTS,
+  onchange: () => {},
+  background: null as Background | null,
+  onbackground: () => {},
+  onexport: () => {},
+  onimport: () => undefined,
+};
 
 const open = async () => {
   await fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
@@ -84,6 +94,81 @@ describe('SettingsPanel', () => {
     await fireEvent.click(shortcuts);
     expect(shortcuts).not.toHaveAttribute('open');
     expect(screen.getByRole('group', { name: 'Settings' })).toBeInTheDocument();
+  });
+
+  describe('Background picture', () => {
+    const picture = 'data:image/jpeg;base64,AAAA';
+    const shown: Background = { picture, place: 'page', fade: 50 };
+    const file = new File(['made up'], 'hills.jpg', { type: 'image/jpeg' });
+    beforeEach(() => {
+      vi.mocked(pickPicture).mockReset();
+      vi.mocked(shrinkPicture).mockReset();
+    });
+
+    it('offers to choose one, and says it stays on this computer', async () => {
+      render(SettingsPanel, props);
+      await open();
+      const section = screen.getByRole('region', { name: 'Background picture' });
+      expect(within(section).getByRole('button', { name: 'Choose…' })).toBeInTheDocument();
+      expect(section).toHaveTextContent('It stays on this computer.');
+      expect(within(section).queryByRole('button', { name: 'Remove' })).toBeNull();
+      expect(within(section).queryByRole('slider')).toBeNull();
+    });
+
+    it('shows a chosen picture behind the whole page, half faded', async () => {
+      const onbackground = vi.fn();
+      render(SettingsPanel, { ...props, onbackground });
+      await open();
+      vi.mocked(pickPicture).mockResolvedValue(null);
+      await fireEvent.click(screen.getByRole('button', { name: 'Choose…' }));
+      expect(onbackground).not.toHaveBeenCalled();
+
+      vi.mocked(pickPicture).mockResolvedValue(file);
+      vi.mocked(shrinkPicture).mockResolvedValue(picture);
+      await fireEvent.click(screen.getByRole('button', { name: 'Choose…' }));
+      await vi.waitFor(() => expect(onbackground).toHaveBeenCalledWith(shown));
+      expect(shrinkPicture).toHaveBeenCalledWith(file);
+      expect(screen.getByRole('group', { name: 'Settings' })).toBeInTheDocument();
+    });
+
+    it('says so when the file is not a picture', async () => {
+      const onbackground = vi.fn();
+      render(SettingsPanel, { ...props, onbackground });
+      await open();
+      vi.mocked(pickPicture).mockResolvedValue(file);
+      vi.mocked(shrinkPicture).mockRejectedValue(new Error('not a picture'));
+      await fireEvent.click(screen.getByRole('button', { name: 'Choose…' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent("That file isn't a picture the browser can show.");
+      expect(onbackground).not.toHaveBeenCalled();
+    });
+
+    it('with a picture, offers where to show it, how faded, another one, and removing it', async () => {
+      const onbackground = vi.fn();
+      render(SettingsPanel, { ...props, background: { ...shown, place: 'bar', fade: 70 }, onbackground });
+      await open();
+      const place = screen.getByRole('group', { name: 'Show it behind' });
+      expect(within(place).getAllByRole('radio').map((radio) => radio.parentElement?.textContent?.trim())).toEqual([
+        'Whole page',
+        'Top bar only',
+        'Below the top bar',
+      ]);
+      expect(screen.getByRole('radio', { name: 'Top bar only' })).toBeChecked();
+      expect(screen.getByRole('slider', { name: 'Fade' })).toHaveValue('70');
+
+      await fireEvent.click(screen.getByRole('radio', { name: 'Below the top bar' }));
+      expect(onbackground).toHaveBeenLastCalledWith({ picture, place: 'body', fade: 70 });
+      await fireEvent.input(screen.getByRole('slider', { name: 'Fade' }), { target: { value: '20' } });
+      expect(onbackground).toHaveBeenLastCalledWith({ picture, place: 'bar', fade: 20 });
+
+      const other = 'data:image/jpeg;base64,BBBB';
+      vi.mocked(pickPicture).mockResolvedValue(file);
+      vi.mocked(shrinkPicture).mockResolvedValue(other);
+      await fireEvent.click(screen.getByRole('button', { name: 'Change…' }));
+      await vi.waitFor(() => expect(onbackground).toHaveBeenLastCalledWith({ picture: other, place: 'bar', fade: 70 }));
+
+      await fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+      expect(onbackground).toHaveBeenLastCalledWith(null);
+    });
   });
 
   describe('Bookmarks', () => {

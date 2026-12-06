@@ -218,3 +218,20 @@ button {
 #dnd-action-dragged-el {
   outline: none;
 }
+
+/* A picture of the person's own behind the page (#159). `data-picture` on <html> says where:
+   "page" for the whole page, "bar" for the top bar only, "body" for below the top bar. A wash
+   of the theme's background color over the picture, as strong as --fade says, tones it down.
+   Text never sits on the picture itself: whatever isn't on a card gets a solid backing. */
+:root[data-picture] {
+  --wash: color-mix(in srgb, var(--bg) var(--fade, 50%), transparent);
+}
+:root:is([data-picture='page'], [data-picture='body']) body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--wash), var(--wash)),
+    var(--picture) center / cover no-repeat;
+}

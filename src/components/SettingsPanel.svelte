@@ -8,17 +8,23 @@
 
 <script lang="ts">
   import KeyboardShortcuts from '@/components/KeyboardShortcuts.svelte';
-  import { pickFile } from '@/lib/files';
+  import { FADE_DEFAULT, FADE_MAX, PLACES, shrinkPicture, type Background } from '@/lib/background';
+  import { pickFile, pickPicture } from '@/lib/files';
   import { OPTIONS, type Settings } from '@/lib/settings';
 
   let {
     settings,
     onchange,
+    background,
+    onbackground,
     onexport,
     onimport,
   }: {
     settings: Settings;
     onchange: (settings: Settings) => void;
+    /** The picture behind the page, or null without one. */
+    background: Background | null;
+    onbackground: (background: Background | null) => void;
     /** Saves the Workspace as a bookmarks file. */
     onexport: () => void;
     /** Imports a bookmarks file, or returns a question to ask first. */
@@ -40,9 +46,28 @@
   let question = $state<ImportQuestion | null>(null);
   let shortcuts: KeyboardShortcuts;
 
+  // Said under the buttons when a chosen file isn't a picture.
+  let pictureError = $state(false);
+
   $effect(() => {
-    if (!open) question = null;
+    if (!open) {
+      question = null;
+      pictureError = false;
+    }
   });
+
+  // A new picture keeps where the last one showed and how faded it was.
+  async function choosePicture() {
+    const file = await pickPicture();
+    if (!file) return;
+    pictureError = false;
+    try {
+      const picture = await shrinkPicture(file);
+      onbackground({ picture, place: background?.place ?? 'page', fade: background?.fade ?? FADE_DEFAULT });
+    } catch {
+      pictureError = true;
+    }
+  }
 
   async function importFile() {
     const html = await pickFile();
@@ -76,9 +101,10 @@
     toggleButton.focus();
   }
 
-  // A click anywhere outside the panel closes it.
+  // A click anywhere outside the panel closes it. The path the click took still says where it
+  // started when what was clicked is gone by now, like the picture's Remove button.
   function onWindowClick(event: MouseEvent) {
-    if (open && !root.contains(event.target as Node)) open = false;
+    if (open && !event.composedPath().includes(root)) open = false;
   }
 
   function onWindowKeydown(event: KeyboardEvent) {
@@ -126,6 +152,52 @@
           </div>
         </fieldset>
       {/each}
+      <section aria-labelledby="picture-heading">
+        <h3 id="picture-heading" class="legend">Background picture</h3>
+        <div class="files">
+          <button onclick={choosePicture}>{background ? 'Change…' : 'Choose…'}</button>
+          {#if background}
+            <button onclick={() => onbackground(null)}>Remove</button>
+          {/if}
+        </div>
+        {#if pictureError}
+          <p class="note" role="alert">That file isn't a picture the browser can show.</p>
+        {/if}
+        {#if background}
+          {@const shown = background}
+          <fieldset class="place">
+            <legend>Show it behind</legend>
+            <div class="options">
+              {#each Object.entries(PLACES) as [value, label] (value)}
+                <label>
+                  <input
+                    type="radio"
+                    name="place"
+                    {value}
+                    checked={shown.place === value}
+                    onchange={() => onbackground({ ...shown, place: value as Background['place'] })}
+                  />
+                  {label}
+                </label>
+              {/each}
+            </div>
+          </fieldset>
+          <div class="fade">
+            <span id="fade-label" class="legend">Fade</span>
+            <input
+              type="range"
+              aria-labelledby="fade-label"
+              min="0"
+              max={FADE_MAX}
+              step="5"
+              value={shown.fade}
+              oninput={(event) => onbackground({ ...shown, fade: event.currentTarget.valueAsNumber })}
+            />
+          </div>
+        {:else if !pictureError}
+          <p class="note">A picture from this computer, shown behind the page. It stays on this computer.</p>
+        {/if}
+      </section>
       <section aria-labelledby="bookmarks-heading">
         <h3 id="bookmarks-heading" class="legend">Bookmarks</h3>
         {#if question}
@@ -175,6 +247,11 @@
 <style>
   .settings {
     position: relative;
+  }
+  /* Over a picture behind the bar, the button keeps the bar's plain color behind it. */
+  :global(:root:is([data-picture='page'], [data-picture='bar'])) .settings {
+    border-radius: 8px;
+    background: var(--bar);
   }
   .toggle {
     display: grid;
@@ -331,13 +408,32 @@
   .sample:hover {
     color: var(--fg);
   }
-  input {
+  input[type='radio'] {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     margin: 0;
     opacity: 0;
+    cursor: pointer;
+  }
+  .place {
+    margin-top: 10px;
+  }
+  .fade {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .fade .legend {
+    margin: 0;
+  }
+  .fade input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    accent-color: var(--accent);
     cursor: pointer;
   }
 </style>

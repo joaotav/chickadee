@@ -17,6 +17,7 @@
   import { itemToFocus, refocus } from '@/lib/focus';
   import { isFolder, type BookmarkNode } from '@/lib/node';
   import { getActiveSpaceId, getCollapsed, getIcons, setActiveSpaceId, setCollapsed, watchCollapsed, watchIcons } from '@/lib/meta';
+  import { applyBackground, cacheBackground, getBackground, getCachedBackground, setBackground, watchBackground, type Background } from '@/lib/background';
   import { cacheSettings, getCachedSettings, getSettings, setSettings, watchSettings, type Settings } from '@/lib/settings';
   import { defaultTitle, joinEmoji, keepUnchanged, otherCopies, sameName, toSpaces, UNSORTED, type Category, type Link, type Space } from '@/lib/tree';
   import { pickFile, saveFile } from '@/lib/files';
@@ -41,6 +42,7 @@
   let error = $state<string | null>(null);
   let collapsed = $state<string[]>([]);
   let settings = $state<Settings>(getCachedSettings());
+  let background = $state<Background | null>(getCachedBackground());
 
   // Space picks up a grip or a space tab for moving with the arrow keys. Enter is left alone,
   // so it still selects a space tab.
@@ -51,6 +53,12 @@
   $effect(() => {
     Object.assign(document.documentElement.dataset, settings);
     cacheSettings(settings);
+  });
+
+  // The picture behind the page, if one was chosen, is drawn from the start in the same way.
+  $effect(() => {
+    applyBackground(background);
+    cacheBackground(background);
   });
 
   // The remembered space, or the first one if it no longer exists.
@@ -371,6 +379,11 @@
     void setSettings(next);
   }
 
+  function saveBackground(next: Background | null) {
+    void setBackground(next, background);
+    background = next;
+  }
+
   // How long a card stays outlined after Chickadee was opened at its category.
   const ARRIVAL_MS = 4000;
   let arrivedId = $state<string | null>(null);
@@ -400,10 +413,14 @@
     const unsubscribe = subscribe(load);
     const stopWatchingCollapsed = watchCollapsed((ids) => (collapsed = ids));
     const stopWatchingSettings = watchSettings((next) => (settings = next));
+    const stopWatchingBackground = watchBackground(
+      () => background,
+      (next) => (background = next),
+    );
     // The popup saves a page's icon just after the bookmark, so it can arrive after the reload.
     const stopWatchingIcons = watchIcons(load);
     void (async () => {
-      [activeId, collapsed, settings] = await Promise.all([getActiveSpaceId(), getCollapsed(), getSettings()]);
+      [activeId, collapsed, settings, background] = await Promise.all([getActiveSpaceId(), getCollapsed(), getSettings(), getBackground()]);
       await load();
       const target = arrivalCategory(location.hash);
       if (target) await arrive(target);
@@ -412,6 +429,7 @@
       unsubscribe();
       stopWatchingCollapsed();
       stopWatchingSettings();
+      stopWatchingBackground();
       stopWatchingIcons();
     };
   });
@@ -470,7 +488,14 @@
     {#if spaces && spaces.length > 0}
       <SearchBox {spaces} onopen={(url, background) => (background ? void openInBackground([url]) : location.assign(url))} />
     {/if}
-    <SettingsPanel {settings} onchange={saveSettings} onexport={() => void exportFile()} onimport={startImport} />
+    <SettingsPanel
+      {settings}
+      onchange={saveSettings}
+      {background}
+      onbackground={saveBackground}
+      onexport={() => void exportFile()}
+      onimport={startImport}
+    />
   </div>
 </header>
 
@@ -635,6 +660,23 @@
     background: var(--row-hover);
     color: var(--fg);
   }
+  /* With a picture behind the whole page, the bar shows its own part of it, lined up with the
+     page's, and still hides what scrolls under it. */
+  :global(:root[data-picture='page']) .bar {
+    background:
+      linear-gradient(var(--wash), var(--wash)),
+      var(--picture) center / cover no-repeat fixed;
+  }
+  :global(:root[data-picture='bar']) .bar {
+    background:
+      linear-gradient(var(--wash), var(--wash)),
+      var(--picture) center / cover no-repeat;
+  }
+  /* The buttons that sit straight on the bar keep its plain color behind them. */
+  :global(:root:is([data-picture='page'], [data-picture='bar'])) :is(.space-actions, .actions) {
+    border-radius: 8px;
+    background: var(--bar);
+  }
   main {
     padding: 20px;
   }
@@ -688,6 +730,13 @@
   }
   .notice strong {
     color: var(--fg);
+  }
+  /* Over a picture, the message gets the page's plain color behind it. */
+  :global(:root:is([data-picture='page'], [data-picture='body'])) .notice {
+    padding: 4px 24px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
   }
   .notice .import {
     padding: 6px 14px;

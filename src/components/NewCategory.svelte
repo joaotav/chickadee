@@ -67,6 +67,10 @@
     border: 1px dashed var(--border);
     border-radius: 10px;
   }
+  /* Over a picture, it gets the page's plain color behind it. */
+  :global(:root:is([data-picture='page'], [data-picture='body'])) .new-category {
+    background: var(--bg);
+  }
   .open {
     width: 100%;
     padding: 2px 4px;
