@@ -30,7 +30,7 @@ test('saves the current page into a category, and an open new tab shows it', asy
   await expect(page.getByRole('status')).toHaveText('Saved GitLab in 💼 Work › Docs');
 
   expect(await childTitles(dashboard, ids['Docs']!)).toEqual(['GitLab']);
-  await expect(dashboard.getByRole('list', { name: 'Links in Docs' }).getByRole('link', { name: 'GitLab' })).toBeVisible();
+  await expect(dashboard.getByRole('list', { name: 'Bookmarks in Docs' }).getByRole('link', { name: 'GitLab' })).toBeVisible();
 });
 
 test('a line along the bottom counts down, pausing while the pointer is over the popup', async ({ dashboard, popup }) => {

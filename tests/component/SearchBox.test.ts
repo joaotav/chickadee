@@ -80,7 +80,7 @@ describe('SearchBox', () => {
   it('says so when nothing matches', async () => {
     const { box } = setup();
     await type(box, 'zzzz');
-    expect(screen.getByText('No links match')).toBeInTheDocument();
+    expect(screen.getByText('No bookmarks match')).toBeInTheDocument();
     expect(screen.queryByText(/Open in new tab/)).not.toBeInTheDocument();
   });
 

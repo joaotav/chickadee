@@ -1,8 +1,8 @@
 # Chickadee
 
-A new tab page for Firefox and Chrome that keeps the links you're currently working on in reach, organized into spaces and categories.
+A new tab page for Firefox and Chrome that keeps the bookmarks you're currently working on in reach, organized into spaces and categories.
 
-The links are ordinary browser bookmarks in a `Workspace` folder, so they sync with the browser's own bookmark sync and stay usable without the extension.
+They're ordinary browser bookmarks in a `Workspace` folder, so they sync with the browser's own bookmark sync and stay usable without the extension.
 
 [CHANGELOG.md](CHANGELOG.md) lists what each version can do.
 
@@ -33,8 +33,8 @@ Other Bookmarks
 └── Workspace
     ├── 💼 Work                 a space, shown as a tab in the top bar
     │   ├── Repos               a category, shown as a card
-    │   │   └── GitHub          a link
-    │   └── Loose link          links directly in a space go in its "Unsorted" card
+    │   │   └── GitHub          a bookmark
+    │   └── Loose bookmark      bookmarks directly in a space go in its "Unsorted" card
     └── 🏠 Home
 ```
 

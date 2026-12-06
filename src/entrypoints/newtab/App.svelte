@@ -473,7 +473,7 @@
         Create a space with the <strong>+</strong> button above, or add a folder inside
         <strong>Other Bookmarks › Workspace</strong> in your browser's bookmarks.
       </p>
-      <p>Or bring in links from another browser or tool:</p>
+      <p>Or bring in bookmarks from another browser or tool:</p>
       <button class="import" onclick={() => void importFromEmptyPage()}>Import bookmarks…</button>
     </div>
   {:else if active}

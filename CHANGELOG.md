@@ -13,6 +13,7 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 - **See every keyboard shortcut,** with **Keyboard shortcuts** under **Help** in the settings panel ([#145](https://github.com/joaotav/chickadee/issues/145))
 - **Menus open where there's room.** A ⋯ menu near the bottom of the window opens upwards instead of running off-screen, and **Move to…**'s list of places scrolls inside itself when the window is too short for it ([#120](https://github.com/joaotav/chickadee/issues/120))
 - **Undo a save from the toolbar popup.** **Undo** on the "Saved" message removes the page or tabs just saved and shows the form again as it was, to pick another place and save again. It takes the place of **Dismiss**, since clicking outside the popup or pressing Esc closes it ([#119](https://github.com/joaotav/chickadee/issues/119))
+- **One word for what you save: bookmarks.** The page, its settings and the README now say "bookmarks" everywhere, where some places said "links", like "No bookmarks yet" in an empty category ([#141](https://github.com/joaotav/chickadee/issues/141))
 
 ### Bug fixes
 

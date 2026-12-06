@@ -25,7 +25,7 @@ const childTitles = (page: Page, id: string) =>
 
 /** Expects a card to show these links, in order. A link's text starts with its title, then its hidden URL. */
 const expectLinks = (page: Page, card: string, titles: string[]) =>
-  expect(page.getByRole('list', { name: `Links in ${card}` }).getByRole('link')).toHaveText(
+  expect(page.getByRole('list', { name: `Bookmarks in ${card}` }).getByRole('link')).toHaveText(
     titles.map((title) => new RegExp(`^\\s*${title}`)),
   );
 
@@ -71,9 +71,9 @@ test('moves a link down and up within its category, then into another one', asyn
 
 test('drops a link into an empty category', async ({ dashboard }) => {
   const ids = await addBookmarks(dashboard, sample);
-  await drag(dashboard, link(dashboard, 'MDN'), dashboard.getByRole('list', { name: 'Links in Empty' }));
+  await drag(dashboard, link(dashboard, 'MDN'), dashboard.getByRole('list', { name: 'Bookmarks in Empty' }));
   await expectLinks(dashboard, 'Empty', ['MDN']);
-  await expect(dashboard.getByText('No links yet')).toBeVisible();
+  await expect(dashboard.getByText('No bookmarks yet')).toBeVisible();
   await expect.poll(() => childTitles(dashboard, ids['Empty']!)).toEqual(['MDN']);
   expect(await childTitles(dashboard, ids['Docs']!)).toEqual([]);
 });

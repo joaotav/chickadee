@@ -75,7 +75,7 @@ A settings panel lets the user change how the page looks. The MVP ships the Grid
 | Density | Comfortable, Compact |
 | Titles | One line, up to two lines, title + URL |
 | Card sizing | Fixed width: cards share a column width. Fit content: each card is as wide as its longest link, between the card width and twice that. Masonry always uses fixed width. |
-| Links saved more than once | Mark them (default): a red warning sign on each copy, which lists the other places when clicked (#45). Don't mark. |
+| Bookmarks saved more than once | Mark them (default): a red warning sign on each copy, which lists the other places when clicked (#45). Don't mark. |
 
 The card width is one value, 260px to start, tuned once the real page exists. There is no setting for it and no way to widen a single card. Long titles are handled by fit content, or by the two-line title option in fixed mode.
 

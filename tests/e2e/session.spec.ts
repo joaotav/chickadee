@@ -48,7 +48,7 @@ test("saves the window's web pages as a category in the chosen space, and the ne
   expect(await childTitles(dashboard, ids['🏠 Home']!)).toEqual(['Release']);
   expect(await childTitles(dashboard, session!)).toEqual(['GitLab', 'Svelte']);
   await dashboard.getByRole('tab', { name: /Home/ }).click();
-  await expect(dashboard.getByRole('list', { name: 'Links in Release' }).getByRole('link')).toHaveText([/GitLab/, /Svelte/]);
+  await expect(dashboard.getByRole('list', { name: 'Bookmarks in Release' }).getByRole('link')).toHaveText([/GitLab/, /Svelte/]);
 });
 
 test('says how many tabs it saves once the permission is granted', async ({ context, dashboard }) => {

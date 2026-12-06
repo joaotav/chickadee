@@ -31,7 +31,7 @@
     { key: 'density', label: 'Density' },
     { key: 'titles', label: 'Titles' },
     { key: 'sizing', label: 'Card sizing' },
-    { key: 'duplicates', label: 'Links saved more than once' },
+    { key: 'duplicates', label: 'Bookmarks saved more than once' },
   ];
 
   let open = $state(false);
@@ -146,7 +146,7 @@
             <button onclick={onexport}>Export</button>
             <button onclick={importFile}>Import…</button>
           </div>
-          <p class="note">Your spaces, categories and links, as a bookmarks file that browsers and other tools can import.</p>
+          <p class="note">Your spaces, categories and bookmarks, as a bookmarks file that browsers and other tools can import.</p>
         {/if}
       </section>
       <section aria-labelledby="help-heading">

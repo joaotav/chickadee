@@ -249,7 +249,7 @@
     <div id="links-{id}" class="body" transition:slide={{ duration: motionMs }}>
       <div class="links">
         <ul
-          aria-label="Links in {title}"
+          aria-label="Bookmarks in {title}"
           use:dragHandleZone={{
             items: rows,
             type: 'link',
@@ -283,7 +283,7 @@
         </ul>
         <!-- Outside the list, which may only hold links. The empty list still takes a row, so links can be dropped in. -->
         {#if rows.length === 0}
-          <p class="empty">No links yet</p>
+          <p class="empty">No bookmarks yet</p>
         {/if}
       </div>
       <div class="add"><AddLink {onadd} /></div>

@@ -131,7 +131,7 @@
           <span><kbd>{mod}</kbd>+<kbd>↵</kbd> or <kbd>{mod}</kbd>+<kbd>Click</kbd> Open in new tab</span>
         </p>
       {:else}
-        <p class="none">No links match</p>
+        <p class="none">No bookmarks match</p>
       {/if}
     </div>
   {/if}

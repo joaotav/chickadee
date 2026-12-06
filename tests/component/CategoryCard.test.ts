@@ -21,7 +21,7 @@ describe('CategoryCard', () => {
 
   it('says so when the category has no links', () => {
     render(CategoryCard, { ...props, links: [] });
-    expect(screen.getByText('No links yet')).toBeInTheDocument();
+    expect(screen.getByText('No bookmarks yet')).toBeInTheDocument();
   });
 
   it('toggles when the header is clicked', async () => {

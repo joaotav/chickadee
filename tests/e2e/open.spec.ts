@@ -14,7 +14,7 @@ test('the popup opens Chickadee in a new tab and closes', async ({ context, dash
   const chickadee = await opened;
   await closed;
   expect(new URL(chickadee.url()).pathname).toBe('/newtab.html');
-  await expect(chickadee.getByRole('list', { name: 'Links in Repos' })).toBeVisible();
+  await expect(chickadee.getByRole('list', { name: 'Bookmarks in Repos' })).toBeVisible();
 });
 
 test('the popup can open Chickadee before there is anything to save into', async ({ dashboard: _, popup }) => {
