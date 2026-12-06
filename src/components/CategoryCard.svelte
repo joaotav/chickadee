@@ -415,8 +415,13 @@
     padding: 0;
     list-style: none;
   }
+  /* Halfway between the last bookmark and the card's edge: lower by half the difference
+     between the card's padding and the gap between bookmarks, and the card's padding below it
+     less by as much, so the card keeps its height. */
   .add {
-    margin-top: var(--row-gap);
+    --shift: calc((var(--card-padding) - var(--row-gap)) / 2);
+    margin-top: calc(var(--row-gap) + var(--shift));
+    margin-bottom: calc(-1 * var(--shift));
   }
   /* Takes the card's width without widening it. */
   .confirm {
