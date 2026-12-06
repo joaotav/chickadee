@@ -63,6 +63,8 @@ CI runs `npm run check`, `npm run test:e2e` and `npm run test:firefox` on every 
 
 `npm run test:firefox` needs Firefox and [geckodriver](https://github.com/mozilla/geckodriver/releases) on your `PATH`. Ubuntu's Firefox comes with geckodriver. The tests run without a window; `FIREFOX_HEADED=1 npm run test:firefox` shows the browser, and a failed test leaves a screenshot in `test-results/firefox/`. They cover the main flows and what Firefox does its own way, and the top of `tests/firefox/firefox.ts` lists what they leave out. The browser's own parts, like the toolbar button and its permission prompt, still need a check by hand with `npm run dev:firefox`.
 
+In CI the Firefox tests run on the Firefox and geckodriver that GitHub's runners come with, which GitHub updates, while the Chromium tests use the browser version fixed by Playwright. If the Firefox check fails on a change that didn't touch the extension, suspect a new Firefox first: the job prints both versions before the tests. The tests depend on geckodriver's `--allow-system-access` flag and on the `extensions.webextOptionalPermissionPrompts` preference, set in `tests/firefox/firefox.ts`.
+
 For checking by hand, development builds add two buttons to the settings panel. **Add a few bookmarks** adds a small set of spaces, categories and bookmarks that covers the awkward cases, like long names, empty categories and a category with more than 10 bookmarks. **Add many bookmarks** adds about 900 bookmarks in 16 spaces, for trying the page when the tabs don't fit in the top bar and the categories don't fit on the screen. Each click adds the set again. The development browser has its own profile, so the samples never mix with your real bookmarks. The sets are in `src/lib/sample.ts`.
 
 ## Changelog
