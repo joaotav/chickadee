@@ -47,6 +47,10 @@
   // the menu narrower. One too wide for the room left of the button opens to its right.
   let width = $state<number>();
   let flip = $state(false);
+  // Opens upwards when it doesn't fit below the button and there's more room above, and is no
+  // taller than the room on its side, scrolling inside itself instead of running off-screen.
+  let up = $state(false);
+  let maxHeight = $state<number>();
 
   const groups = $derived.by(() => {
     const words = plain(search).split(/\s+/).filter(Boolean);
@@ -76,7 +80,25 @@
       width = rect.width;
       flip = align === 'right' && rect.left < 8;
     }
+    if (list) fit(list);
   });
+
+  // Space between the list and its button, and kept free at the window's edge.
+  const GAP = 4;
+  const EDGE = 8;
+
+  function fit(list: HTMLElement) {
+    const button = toggleButton.getBoundingClientRect();
+    // Its whole height, as if nothing in it scrolled: the places scroll inside it, the items
+    // with it.
+    const scroller = list.querySelector('.places') ?? list;
+    const height = Math.min(list.offsetHeight + scroller.scrollHeight - scroller.clientHeight, innerHeight * 0.6);
+    const below = innerHeight - button.bottom - GAP - EDGE;
+    const above = button.top - GAP - EDGE;
+    up = height > below && above > below;
+    const room = up ? above : below;
+    maxHeight = height > room ? room : undefined;
+  }
 
   function select(item: MenuItem) {
     if (item.places) {
@@ -157,8 +179,10 @@
     <div
       class="items"
       class:left={align === 'left' || flip}
+      class:up
       class:with-places={chosen}
       style:width={chosen && width ? `${width}px` : undefined}
+      style:max-height={maxHeight === undefined ? undefined : `${maxHeight}px`}
       bind:this={list}
     >
       {#if chosen}
@@ -257,6 +281,10 @@
   .items.left {
     right: auto;
     left: 0;
+  }
+  .items.up {
+    top: auto;
+    bottom: calc(100% + 4px);
   }
   .items button {
     flex: none;
