@@ -232,6 +232,7 @@ tests/
   unit/              Vitest, one file per module in src/lib
   component/         Vitest + Testing Library, one file per component
   e2e/               Playwright, one file per feature
+  firefox/           Selenium, the main flows in Firefox
   fixtures/          sample bookmark trees and an in-memory browser.bookmarks
 scripts/
   render-icons.mjs   renders the icon to the PNG sizes in public/icon/
@@ -243,19 +244,20 @@ No background script in the MVP. Everything happens in the new tab page and the 
 
 ## Testing
 
-Three layers, each in its own folder under `tests/`:
+Four layers, each in its own folder under `tests/`:
 
 | Layer | Folder | Runs in | What it covers |
 |---|---|---|---|
 | Unit | `tests/unit/` | Vitest, Node | Everything in `src/lib/`: tree conversion, finding and creating the Workspace folder, stored metadata, icons |
 | Component | `tests/component/` | Vitest, jsdom, Testing Library | One Svelte component at a time: what it renders, what clicks do, accessibility attributes, text escaping |
 | End-to-end | `tests/e2e/` | Playwright, Chromium | The built extension in a real browser: bookmarks created through the API show up, collapse state persists and syncs between tabs |
+| End-to-end, Firefox | `tests/firefox/` | Vitest, Selenium, Firefox | A smaller set in Firefox: the main flows, and what Firefox does its own way, like icons kept by the popup and the background script |
 
 - `tests/fixtures/` holds shared sample trees (Firefox, Chrome with and without account folders, Chrome before 134) and an in-memory `browser.bookmarks`. WXT's fake browser (`@webext-core/fake-browser`) implements `storage` but not `bookmarks`.
 - `tests/component/setup.ts` fills in browser APIs jsdom lacks: `Element.animate` for Svelte transitions and `document.fonts`.
 - End-to-end tests load `.output/chrome-mv3` into Playwright's Chromium with a fresh profile per test. Branded Chrome ignores `--load-extension`, Playwright's Chromium doesn't. The extension has no background script, so the tests compute its ID from the folder path the way Chrome does.
-- Firefox can't open extension pages under automation, so each milestone ends with a short manual check in Firefox.
-- `npm test` runs unit and component tests. `npm run test:e2e` builds the Chrome extension and runs the end-to-end tests. `npm run check` runs `svelte-check`, the Vitest tests, `npm audit` and `web-ext lint` on the Firefox build.
+- Playwright's Firefox can't load extensions, so the Firefox tests use Selenium with geckodriver (#155). Each test installs `.output/firefox-mv3` as a temporary add-on in a fresh profile. A preference fixes the extension's `moz-extension://` address, and geckodriver's `--allow-system-access` lets automation open it. The toolbar button and the browser's permission prompt are outside the page, so those stay a short manual check in Firefox.
+- `npm test` runs unit and component tests. `npm run test:e2e` builds the Chrome extension and runs the end-to-end tests. `npm run test:firefox` builds the Firefox extension and runs the Firefox ones. `npm run check` runs `svelte-check`, the Vitest tests, `npm audit` and `web-ext lint` on the Firefox build.
 
 ## Milestones
 
