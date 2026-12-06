@@ -56,9 +56,12 @@ Dependabot's pull requests are the exception: they have no issue and no changelo
 |---|---|
 | `npm test` | Unit and component tests (Vitest) |
 | `npm run test:e2e` | Builds the Chrome extension and runs the end-to-end tests (Playwright) |
+| `npm run test:firefox` | Builds the Firefox extension and runs a smaller set of end-to-end tests in Firefox (Selenium) |
 | `npm run check` | Type check, unit and component tests, `npm audit` (failing on high advisories, except those listed in `scripts/audit.mjs`), Firefox build and `web-ext lint` |
 
-CI runs `npm run check` and `npm run test:e2e` on every pull request. Firefox can't be tested under automation, so check changes to the extension by hand with `npm run dev:firefox`. [docs/mvp-plan.md](docs/mvp-plan.md#testing) explains the test layers.
+CI runs `npm run check`, `npm run test:e2e` and `npm run test:firefox` on every pull request. [docs/mvp-plan.md](docs/mvp-plan.md#testing) explains the test layers.
+
+`npm run test:firefox` needs Firefox and [geckodriver](https://github.com/mozilla/geckodriver/releases) on your `PATH`. Ubuntu's Firefox comes with geckodriver. The tests run without a window; `FIREFOX_HEADED=1 npm run test:firefox` shows the browser, and a failed test leaves a screenshot in `test-results/firefox/`. They cover the main flows and what Firefox does its own way, and the top of `tests/firefox/firefox.ts` lists what they leave out. The browser's own parts, like the toolbar button and its permission prompt, still need a check by hand with `npm run dev:firefox`.
 
 For checking by hand, development builds add two buttons to the settings panel. **Add a few bookmarks** adds a small set of spaces, categories and bookmarks that covers the awkward cases, like long names, empty categories and a category with more than 10 bookmarks. **Add many bookmarks** adds about 900 bookmarks in 16 spaces, for trying the page when the tabs don't fit in the top bar and the categories don't fit on the screen. Each click adds the set again. The development browser has its own profile, so the samples never mix with your real bookmarks. The sets are in `src/lib/sample.ts`.
 

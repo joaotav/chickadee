@@ -3,7 +3,8 @@ import { svelteTesting } from '@testing-library/svelte/vite';
 import { defineConfig } from 'vitest/config';
 import { WxtVitest } from 'wxt/testing/vitest-plugin';
 
-// End-to-end tests in tests/e2e run with Playwright instead, see playwright.config.ts.
+// End-to-end tests in tests/e2e run with Playwright instead, see playwright.config.ts, and the
+// ones in tests/firefox with their own vitest.firefox.config.ts.
 export default defineConfig({
   plugins: [WxtVitest()],
   test: {

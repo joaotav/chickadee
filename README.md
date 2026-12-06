@@ -60,6 +60,7 @@ The Firefox development profile is kept in `.dev-profiles/firefox`, which is git
 | `npm run zip` / `zip:firefox` | Zipped build for the browser stores |
 | `npm test` | Unit and component tests |
 | `npm run test:e2e` | End-to-end tests in Chromium. Run `npx playwright install chromium` once first. |
+| `npm run test:firefox` | End-to-end tests in Firefox. Needs Firefox and geckodriver installed. |
 | `npm run check` | Type check, tests, `npm audit`, Firefox build and `web-ext lint` |
 
 ## Documentation

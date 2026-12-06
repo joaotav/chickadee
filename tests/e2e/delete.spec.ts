@@ -28,13 +28,25 @@ const tree = (page: Page, id: string) =>
     return shape((await chrome.bookmarks.getSubTree(id))[0]!);
   }, id);
 
+/**
+ * Adds the sample and waits until the page shows all of it. The bookmarks reach the page one
+ * by one, and a menu opened meanwhile gains items as they do, like "Open all bookmarks" with a
+ * category's first bookmark, which moves Delete from under the click.
+ */
+async function addSample(page: Page): Promise<Record<string, string>> {
+  const ids = await addBookmarks(page, sample);
+  await expect(page.getByRole('tab')).toHaveText([/Work/, /Home/]);
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([/Repos\s*3/, /Docs\s*1/]);
+  return ids;
+}
+
 const deleteFrom = async (page: Page, menu: string) => {
   await page.getByRole('button', { name: menu }).click();
   await page.getByRole('button', { name: 'Delete' }).click();
 };
 
 test('deletes a category with nested links, and undo brings back its structure and collapse state', async ({ dashboard }) => {
-  const ids = await addBookmarks(dashboard, sample);
+  const ids = await addSample(dashboard);
   const before = await tree(dashboard, ids['💼 Work']!);
   await dashboard.getByRole('button', { name: /^Repos/ }).click();
   await expect(dashboard.getByRole('button', { name: /^Repos/ })).toHaveAttribute('aria-expanded', 'false');
@@ -57,7 +69,7 @@ test('deletes a category with nested links, and undo brings back its structure a
 });
 
 test('deletes a link, and undo puts it back in its place', async ({ dashboard }) => {
-  const ids = await addBookmarks(dashboard, sample);
+  const ids = await addSample(dashboard);
   await deleteFrom(dashboard, 'Actions for GitHub');
   await expect(dashboard.getByRole('link', { name: 'GitHub' })).toHaveCount(0);
   expect(await tree(dashboard, ids['Repos']!)).toEqual(['Repos', [['Old', ['GitLab']], 'Codeberg']]);
@@ -69,7 +81,7 @@ test('deletes a link, and undo puts it back in its place', async ({ dashboard })
 });
 
 test('Ctrl+Z undoes a delete, but not while typing in the search box', async ({ dashboard }) => {
-  const ids = await addBookmarks(dashboard, sample);
+  const ids = await addSample(dashboard);
   await deleteFrom(dashboard, 'Actions for GitHub');
   await expect(dashboard.getByRole('button', { name: 'Undo' })).toBeVisible();
 
@@ -89,7 +101,7 @@ test('Ctrl+Z undoes a delete, but not while typing in the search box', async ({ 
 });
 
 test("a slow undo's message doesn't take away the Undo of a delete made meanwhile", async ({ dashboard }) => {
-  await addBookmarks(dashboard, sample);
+  await addSample(dashboard);
   await deleteFrom(dashboard, 'Actions for Repos');
   // Restoring takes a while, as for a category with many bookmarks.
   await dashboard.evaluate(() => {
@@ -111,7 +123,7 @@ test("a slow undo's message doesn't take away the Undo of a delete made meanwhil
 });
 
 test('asks before deleting a space with bookmarks, and undo opens it again', async ({ dashboard }) => {
-  await addBookmarks(dashboard, sample);
+  await addSample(dashboard);
   await deleteFrom(dashboard, 'Actions for space Work');
   const question = dashboard.getByRole('group', { name: 'Delete space “💼 Work” and its 2 categories (4 bookmarks)?' });
   await question.getByRole('button', { name: 'Delete' }).click();
@@ -127,7 +139,7 @@ test('asks before deleting a space with bookmarks, and undo opens it again', asy
 });
 
 test('keeps the space after Cancel, Escape or a click elsewhere', async ({ dashboard }) => {
-  const ids = await addBookmarks(dashboard, sample);
+  const ids = await addSample(dashboard);
   const before = await tree(dashboard, ids['💼 Work']!);
   const question = dashboard.getByRole('group', { name: /^Delete space “💼 Work”/ });
 
@@ -159,7 +171,7 @@ test('deletes an empty space without asking', async ({ dashboard }) => {
 });
 
 test('only the most recent delete can be undone', async ({ dashboard }) => {
-  await addBookmarks(dashboard, sample);
+  await addSample(dashboard);
   await deleteFrom(dashboard, 'Actions for MDN');
   await deleteFrom(dashboard, 'Actions for Codeberg');
   await expect(dashboard.getByRole('status')).toHaveText(/Deleted “Codeberg”/);
