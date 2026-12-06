@@ -10,6 +10,7 @@
   import { currentPage, savePage, type Page } from '@/lib/save';
   import { hasTabs, rememberSession, requestTabs, saveSession, takeSavedSession, windowPages, type SavedSession } from '@/lib/session';
   import { getSettings } from '@/lib/settings';
+  import { cycle, proto, VARIANTS } from '@/lib/prototype.svelte';
   import { openChickadee } from '@/lib/tabs';
   import { joinEmoji, placeName, toSpaces, toWebUrl, type Link, type Space } from '@/lib/tree';
 
@@ -29,6 +30,14 @@
   let timer: ReturnType<typeof countdown> | undefined;
   let fading = $state(false);
   let paused = $state(false);
+  // PROTOTYPE: what the last save was, for Undo to bring the form back as it was. Nothing is
+  // really saved or removed. The countdown starts over instead of closing the popup, each
+  // round restarting its line, so the screen can be looked at for as long as needed.
+  let last = $state<{ kind: 'page'; categoryId: string; url: string; title: string } | { kind: 'session'; spaceId: string; name: string } | null>(
+    null,
+  );
+  let restored = $state(false);
+  let round = $state(0);
 
   const hasCategories = $derived(loaded?.spaces.some((space) => space.categories.length > 0));
   // A session is a new category, so it goes in a space, not in the "Unsorted" tab.
@@ -63,12 +72,9 @@
     // The tab's icon only belongs to pages on the same site.
     const sameSite = new URL(url).hostname === new URL(page!.url).hostname;
     const icon = sameSite ? page!.favIconUrl : undefined;
-    try {
-      await savePage(categoryId, { url, title, ...(icon && { favIconUrl: icon }) });
-    } catch (err) {
-      error = `Couldn't save: ${err instanceof Error ? err.message : String(err)}`;
-      return;
-    }
+    // PROTOTYPE: nothing is saved.
+    void savePage;
+    last = { kind: 'page', categoryId, url, title };
     const space = spaces.find((space) => space.categories.some((category) => category.id === categoryId))!;
     const place = placeName(space, space.categories.find((category) => category.id === categoryId));
     saved = {
@@ -86,6 +92,13 @@
     // remembers the session and closes to show the prompt, and the background script saves
     // the tabs once it's allowed (#105). The browser only asks straight from a click, so the
     // request comes first.
+    // PROTOTYPE: nothing is saved, and no permission is asked for.
+    if (proto) {
+      const space = loaded!.spaces.find((space) => space.id === spaceId)!;
+      last = { kind: 'session', spaceId, name };
+      showSession({ name, place: joinEmoji(space.emoji, space.name), count: tabCount ?? 5, categoryId: '' });
+      return;
+    }
     if (tabCount === null && import.meta.env.BROWSER === 'firefox') {
       void requestTabs();
       const space = loaded!.spaces.find((space) => space.id === spaceId)!;
@@ -128,8 +141,22 @@
 
   // Closing on its own fades the message out first. Dismiss closes the popup at once.
   function fadeOut() {
-    fading = true;
-    setTimeout(() => window.close(), 150);
+    // PROTOTYPE: starts over instead of closing.
+    round++;
+    timer = countdown(CLOSE_AFTER_MS, fadeOut);
+  }
+
+  // PROTOTYPE: back to the form, filled in as it was. The real Undo removes what was saved first.
+  function undo() {
+    timer?.stop();
+    saved = null;
+    restored = true;
+    if (last) mode = last.kind;
+  }
+
+  function onPrototypeKeydown(event: KeyboardEvent) {
+    if ((event.target as Element).closest('input, textarea, select')) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') cycle(event.key === 'ArrowLeft' ? -1 : 1);
   }
 </script>
 
@@ -161,7 +188,11 @@
   {:else if saved}
     {@const categoryId = saved.categoryId}
     <div class="saved" role="status">
-      <p class="heading">Saved</p>
+      {#if proto.variant === 'd'}
+        <p class="heading-row"><span class="heading">Saved</span><button class="text-undo" onclick={undo}>Undo</button></p>
+      {:else}
+        <p class="heading">Saved</p>
+      {/if}
       <div class="bookmark">
         {#if saved.count !== undefined}
           <svg class="folder" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2" /><path d="M2 6h12" /></svg>
@@ -172,38 +203,80 @@
           <span class="title">{saved.link.title}</span>
         {/if}
       </div>
-      <p class="place" id="place" title="in {saved.place}">in {saved.place}</p>
+      {#if proto.variant === 'b'}
+        <p class="place-row">
+          <span class="place" id="place" title="in {saved.place}">in {saved.place}</span>
+          <span class="dot" aria-hidden="true">·</span>
+          <button class="text-undo" onclick={undo}>Undo</button>
+        </p>
+      {:else}
+        <p class="place" id="place" title="in {saved.place}">in {saved.place}</p>
+      {/if}
     </div>
     <div class="buttons">
       <!-- Screen readers also read where it goes, from the line above. -->
       <button class="go" aria-describedby="place" onclick={() => void open(categoryId)}>Go to category</button>
-      <button class="dismiss" onclick={() => window.close()}>Dismiss</button>
+      {#if proto.variant === 'a'}
+        <button class="dismiss" onclick={undo}>Undo</button>
+        <button class="dismiss" onclick={() => window.close()}>Dismiss</button>
+      {:else if proto.variant === 'c'}
+        <div class="split">
+          <button class="half" onclick={undo}>Undo</button>
+          <button class="half" onclick={() => window.close()}>Dismiss</button>
+        </div>
+      {:else}
+        <button class="dismiss" onclick={() => window.close()}>Dismiss</button>
+      {/if}
     </div>
     <!-- A line along the bottom that shrinks as the time runs out, like the new tab page's messages. -->
-    <div class="countdown" class:paused style:animation-duration="{CLOSE_AFTER_MS}ms" aria-hidden="true"></div>
+    {#key round}
+      <div class="countdown" class:paused style:animation-duration="{CLOSE_AFTER_MS}ms" aria-hidden="true"></div>
+    {/key}
   {:else if !loaded}
     <!-- Still loading. -->
   {:else if mode === 'session'}
     {#if sessionSpaces.length === 0}
       <p class="notice">Create a space on the new tab page first, then save tabs into it.</p>
     {:else}
-      <SessionForm spaces={sessionSpaces} spaceId={lastSpaceId} count={tabCount} onsave={saveTabs} oncancel={() => window.close()} />
+      {@const back = restored && last?.kind === 'session' ? last : null}
+      <SessionForm
+        spaces={sessionSpaces}
+        spaceId={back?.spaceId ?? lastSpaceId}
+        name={back?.name}
+        count={tabCount}
+        onsave={saveTabs}
+        oncancel={() => window.close()}
+      />
     {/if}
   {:else if !loaded.page || !toWebUrl(loaded.page.url)}
     <p class="notice">Only web pages can be saved.</p>
   {:else if !hasCategories}
     <p class="notice">Create a category on the new tab page first, then save pages into it.</p>
   {:else}
+    {@const back = restored && last?.kind === 'page' ? last : null}
     <SaveForm
-      url={loaded.page.url}
-      title={loaded.page.title}
+      url={back?.url ?? loaded.page.url}
+      title={back?.title ?? loaded.page.title}
       spaces={loaded.spaces}
-      categoryId={loaded.lastCategoryId}
+      categoryId={back?.categoryId ?? loaded.lastCategoryId}
       onsave={save}
       oncancel={() => window.close()}
     />
   {/if}
+  {#if import.meta.env.DEV}
+    <!-- PROTOTYPE switcher: not part of the design. ← and → also switch. -->
+    <div class="proto">
+      <div class="proto-row">
+        <button onclick={() => cycle(-1)} aria-label="Previous variant">‹</button>
+        <span>{proto.variant.toUpperCase()} · {VARIANTS[proto.variant].name}</span>
+        <button onclick={() => cycle(1)} aria-label="Next variant">›</button>
+      </div>
+      <span class="proto-hint">{VARIANTS[proto.variant].hint}. Save and Undo change nothing.</span>
+    </div>
+  {/if}
 </main>
+
+<svelte:window onkeydown={onPrototypeKeydown} />
 
 <style>
   main {
@@ -370,6 +443,68 @@
     height: 32px;
     border-radius: 8px;
     color: var(--muted);
+  }
+  /* PROTOTYPE styles. */
+  .heading-row,
+  .place-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    margin: 0;
+  }
+  .place-row .place {
+    min-width: 0;
+  }
+  .dot {
+    color: var(--muted);
+  }
+  .text-undo {
+    flex: none;
+    padding: 0 2px;
+    border-radius: 4px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .text-undo:hover {
+    text-decoration: underline;
+  }
+  .split {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+  }
+  .half {
+    flex: 1;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--muted);
+  }
+  .proto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin: 18px -16px -16px;
+    padding: 6px 10px 8px;
+    background: #ff0;
+    color: #000;
+    font-size: 11px;
+  }
+  .proto-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+  }
+  .proto button {
+    padding: 0 6px;
+    color: #000;
+    font-size: 15px;
+  }
+  .proto-hint {
+    text-align: center;
   }
   .buttons button:hover {
     background: var(--row-hover);
