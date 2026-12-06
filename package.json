@@ -1,6 +1,6 @@
 {
   "name": "chickadee",
-  "description": "New tab page with the links you are working on, organized into spaces and categories",
+  "description": "New tab page with the bookmarks you are working on, organized into spaces and categories",
   "private": true,
   "version": "0.4.0",
   "license": "MIT",

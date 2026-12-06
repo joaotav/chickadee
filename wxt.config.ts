@@ -36,7 +36,7 @@ export default defineConfig({
   manifestVersion: 3,
   manifest: ({ browser }) => ({
     name: 'Chickadee',
-    description: 'New tab page with the links you are working on, organized into spaces and categories.',
+    description: 'New tab page with the bookmarks you are working on, organized into spaces and categories.',
     permissions: ['bookmarks', 'storage', 'activeTab', ...(browser === 'chrome' ? ['favicon'] : [])],
     // Asked for the first time all tabs are saved as a session, since browsers describe it as
     // access to browsing history.
