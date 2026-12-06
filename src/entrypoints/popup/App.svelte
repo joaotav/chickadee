@@ -6,6 +6,7 @@
   import SessionForm from '@/components/SessionForm.svelte';
   import { getWorkspace } from '@/lib/bookmarks';
   import { countdown } from '@/lib/countdown';
+  import { isUndo } from '@/lib/keys';
   import { getLastCategoryId, setLastCategoryId } from '@/lib/meta';
   import { currentPage, savePage, type Page } from '@/lib/save';
   import { hasTabs, rememberSession, requestTabs, saveSession, takeSavedSession, windowPages, type SavedSession } from '@/lib/session';
@@ -168,7 +169,16 @@
     mode = save.kind;
     saved = null;
   }
+
+  // Ctrl+Z, or Cmd+Z on a Mac, does what Undo does while "Saved" shows.
+  function onWindowKeydown(event: KeyboardEvent) {
+    if (!saved || !lastSave || !isUndo(event)) return;
+    event.preventDefault();
+    void undo();
+  }
 </script>
+
+<svelte:window onkeydown={onWindowKeydown} />
 
 <!-- The countdown pauses once the pointer moves over the popup, not while it stays where it
      was when Save was clicked. -->

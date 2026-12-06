@@ -93,6 +93,18 @@ test('Undo removes the saved page and shows the form as it was, which saves agai
   expect(await childTitles(dashboard, ids['Media']!)).toEqual(['Code hosting']);
 });
 
+test('Ctrl+Z on Saved does what Undo does', async ({ dashboard, popup }) => {
+  const ids = await addBookmarks(dashboard, sample);
+  const page = await popup(gitlab);
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('status')).toHaveText(/in 💼 Work › Repos/);
+  expect(await childTitles(dashboard, ids['Repos']!)).toEqual(['GitHub', 'Explore · GitLab']);
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(page.getByRole('textbox', { name: 'Title' })).toHaveValue('Explore · GitLab');
+  expect(await childTitles(dashboard, ids['Repos']!)).toEqual(['GitHub']);
+});
+
 test('after Undo, the next popup opens on the category used before', async ({ dashboard, popup }) => {
   await addBookmarks(dashboard, sample);
   const first = await popup(gitlab);

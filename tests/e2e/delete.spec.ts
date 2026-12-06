@@ -66,6 +66,26 @@ test('deletes a link, and undo puts it back in its place', async ({ dashboard })
   expect(await tree(dashboard, ids['Repos']!)).toEqual(['Repos', ['GitHub', ['Old', ['GitLab']], 'Codeberg']]);
 });
 
+test('Ctrl+Z undoes a delete, but not while typing in the search box', async ({ dashboard }) => {
+  const ids = await addBookmarks(dashboard, sample);
+  await deleteFrom(dashboard, 'Actions for GitHub');
+  await expect(dashboard.getByRole('button', { name: 'Undo' })).toBeVisible();
+
+  // There it undoes the typing.
+  const search = dashboard.getByRole('combobox', { name: 'Search all spaces' });
+  await search.fill('mdn');
+  await search.press('ControlOrMeta+z');
+  await expect(dashboard.getByRole('button', { name: 'Undo' })).toBeVisible();
+  expect(await tree(dashboard, ids['Repos']!)).toEqual(['Repos', [['Old', ['GitLab']], 'Codeberg']]);
+
+  await search.press('Escape');
+  await search.press('Escape');
+  await dashboard.keyboard.press('ControlOrMeta+z');
+  await expect(dashboard.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  await expect(dashboard.getByRole('status')).toHaveCount(0);
+  expect(await tree(dashboard, ids['Repos']!)).toEqual(['Repos', ['GitHub', ['Old', ['GitLab']], 'Codeberg']]);
+});
+
 test('asks before deleting a space with bookmarks, and undo opens it again', async ({ dashboard }) => {
   await addBookmarks(dashboard, sample);
   await deleteFrom(dashboard, 'Actions for space Work');
