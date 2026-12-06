@@ -84,7 +84,7 @@
     height: 28px;
     padding: 0 12px;
     border-radius: 6px;
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: 600;
   }
   button:hover {

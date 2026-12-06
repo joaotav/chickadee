@@ -14,6 +14,13 @@
   /* Behind the text of filled buttons, like Save and Delete. */
   --accent-fill: var(--accent);
   --danger-fill: var(--danger);
+  /* Accent-colored text and focus rings, readable on a highlighted row too. */
+  --accent-text: #90a0f7;
+  /* Muted text on a highlighted row, like the selected search result's second line. */
+  --muted-hover: #a3a5ae;
+  /* Behind a hovered Delete in the ⋯ menus, instead of the gray highlight, which made the red
+     hard to read. */
+  --danger-tint: color-mix(in srgb, var(--danger) 12%, var(--card));
 
   --card-width: 260px;
   --row-height: 34px;
@@ -35,6 +42,8 @@
   --accent: #ebbcba;
   --border: #2a273f;
   --danger: #eb6f92;
+  --accent-text: #ebbcba;
+  --muted-hover: #aba8bf;
 }
 
 /* Dracula, https://draculatheme.com, MIT license. The text is a softer shade of its
@@ -49,7 +58,10 @@
   --muted: #9ca1c8;
   --accent: #bd93f9;
   --border: #383a4a;
-  --danger: #ff5555;
+  --danger: #ff7575;
+  --danger-fill: #ff5555;
+  --accent-text: #caa8fa;
+  --muted-hover: #b1b5d4;
 }
 
 /* Nord, https://www.nordtheme.com, MIT license. The red and the muted text are lighter
@@ -64,7 +76,10 @@
   --muted: #b3bccb;
   --accent: #88c0d0;
   --border: #434c5e;
-  --danger: #e0959b;
+  --danger: #eab7bb;
+  --danger-fill: #e0959b;
+  --accent-text: #a8d1dd;
+  --muted-hover: #c4cbd6;
 }
 
 /* Gruvbox, https://github.com/morhetz/gruvbox, MIT license. The accent is its softer neutral
@@ -80,8 +95,10 @@
   --muted: #bdae93;
   --accent: #d79921;
   --border: #3c3836;
-  --danger: #fb4934;
+  --danger: #fc8678;
   --danger-fill: #fc5c49;
+  --accent-text: #e4b250;
+  --muted-hover: #c5b8a0;
 }
 
 /* Everforest, https://github.com/sainnhe/everforest, MIT license. The muted text is a lighter
@@ -96,7 +113,10 @@
   --muted: #a7b3aa;
   --accent: #a7c080;
   --border: #374145;
-  --danger: #e67e80;
+  --danger: #ec9c9d;
+  --danger-fill: #e67e80;
+  --accent-text: #a8c182;
+  --muted-hover: #b0bbb3;
 }
 
 :root[data-theme='rose-pine-dawn'] {
@@ -109,11 +129,13 @@
   --muted: #6a6684;
   --accent: #907aa9;
   --border: #dfdad9;
-  --danger: #b4637a;
+  --danger: #a14d65;
   /* Darker shades of subtle, iris and love, so muted text and the light text on filled
      buttons are easy to read. */
   --accent-fill: #6f5888;
   --danger-fill: #98495f;
+  --accent-text: #6d5786;
+  --muted-hover: #615d78;
 
   color-scheme: light;
 }
@@ -131,6 +153,8 @@
   --accent: #4f5fd6;
   --border: #e0e0e6;
   --danger: #c62828;
+  --accent-text: #4757d4;
+  --muted-hover: #5f616c;
 
   color-scheme: light;
 }
@@ -148,9 +172,11 @@
   --muted: #4f656c;
   --accent: #268bd2;
   --border: #e4dcc4;
-  --danger: #dc322f;
+  --danger: #c22321;
   --accent-fill: #1c6aa0;
   --danger-fill: #b52825;
+  --accent-text: #1c6599;
+  --muted-hover: #4e646b;
 
   color-scheme: light;
 }
@@ -183,7 +209,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 

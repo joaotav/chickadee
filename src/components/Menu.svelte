@@ -311,6 +311,9 @@
   .back {
     color: var(--muted);
   }
+  .items .back:hover {
+    color: var(--muted-hover);
+  }
   input {
     height: 28px;
     margin: 2px 2px 6px;
@@ -347,5 +350,8 @@
   }
   .items .danger {
     color: var(--danger);
+  }
+  .items .danger:hover {
+    background: var(--danger-tint);
   }
 </style>

@@ -17,6 +17,7 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Bug fixes
 
+- **Red, gray and accent text are easier to read in every theme.** Text that fell below the WCAG AA contrast minimum now reaches it: a hovered **Delete** gets a faint red background instead of the gray one, gray text is lighter on a highlighted row, and the reds and accent text in some themes are a shade lighter or darker ([#133](https://github.com/joaotav/chickadee/issues/133))
 - **Reduced motion stops every slide and fold.** With the system's reduced-motion setting on, the space highlight, folding cards and reordering now change at once ([#123](https://github.com/joaotav/chickadee/issues/123))
 - **A link's ⋯ menu no longer opens behind the links below it** for a moment, when opened quickly or from the keyboard ([#124](https://github.com/joaotav/chickadee/issues/124))
 - **Chrome refuses an address with spaces in its site name,** like "not a url", with the usual message, instead of saving it as a broken bookmark ([#125](https://github.com/joaotav/chickadee/issues/125))

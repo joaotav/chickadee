@@ -143,7 +143,7 @@
   .icon:hover,
   .icon[aria-expanded='true'] {
     background: var(--row);
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .icon svg {
     width: 16px;

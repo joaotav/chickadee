@@ -221,9 +221,12 @@
     color: var(--muted);
     font-size: 11px;
   }
+  li[aria-selected='true'] .where {
+    color: var(--muted-hover);
+  }
   mark {
     background: none;
-    color: var(--accent);
+    color: var(--accent-text);
     font-weight: 600;
   }
   /* Wraps onto a second line if a wide font doesn't leave room for one. */
