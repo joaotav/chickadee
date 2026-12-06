@@ -11,6 +11,7 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 - **A few controls match the rest of the page.** The popup's category list highlights the option under the pointer, "No links yet" lines up with the links, the Settings button is the size of the other top bar buttons, and **+ New category** lights up on hover like **+ Add bookmark** ([#126](https://github.com/joaotav/chickadee/issues/126))
 - **Switch spaces with the number keys.** Pressing 1 to 9 outside a text field switches to that space, in the order the tabs are shown ([#102](https://github.com/joaotav/chickadee/issues/102))
 - **See every keyboard shortcut,** with **Keyboard shortcuts** under **Help** in the settings panel ([#145](https://github.com/joaotav/chickadee/issues/145))
+- **Menus open where there's room.** A ⋯ menu near the bottom of the window opens upwards instead of running off-screen, and **Move to…**'s list of places scrolls inside itself when the window is too short for it ([#120](https://github.com/joaotav/chickadee/issues/120))
 
 ### Bug fixes
 
