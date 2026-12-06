@@ -88,13 +88,13 @@ describe('SearchBox', () => {
     const keys = () => screen.getByText(/Open in new tab/).parentElement!.textContent?.replace(/\s+/g, ' ').trim();
     const { box } = setup();
     await type(box, 'git');
-    expect(keys()).toBe('↑↓ Select ↵ Open Ctrl ↵ or Ctrl+Click Open in new tab');
+    expect(keys()).toBe('↑↓ Select ↵ Open Ctrl+↵ or Ctrl+Click Open in new tab');
     cleanup();
 
     vi.spyOn(navigator, 'platform', 'get').mockReturnValue('MacIntel');
     const mac = setup();
     await type(mac.box, 'git');
-    expect(keys()).toBe('↑↓ Select ↵ Open ⌘ ↵ or ⌘+Click Open in new tab');
+    expect(keys()).toBe('↑↓ Select ↵ Open ⌘+↵ or ⌘+Click Open in new tab');
     vi.restoreAllMocks();
   });
 
@@ -158,5 +158,16 @@ describe('SearchBox', () => {
     await fireEvent.keyDown(document.body, { key: '/' });
     expect(box).toHaveFocus();
     other.remove();
+  });
+
+  it('focuses with "/" typed with AltGr, but not with Ctrl, Alt or Cmd', async () => {
+    const { box } = setup();
+    for (const modifier of ['ctrlKey', 'altKey', 'metaKey']) {
+      await fireEvent.keyDown(document.body, { key: '/', [modifier]: true });
+      expect(box).not.toHaveFocus();
+    }
+    // Windows reports AltGr as Ctrl and Alt.
+    await fireEvent.keyDown(document.body, { key: '/', ctrlKey: true, altKey: true, modifierAltGraph: true });
+    expect(box).toHaveFocus();
   });
 });

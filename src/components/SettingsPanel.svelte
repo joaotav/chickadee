@@ -7,6 +7,7 @@
 </script>
 
 <script lang="ts">
+  import KeyboardShortcuts from '@/components/KeyboardShortcuts.svelte';
   import { pickFile } from '@/lib/files';
   import { OPTIONS, type Settings } from '@/lib/settings';
 
@@ -37,6 +38,7 @@
   let root: HTMLElement;
   let toggleButton: HTMLButtonElement;
   let question = $state<ImportQuestion | null>(null);
+  let shortcuts: KeyboardShortcuts;
 
   $effect(() => {
     if (!open) question = null;
@@ -147,6 +149,12 @@
           <p class="note">Your spaces, categories and links, as a bookmarks file that browsers and other tools can import.</p>
         {/if}
       </section>
+      <section aria-labelledby="help-heading">
+        <h3 id="help-heading" class="legend">Help</h3>
+        <div class="files">
+          <button onclick={() => shortcuts.show()}>Keyboard shortcuts</button>
+        </div>
+      </section>
       {#if import.meta.env.DEV}
         <!-- Development builds only. Loaded on demand, so releases leave the samples out. -->
         <div class="samples">
@@ -160,6 +168,8 @@
       {/if}
     </div>
   {/if}
+  <!-- Outside the panel, which stays open behind it, so closing it goes back to its button. -->
+  <KeyboardShortcuts bind:this={shortcuts} />
 </div>
 
 <style>

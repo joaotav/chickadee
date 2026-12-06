@@ -96,4 +96,39 @@ describe('SpaceTabs', () => {
       expect(screen.getByRole('button', { name: '2 more spaces' })).toHaveTextContent('2 more ▾');
     });
   });
+
+  describe('number keys', () => {
+    const many = [space('a', 'A'), space('b', 'B'), space('c', 'C')];
+    const setup = () => {
+      const onselect = vi.fn();
+      render(SpaceTabs, { ...props, spaces: [...many, space('w', 'Unsorted')], unsortedId: 'w', onselect });
+      return onselect;
+    };
+
+    it('switch to the space in that place, counting Unsorted last', async () => {
+      const onselect = setup();
+      await fireEvent.keyDown(document.body, { key: '2' });
+      expect(onselect).toHaveBeenLastCalledWith('b');
+      await fireEvent.keyDown(document.body, { key: '4' });
+      expect(onselect).toHaveBeenLastCalledWith('w');
+      await fireEvent.keyDown(document.body, { key: '5' });
+      await fireEvent.keyDown(document.body, { key: '0' });
+      expect(onselect).toHaveBeenCalledTimes(2);
+    });
+
+    it('do nothing while typing, in a window, or with Ctrl, Alt or Cmd held', async () => {
+      const onselect = setup();
+      const input = document.body.appendChild(document.createElement('input'));
+      await fireEvent.keyDown(input, { key: '1' });
+      const dialog = document.body.appendChild(document.createElement('dialog'));
+      const button = dialog.appendChild(document.createElement('button'));
+      await fireEvent.keyDown(button, { key: '1' });
+      for (const modifier of ['ctrlKey', 'altKey', 'metaKey']) {
+        await fireEvent.keyDown(document.body, { key: '1', [modifier]: true });
+      }
+      expect(onselect).not.toHaveBeenCalled();
+      input.remove();
+      dialog.remove();
+    });
+  });
 });

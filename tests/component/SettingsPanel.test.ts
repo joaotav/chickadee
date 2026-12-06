@@ -75,6 +75,17 @@ describe('SettingsPanel', () => {
     expect(screen.queryByRole('group', { name: 'Settings' })).toBeNull();
   });
 
+  it('opens the keyboard shortcuts over it, and Escape there leaves it open', async () => {
+    render(SettingsPanel, props);
+    await open();
+    await fireEvent.click(screen.getByRole('button', { name: 'Keyboard shortcuts' }));
+    const shortcuts = screen.getByRole('dialog', { name: 'Keyboard shortcuts' });
+    await fireEvent.keyDown(within(shortcuts).getByRole('button', { name: 'Close' }), { key: 'Escape' });
+    await fireEvent.click(shortcuts);
+    expect(shortcuts).not.toHaveAttribute('open');
+    expect(screen.getByRole('group', { name: 'Settings' })).toBeInTheDocument();
+  });
+
   describe('Bookmarks', () => {
     beforeEach(() => vi.mocked(pickFile).mockReset());
 
