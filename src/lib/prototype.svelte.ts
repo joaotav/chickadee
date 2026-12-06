@@ -6,6 +6,7 @@ export const VARIANTS = {
   b: { name: 'By the place', hint: 'A small text button at the end of the "in Space › Category" line' },
   c: { name: 'Split row', hint: 'Go to category across, Undo and Dismiss side by side below it' },
   d: { name: 'In the heading', hint: '"Saved" with Undo beside it, like a toast' },
+  e: { name: 'No Dismiss', hint: 'Undo in place of Dismiss, which goes: clicking outside, Esc and the countdown close the popup' },
 } as const;
 
 export type Variant = keyof typeof VARIANTS;

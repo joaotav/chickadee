@@ -224,6 +224,8 @@
           <button class="half" onclick={undo}>Undo</button>
           <button class="half" onclick={() => window.close()}>Dismiss</button>
         </div>
+      {:else if proto.variant === 'e'}
+        <button class="dismiss" onclick={undo}>Undo</button>
       {:else}
         <button class="dismiss" onclick={() => window.close()}>Dismiss</button>
       {/if}
