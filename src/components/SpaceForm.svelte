@@ -123,12 +123,14 @@
   .field {
     display: flex;
     height: 32px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--field-border);
     border-radius: 6px;
     background: var(--bg);
   }
-  .field:focus-within {
-    border-color: var(--accent);
+  /* The name field's focus ring goes around the whole field, the emoji button included. */
+  .field:has(input:focus-visible) {
+    outline: 2px solid var(--accent-text);
+    outline-offset: -1px;
   }
   .icon {
     display: grid;

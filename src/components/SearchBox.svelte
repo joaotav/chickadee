@@ -145,15 +145,11 @@
     width: 220px;
     height: 30px;
     padding: 0 28px 0 10px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--field-border);
     border-radius: 8px;
-    outline: none;
     background: var(--bg);
     color: var(--fg);
     font: inherit;
-  }
-  input:focus {
-    border-color: var(--accent);
   }
   input::placeholder {
     color: var(--muted);

@@ -21,6 +21,9 @@
   /* Behind a hovered Delete in the ⋯ menus, instead of the gray highlight, which made the red
      hard to read. */
   --danger-tint: color-mix(in srgb, var(--danger) 12%, var(--card));
+  /* Around text fields: a shade of the muted text with 3:1 contrast against the page, the
+     cards and the top bar, so fields are easy to see. Each theme sets its own. */
+  --field-border: #6f717a;
 
   --card-width: 260px;
   --row-height: 34px;
@@ -44,6 +47,7 @@
   --danger: #eb6f92;
   --accent-text: #ebbcba;
   --muted-hover: #aba8bf;
+  --field-border: #6c6982;
 }
 
 /* Dracula, https://draculatheme.com, MIT license. The text is a softer shade of its
@@ -62,6 +66,7 @@
   --danger-fill: #ff5555;
   --accent-text: #caa8fa;
   --muted-hover: #b1b5d4;
+  --field-border: #717591;
 }
 
 /* Nord, https://www.nordtheme.com, MIT license. The red and the muted text are lighter
@@ -80,6 +85,7 @@
   --danger-fill: #e0959b;
   --accent-text: #a8d1dd;
   --muted-hover: #c4cbd6;
+  --field-border: #88909f;
 }
 
 /* Gruvbox, https://github.com/morhetz/gruvbox, MIT license. The accent is its softer neutral
@@ -99,6 +105,7 @@
   --danger-fill: #fc5c49;
   --accent-text: #e4b250;
   --muted-hover: #c5b8a0;
+  --field-border: #847b6a;
 }
 
 /* Everforest, https://github.com/sainnhe/everforest, MIT license. The muted text is a lighter
@@ -117,6 +124,7 @@
   --danger-fill: #e67e80;
   --accent-text: #a8c182;
   --muted-hover: #b0bbb3;
+  --field-border: #7a8480;
 }
 
 :root[data-theme='rose-pine-dawn'] {
@@ -136,6 +144,7 @@
   --danger-fill: #98495f;
   --accent-text: #6d5786;
   --muted-hover: #615d78;
+  --field-border: #858198;
 
   color-scheme: light;
 }
@@ -155,6 +164,7 @@
   --danger: #c62828;
   --accent-text: #4757d4;
   --muted-hover: #5f616c;
+  --field-border: #83848d;
 
   color-scheme: light;
 }
@@ -177,6 +187,7 @@
   --danger-fill: #b52825;
   --accent-text: #1c6599;
   --muted-hover: #4e646b;
+  --field-border: #6f7f81;
 
   color-scheme: light;
 }
@@ -211,6 +222,12 @@ button {
 :focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
+}
+
+/* Text fields draw the same ring over their border instead of apart from it, which would look
+   detached from the field. */
+:where(input:not([type='radio'], [type='checkbox'], [type='range'])):focus-visible {
+  outline-offset: -1px;
 }
 
 /* The copy of a link, card or tab that follows the pointer while dragging. The drag library

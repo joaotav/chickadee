@@ -4,6 +4,10 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ## Unreleased
 
+### Improvements
+
+- **Text fields are easy to see in every theme.** Their borders are darker in light themes and lighter in dark ones, reaching the 3:1 contrast that WCAG asks of controls, and a field with the focus gets a 2px ring like buttons do, instead of only a change of border color ([#135](https://github.com/joaotav/chickadee/issues/135))
+
 ### Bug fixes
 
 - **Enter in Move to… no longer opens a bookmark.** In Firefox, picking a place with Enter could also open the next bookmark in the category the moved one left ([#161](https://github.com/joaotav/chickadee/pull/161))

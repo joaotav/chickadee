@@ -126,15 +126,11 @@
     width: 100%;
     height: 30px;
     padding: 0 8px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--field-border);
     border-radius: 6px;
-    outline: none;
     background: var(--bg);
     color: var(--fg);
     font: inherit;
-  }
-  input:focus {
-    border-color: var(--accent);
   }
   .message {
     margin: -6px 0 0;
