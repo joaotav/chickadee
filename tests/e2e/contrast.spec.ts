@@ -138,3 +138,66 @@ test('a hovered Delete and the selected search result are readable in every them
     }
   }
 });
+
+test('text fields stand out in every theme, with a focus ring over their border', async ({ dashboard, popup }) => {
+  await addBookmarks(dashboard, [{ title: 'Work', children: [{ title: 'Repos', children: [] }] }]);
+  await dashboard.addStyleTag({ content: '* { transition: none !important; }' });
+  await dashboard.getByRole('button', { name: 'Settings' }).click();
+  const themes = await dashboard.locator('input[name="theme"]').evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+  await dashboard.keyboard.press('Escape');
+
+  // A field's border and ring, and the nearest background behind the field that isn't transparent.
+  const look = (field: Locator) =>
+    field.evaluate((element) => {
+      const parse = (color: string) => {
+        const numbers = color.match(/[\d.]+/g)!.map(Number);
+        return { rgb: color.startsWith('color(') ? numbers.slice(0, 3).map((value) => Math.round(value * 255)) : numbers.slice(0, 3), alpha: numbers[3] ?? 1 };
+      };
+      let behind = element.parentElement;
+      while (behind && parse(getComputedStyle(behind).backgroundColor).alpha === 0) behind = behind.parentElement;
+      const style = getComputedStyle(element);
+      return {
+        border: parse(style.borderTopColor).rgb,
+        ring: style.outlineStyle === 'none' ? null : { color: parse(style.outlineColor).rgb, width: style.outlineWidth, offset: style.outlineOffset },
+        behind: parse(getComputedStyle(behind ?? document.body).backgroundColor).rgb,
+      };
+    });
+
+  /** Checks each field in every theme, then focuses it and checks its ring. */
+  const check = async (page: Page, fields: [string, Locator][]) => {
+    for (const theme of themes) {
+      await page.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
+      for (const [name, field] of fields) {
+        const { border, behind } = await look(field);
+        expect(contrast(border, behind), `${name}'s border in ${theme}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+    for (const [name, field] of fields) {
+      await field.focus();
+      const { ring, behind } = await look(field);
+      expect(ring && { width: ring.width, offset: ring.offset }, `${name}'s focus ring`).toEqual({ width: '2px', offset: '-1px' });
+      expect(contrast(ring!.color, behind), `${name}'s focus ring`).toBeGreaterThanOrEqual(3);
+    }
+  };
+
+  await dashboard.getByRole('button', { name: '+ Add bookmark' }).click();
+  await check(dashboard, [
+    ['Search', dashboard.getByRole('combobox', { name: 'Search all spaces' })],
+    ['URL', dashboard.getByRole('textbox', { name: 'URL' })],
+    ['Title', dashboard.getByRole('textbox', { name: 'Title' })],
+  ]);
+  await dashboard.keyboard.press('Escape');
+
+  // The space name and its emoji button share one border, which gets the ring while the name
+  // field, focused as the form opens, has the focus.
+  await dashboard.getByRole('button', { name: 'New space' }).click();
+  await check(dashboard, [['Space name', dashboard.getByRole('textbox', { name: 'Space name' }).locator('..')]]);
+
+  const page = await popup({ url: 'https://example.com/', title: 'Example Domain' });
+  await page.addStyleTag({ content: '* { transition: none !important; }' });
+  await check(page, [
+    ['Popup title', page.getByRole('textbox', { name: 'Title' })],
+    ['Popup URL', page.getByRole('textbox', { name: 'URL' })],
+    ['Popup category', page.getByRole('combobox', { name: 'Category' })],
+  ]);
+});
