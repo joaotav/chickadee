@@ -75,3 +75,16 @@ test('Ctrl+Z undoes a delete while the message offers Undo', async ({ firefox })
   await firefox.expectText(by.toast, 'Restored “GitHub”');
   expect(await firefox.childTitles(ids['Repos']!)).toEqual(['GitHub', 'GitLab', 'Codeberg']);
 });
+
+test('refuses an address that is not a web page', async ({ firefox }) => {
+  const ids = await firefox.addBookmarks(sample);
+  await firefox.click(by.button('+ Add bookmark'));
+  for (const url of ['javascript:alert(1)', 'not a url']) {
+    await firefox.fill(by.field('URL'), url);
+    await firefox.press(Key.ENTER);
+    expect(await (await firefox.find(by.text('Enter a web address, like example.com'))).getAttribute('role')).toBe('alert');
+  }
+  await firefox.press(Key.ESCAPE);
+  await firefox.expectGone(by.field('URL'));
+  expect(await firefox.childTitles(ids['Repos']!)).toEqual(['GitHub', 'GitLab', 'Codeberg']);
+});
