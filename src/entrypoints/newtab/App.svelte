@@ -86,10 +86,26 @@
   // moved, the "Unsorted" card stays first and the new category button last.
   type Card = { id: string; category?: Category };
   const NEW_CATEGORY = 'new-category';
-  // PROTOTYPE (#138): ?v=a|b|c picks the empty page, ?h=0|1|2 the empty space's hint.
+  // PROTOTYPE (#138): the bar at the bottom, or ?v=a|b|c and ?h=0|1|2, pick the empty page and
+  // the empty space's hint. The choice is remembered in this browser.
   const proto = new URLSearchParams(location.search);
-  const v = proto.get('v') ?? 'a';
-  const h = proto.get('h') ?? '1';
+  const remembered = (key: string, fallback: string) => {
+    try {
+      return proto.get(key) ?? localStorage.getItem(`proto-${key}`) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  let v = $state(remembered('v', 'a'));
+  let h = $state(remembered('h', '1'));
+  $effect(() => {
+    try {
+      localStorage.setItem('proto-v', v);
+      localStorage.setItem('proto-h', h);
+    } catch {
+      // Only a convenience.
+    }
+  });
   // With reduced motion, the cards jump to their new order instead of sliding.
   const flipMs = $derived(prefersReducedMotion.current ? 0 : 150);
   let cards = $derived<Card[]>(
@@ -598,6 +614,19 @@
   {/key}
 {/if}
 
+
+<!-- PROTOTYPE (#138) -->
+<div class="proto-bar">
+  <span>Empty page</span>
+  {#each [{ key: 'a', label: 'A. Two buttons' }, { key: 'b', label: 'B. One button' }, { key: 'c', label: 'C. Two choices' }] as option}
+    <button class:on={v === option.key} onclick={() => (v = option.key)}>{option.label}</button>
+  {/each}
+  <span>Empty space</span>
+  {#each [{ key: '0', label: 'No hint' }, { key: '1', label: 'Hint above' }, { key: '2', label: 'Hint in card' }] as option}
+    <button class:on={h === option.key} onclick={() => (h = option.key)}>{option.label}</button>
+  {/each}
+</div>
+
 <style>
   .bar {
     position: sticky;
@@ -797,6 +826,38 @@
   .tile p {
     flex: 1;
     margin: 0 0 14px;
+  }
+  .proto-bar {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+    transform: translateX(-50%);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .proto-bar span {
+    margin: 0 4px 0 8px;
+    color: var(--muted);
+  }
+  .proto-bar button {
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .proto-bar button:hover {
+    background: var(--row-hover);
+  }
+  .proto-bar button.on {
+    background: var(--accent-fill);
+    color: var(--bg);
   }
   .space-hint {
     margin: 0 0 12px;
