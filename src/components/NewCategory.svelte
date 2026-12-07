@@ -5,7 +5,10 @@
   let {
     oncreate,
     taken = [],
+    hint = false,
   }: {
+    /** PROTOTYPE (#138): a line under the button in an empty space. */
+    hint?: boolean;
     oncreate: (title: string) => void;
     /** The names of the categories already in the space, which a new one can't take. */
     taken?: string[];
@@ -56,12 +59,18 @@
     </form>
   {:else}
     <button class="open" onclick={() => (open = true)}>+ New category</button>
+    {#if hint}<p class="hint">Categories hold the bookmarks in a space, like “Reading” or “Tools”.</p>{/if}
   {/if}
 </div>
 
 <style>
+  .hint {
+    margin: 6px 4px 2px;
+    color: var(--muted);
+  }
   .new-category {
     display: flex;
+    flex-direction: column;
     width: var(--card-width);
     padding: var(--card-padding);
     border: 1px dashed var(--border);

@@ -86,6 +86,10 @@
   // moved, the "Unsorted" card stays first and the new category button last.
   type Card = { id: string; category?: Category };
   const NEW_CATEGORY = 'new-category';
+  // PROTOTYPE (#138): ?v=a|b|c picks the empty page, ?h=0|1|2 the empty space's hint.
+  const proto = new URLSearchParams(location.search);
+  const v = proto.get('v') ?? 'a';
+  const h = proto.get('h') ?? '1';
   // With reduced motion, the cards jump to their new order instead of sliding.
   const flipMs = $derived(prefersReducedMotion.current ? 0 : 150);
   let cards = $derived<Card[]>(
@@ -480,16 +484,48 @@
   {:else if spaces === null}
     <!-- Still loading. Rendering nothing avoids flashing the empty state. -->
   {:else if spaces.length === 0}
-    <div class="notice">
-      <p>Your workspace is empty.</p>
-      <p>
-        Create a space with the <strong>+</strong> button above, or add a folder inside
-        <strong>Other Bookmarks › Workspace</strong> in your browser's bookmarks.
-      </p>
-      <p>Or bring in bookmarks from another browser or tool:</p>
-      <button class="import" onclick={() => void importFromEmptyPage()}>Import bookmarks…</button>
-    </div>
+    {#if v === 'a'}
+      <div class="notice">
+        <p class="lead">Your workspace is empty.</p>
+        <p>Start with a space for each part of your life, like Work or Home. Spaces show as tabs at the top.</p>
+        <div class="choices">
+          <button class="main" onclick={() => (spaceForm = 'new')}>New space</button>
+          <button class="second" onclick={() => void importFromEmptyPage()}>Import bookmarks…</button>
+        </div>
+        <p class="small">Spaces are folders inside <strong class="path">Other Bookmarks › Workspace</strong> in your browser's bookmarks.</p>
+      </div>
+    {:else if v === 'b'}
+      <div class="notice">
+        <p class="lead">Your workspace is empty.</p>
+        <p>Start with a space for each part of your life, like Work or Home. Spaces show as tabs at the top.</p>
+        <div class="choices">
+          <button class="main" onclick={() => (spaceForm = 'new')}>Create your first space</button>
+        </div>
+        <p>Already have bookmarks? <button class="link" onclick={() => void importFromEmptyPage()}>Import them</button> from another browser or tool.</p>
+        <p class="small">Spaces are folders inside <strong class="path">Other Bookmarks › Workspace</strong> in your browser's bookmarks.</p>
+      </div>
+    {:else}
+      <div class="notice wide">
+        <p class="lead">Your workspace is empty.</p>
+        <div class="tiles">
+          <div class="tile">
+            <h3>Start fresh</h3>
+            <p>Make a space for one part of your life, like Work or Home. It shows as a tab at the top.</p>
+            <button class="main" onclick={() => (spaceForm = 'new')}>New space</button>
+          </div>
+          <div class="tile">
+            <h3>Bring your bookmarks</h3>
+            <p>From another browser, or a tool like Raindrop.io or Toby.</p>
+            <button class="second" onclick={() => void importFromEmptyPage()}>Import bookmarks…</button>
+          </div>
+        </div>
+        <p class="small">Spaces are folders inside <strong class="path">Other Bookmarks › Workspace</strong> in your browser's bookmarks.</p>
+      </div>
+    {/if}
   {:else if active}
+    {#if h === '1' && isRealSpace(active) && active.categories.length === 0 && active.unsorted.length === 0}
+      <p class="space-hint">This space is empty. Add a category to hold its bookmarks, like “Reading” or “Tools”.</p>
+    {/if}
     <div
       class="cards"
       aria-label="Categories"
@@ -531,7 +567,7 @@
               {alsoIn}
             />
           {:else if card.id === NEW_CATEGORY}
-            <NewCategory oncreate={(title) => void create(active.id, title)} taken={categoryNames()} />
+            <NewCategory oncreate={(title) => void create(active.id, title)} taken={categoryNames()} hint={h === '2' && active.categories.length === 0 && active.unsorted.length === 0} />
           {:else}
             <CategoryCard
               id={active.id}
@@ -689,14 +725,81 @@
   .notice strong {
     color: var(--fg);
   }
-  .notice .import {
-    padding: 6px 14px;
-    border-radius: 7px;
-    background: var(--accent-fill);
-    color: var(--bg);
+  .notice .lead {
+    color: var(--fg);
+    font-size: 1.25em;
     font-weight: 600;
   }
-  .notice .import:hover {
+  .notice .path {
+    white-space: nowrap;
+  }
+  .notice .small {
+    margin-top: 28px;
+    font-size: 0.92em;
+  }
+  .choices {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 18px 0;
+  }
+  .notice .main,
+  .notice .second {
+    padding: 7px 16px;
+    border-radius: 7px;
+    font-weight: 600;
+  }
+  .notice .main {
+    background: var(--accent-fill);
+    color: var(--bg);
+  }
+  .notice .main:hover {
     filter: brightness(1.1);
+  }
+  .notice .second {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--fg);
+  }
+  .notice .second:hover {
+    background: var(--row-hover);
+  }
+  .notice .link {
+    color: var(--accent-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .notice.wide {
+    max-width: 640px;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 20px;
+    text-align: left;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+  }
+  .tile h3 {
+    margin: 0 0 6px;
+    color: var(--fg);
+    font-size: 1.05em;
+  }
+  .tile p {
+    flex: 1;
+    margin: 0 0 14px;
+  }
+  .space-hint {
+    margin: 0 0 12px;
+    color: var(--muted);
   }
 </style>
