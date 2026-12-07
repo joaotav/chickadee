@@ -40,6 +40,8 @@ Other Bookmarks
 
 The extension creates the `Workspace` folder on first use. An emoji at the start of a space's folder name becomes its tab icon.
 
+In Firefox, bookmarks keep their tags when you rename or move them. Firefox ties tags to a bookmark's address, though, and extensions can't set them, so changing a bookmark's URL leaves its tags behind, and a deleted bookmark that **Undo** brings back has none.
+
 To back up your spaces or move them to another browser, use **Export** and **Import…** in the settings panel (⚙). Import also reads the bookmarks file that browsers and most bookmark tools export.
 
 ## Development
