@@ -4,6 +4,10 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ## Unreleased
 
+### Bug fixes
+
+- **Enter in Move to… no longer opens a bookmark.** In Firefox, picking a place with Enter could also open the next bookmark in the category the moved one left ([#161](https://github.com/joaotav/chickadee/pull/161))
+
 ## 0.5.0 - 2026-12-06
 
 Undo a save from the toolbar popup, undo with Ctrl+Z, switch spaces with the number keys and see every keyboard shortcut, with significant performance improvements for large spaces, readable text in every theme, menus that open where there's room and keyboard focus that stays where you were.

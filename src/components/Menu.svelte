@@ -124,6 +124,8 @@
   // The arrow keys move the highlight while the search field keeps the focus.
   async function onSearchKeydown(event: KeyboardEvent) {
     if (event.key === 'Enter' && places[active]) {
+      // The move sends focus to the next link before the key is done. Firefox would open it.
+      event.preventDefault();
       pick(places[active]!.id);
     } else if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && places.length > 0) {
       event.preventDefault();
