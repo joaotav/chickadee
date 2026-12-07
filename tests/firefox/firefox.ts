@@ -1,14 +1,14 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { Builder, By, Key, until, type WebDriver, type WebElement } from 'selenium-webdriver';
-import { Options, ServiceBuilder, type Driver } from 'selenium-webdriver/firefox';
+import { Context, Options, ServiceBuilder, type Driver } from 'selenium-webdriver/firefox';
 import { test as base } from 'vitest';
 
 // The Firefox end-to-end tests: a small set next to the Chromium ones in tests/e2e, for what
 // Firefox does its own way. They cover the page loading, adding, editing and deleting bookmarks
 // with Undo and Ctrl+Z, the search and "/", the number keys, moving with the keyboard, themes,
-// and the popup: saving a page with its icon, and the first All tabs save, which goes through
-// the background script.
+// Firefox's bookmark tags, and the popup: saving a page with its icon, and the first All tabs
+// save, which goes through the background script.
 //
 // Left out, because they're outside the page, where Selenium can't reach: the toolbar button
 // (the popup opens in a tab instead), the browser's permission prompt (a preference answers
@@ -182,6 +182,30 @@ export class Firefox {
           wait();
         }),
     );
+  }
+
+  /**
+   * Runs a script in the browser itself rather than the page, where Firefox's own code can be
+   * used, such as the bookmark tags that extensions can't reach.
+   */
+  async runInBrowser<T>(script: string, ...args: unknown[]): Promise<T> {
+    const driver = this.driver as Driver;
+    await driver.setContext(Context.CHROME);
+    try {
+      return (await driver.executeScript(script, ...args)) as T;
+    } finally {
+      await driver.setContext(Context.CONTENT);
+    }
+  }
+
+  /** Tags an address, as the Library's Tags field does. */
+  async tag(url: string, tags: string[]): Promise<void> {
+    await this.runInBrowser('PlacesUtils.tagging.tagURI(Services.io.newURI(arguments[0]), arguments[1])', url, tags);
+  }
+
+  /** An address's tags, in alphabetical order. */
+  tags(url: string): Promise<string[]> {
+    return this.runInBrowser('return PlacesUtils.tagging.getTagsForURI(Services.io.newURI(arguments[0]))', url);
   }
 
   /** Titles of the folders and links directly in a folder, as the bookmark manager shows them. */
