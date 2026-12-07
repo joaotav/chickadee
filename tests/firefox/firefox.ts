@@ -1,14 +1,16 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { Builder, By, Key, until, type WebDriver, type WebElement } from 'selenium-webdriver';
+import { Builder, By, Key, until, WebElement, type WebDriver } from 'selenium-webdriver';
 import { Context, Options, ServiceBuilder, type Driver } from 'selenium-webdriver/firefox';
 import { test as base } from 'vitest';
 
 // The Firefox end-to-end tests: a small set next to the Chromium ones in tests/e2e, for what
 // Firefox does its own way. They cover the page loading, adding, editing and deleting bookmarks
-// with Undo and Ctrl+Z, the search and "/", the number keys, moving with the keyboard, themes,
-// Firefox's bookmark tags, and the popup: saving a page with its icon, and the first All tabs
-// save, which goes through the background script.
+// with Undo and Ctrl+Z, refusing an address that isn't a web page, the search and "/", the
+// number keys, moving with the keyboard, where the focus goes after each action, big spaces,
+// saved icons loading as they come into view, themes, Firefox's bookmark tags, and the popup:
+// saving a page with its icon, and the first All tabs save, which goes through the background
+// script.
 //
 // Left out, because they're outside the page, where Selenium can't reach: the toolbar button
 // (the popup opens in a tab instead), the browser's permission prompt (a preference answers
@@ -120,6 +122,15 @@ export class Firefox {
   /** Waits until nothing matches. */
   async expectGone(locator: By): Promise<void> {
     await this.until(async () => !(await this.has(locator)), `Still there: ${String(locator)}`);
+  }
+
+  /** Waits until the first element matching has the keyboard focus. */
+  async expectFocused(locator: By): Promise<void> {
+    await this.until(async () => {
+      const [element] = await this.driver.findElements(locator);
+      // The page may redraw the element meanwhile, which only means looking again.
+      return element !== undefined && WebElement.equals(element, await this.driver.switchTo().activeElement()).catch(() => false);
+    }, `Not focused: ${String(locator)}`);
   }
 
   /** Whether anything matches right now. */
