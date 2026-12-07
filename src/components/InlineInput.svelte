@@ -87,7 +87,6 @@
     padding: 0 8px;
     border: 1px solid var(--accent);
     border-radius: 6px;
-    outline: none;
     background: var(--bg);
     color: var(--fg);
     font: inherit;
