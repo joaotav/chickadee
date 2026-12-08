@@ -16,16 +16,44 @@
   <div class="content">
     <h2 id="import-help-heading">Importing bookmarks</h2>
     <section>
-      <h3>What you can import</h3>
-      <p>A bookmarks file (.html). Every browser and most bookmark tools can export one.</p>
+      <h3>How Chickadee loads bookmarks</h3>
+      <p>
+        Chickadee organizes bookmarks in three levels: spaces, categories and the bookmarks themselves. A space can contain
+        many categories, which in turn contain bookmarks. In a nutshell, a space is a top-level folder, its categories are the
+        folders inside it, and bookmarks are saved directly inside the categories.
+      </p>
     </section>
+    <!-- The same bookmarks as the browser's bookmark manager shows them, and as Chickadee does. -->
+    <div class="diagram" aria-hidden="true">
+      <div class="side">
+        <span class="caption">In your browser's bookmarks</span>
+        <ul class="tree">
+          <li style:--depth="0"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>Other Bookmarks</li>
+          <li style:--depth="1"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>Chickadee</li>
+          <li style:--depth="2"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>💼 Work <span class="tag">space</span></li>
+          <li style:--depth="3"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>Repos <span class="tag">category</span></li>
+          <li style:--depth="4"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>GitHub <span class="tag">bookmark</span></li>
+          <li style:--depth="3"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>Notes <span class="tag">unsorted</span></li>
+        </ul>
+      </div>
+      <div class="side">
+        <span class="caption">In Chickadee</span>
+        <div class="page">
+          <div class="bar"><span class="tab">💼 Work</span></div>
+          <div class="cards">
+            <div class="card"><b>Unsorted</b><span class="row">Notes</span></div>
+            <div class="card"><b>Repos</b><span class="row">GitHub</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <section>
-      <h3>How it's arranged</h3>
-      <p>Each top folder in the file becomes a space, and the folders inside it become categories.</p>
-    </section>
-    <section>
-      <h3>Bookmarks already in this browser</h3>
-      <p>They don't need importing. Move a folder into <strong>Other Bookmarks › Workspace</strong> in your browser's bookmarks, and it becomes a space.</p>
+      <h3>Moving existing bookmarks to Chickadee</h3>
+      <p>
+        You can load your existing bookmarks into Chickadee by placing them inside the <strong>Other Bookmarks › Chickadee</strong>
+        folder in your browser's bookmarks, in the format above. You can also move a folder with bookmarks directly in it: it
+        becomes a space with that folder's name, and its bookmarks go into an <strong>Unsorted</strong> category.
+      </p>
     </section>
     <p><a href="https://github.com/joaotav/chickadee#importing">How to export your bookmarks</a></p>
     <div class="actions">
@@ -44,7 +72,7 @@
 <style>
   /* The same window as Keyboard shortcuts. */
   dialog {
-    width: 460px;
+    width: 560px;
     max-width: calc(100vw - 32px);
     max-height: calc(100vh - 32px);
     padding: 0;
@@ -83,6 +111,95 @@
   }
   a {
     color: var(--accent-text);
+  }
+  .diagram {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--bg);
+    font-size: 13px;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .caption {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .tree {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tree li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: calc(var(--depth) * 14px);
+    white-space: nowrap;
+  }
+  .icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+  .tag {
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--row);
+    color: var(--accent-text);
+    font-size: 11px;
+  }
+  .page {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .page .bar {
+    padding: 6px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bar);
+  }
+  .tab {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--row);
+  }
+  .cards {
+    display: flex;
+    gap: 6px;
+    padding: 8px 6px;
+  }
+  .card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card);
+    font-size: 12px;
+  }
+  .row {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--row);
   }
   .actions {
     display: flex;
