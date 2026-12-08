@@ -15,7 +15,7 @@
   import type { PlaceGroup } from '@/components/Menu.svelte';
   import { create, getWorkspace, move, position, subscribe, update } from '@/lib/bookmarks';
   import { itemToFocus, refocus } from '@/lib/focus';
-  import { outside } from '@/lib/outside';
+  import ImportHelp from '@/components/ImportHelp.svelte';
   import { isFolder, type BookmarkNode } from '@/lib/node';
   import { getActiveSpaceId, getCollapsed, getIcons, setActiveSpaceId, setCollapsed, watchCollapsed, watchIcons } from '@/lib/meta';
   import { cacheSettings, getCachedSettings, getSettings, setSettings, watchSettings, type Settings } from '@/lib/settings';
@@ -87,8 +87,8 @@
   // moved, the "Unsorted" card stays first and the new category button last.
   type Card = { id: string; category?: Category };
   const NEW_CATEGORY = 'new-category';
-  // PROTOTYPE (#138): the help popup next to Import on the empty page.
-  let importHelp = $state(false);
+  // PROTOTYPE (#138): the window that explains Import, from the empty page.
+  let importHelp = $state<ImportHelp>();
   // With reduced motion, the cards jump to their new order instead of sliding.
   const flipMs = $derived(prefersReducedMotion.current ? 0 : 150);
   let cards = $derived<Card[]>(
@@ -495,19 +495,11 @@
       </div>
       <div class="import-line">
         Already have bookmarks? <button class="link" onclick={() => void importFromEmptyPage()}>Import them</button> from another browser or tool.
-        <span class="help" {@attach outside(() => (importHelp = false))}>
-          <button class="help-toggle" aria-label="About importing" aria-expanded={importHelp} onclick={() => (importHelp = !importHelp)}>?</button>
-          {#if importHelp}
-            <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-            <div class="help-popup" role="dialog" aria-label="About importing" tabindex="-1" onkeydown={(event) => event.key === 'Escape' && (importHelp = false)}>
-              <p>Import reads a bookmarks file (.html), which every browser and most bookmark tools can export.</p>
-              <p>Each top folder in the file becomes a space, and the folders inside it become categories.</p>
-              <p>Bookmarks already in this browser don't need importing: move a folder into <strong>Other Bookmarks › Workspace</strong> and it becomes a space.</p>
-              <p><a href="https://github.com/joaotav/chickadee#importing">How to export your bookmarks</a></p>
-            </div>
-          {/if}
-        </span>
+        <button class="help-toggle" aria-label="About importing" onclick={() => importHelp?.show()}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M6.2 6.3a1.9 1.9 0 0 1 3.7.4c0 1.3-1.9 1.6-1.9 2.8" /><circle class="dot" cx="8" cy="11.4" r="0.8" /></svg>
+        </button>
       </div>
+      <ImportHelp bind:this={importHelp} onimport={() => void importFromEmptyPage()} />
     </div>
   {:else if active}
     {#if isRealSpace(active) && active.categories.length === 0 && active.unsorted.length === 0}
@@ -711,9 +703,6 @@
     color: var(--muted);
     text-align: center;
   }
-  .notice strong {
-    color: var(--fg);
-  }
   .notice .lead {
     color: var(--fg);
     font-size: 1.25em;
@@ -735,52 +724,40 @@
   .notice .main:hover {
     filter: brightness(1.1);
   }
-  .notice a {
-    color: var(--accent-text);
-  }
   .import-line {
     margin: 1em 0;
-  }
-  .help {
-    position: relative;
-    margin-left: 4px;
-  }
-  .help-toggle {
-    width: 18px;
-    height: 18px;
-    border: 1px solid var(--field-border);
-    border-radius: 50%;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 16px;
-  }
-  .help-toggle:hover,
-  .help-toggle[aria-expanded='true'] {
-    border-color: var(--accent-text);
-    color: var(--accent-text);
-  }
-  .help-popup {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 50%;
-    z-index: 10;
-    width: 320px;
-    padding: 4px 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--card);
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
-    color: var(--fg);
-    font-size: 0.95em;
-    text-align: left;
-    transform: translateX(-50%);
   }
   .notice .link {
     color: var(--accent-text);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 2px;
+  }
+  .help-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-left: 2px;
+    border-radius: 50%;
+    color: var(--muted);
+    vertical-align: middle;
+  }
+  .help-toggle:hover {
+    background: var(--row);
+    color: var(--accent-text);
+  }
+  .help-toggle svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+  }
+  .help-toggle .dot {
+    fill: currentColor;
+    stroke: none;
   }
   .space-hint {
     margin: 0 0 12px;
