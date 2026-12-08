@@ -58,7 +58,7 @@
     <section>
       <h3>Importing from another browser or tool</h3>
       <p>
-        Export your bookmarks there as a bookmarks file (.html), then choose <strong>Import bookmarks…</strong> below. The file's
+        Export your bookmarks there as a bookmarks file (.html), then choose <strong>Import bookmarks</strong> below. The file's
         top folders become spaces, and the folders inside them become categories.
       </p>
     </section>
@@ -70,7 +70,7 @@
         onclick={() => {
           dialog.close();
           onimport();
-        }}>Import bookmarks…</button
+        }}>Import bookmarks</button
       >
     </div>
   </div>
