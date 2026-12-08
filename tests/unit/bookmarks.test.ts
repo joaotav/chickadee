@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { create, ensureRoot, getWorkspace, move, position, rootPath, subscribe, update } from '@/lib/bookmarks';
+import { create, ensureRoot, getWorkspace, move, position, rootNames, subscribe, update } from '@/lib/bookmarks';
 import { installFakeBookmarks } from '../fixtures/fake-bookmarks';
 import { chromeRoot, firefoxRoot, folder, link, separator } from '../fixtures/trees';
 
@@ -77,15 +77,15 @@ describe('ensureRoot', () => {
   });
 });
 
-describe('rootPath', () => {
+describe('rootNames', () => {
   it('names the folder and its parent as Firefox does', async () => {
     installFakeBookmarks(firefoxRoot());
-    expect(await rootPath()).toBe('Other Bookmarks › Chickadee');
+    expect(await rootNames()).toEqual({ parent: 'Other Bookmarks', root: 'Chickadee' });
   });
 
   it('names the folder and its parent as Chrome does', async () => {
     installFakeBookmarks(chromeRoot({ account: true }));
-    expect(await rootPath()).toBe('Other bookmarks › Chickadee');
+    expect(await rootNames()).toEqual({ parent: 'Other bookmarks', root: 'Chickadee' });
   });
 
   it('uses the names the browser gives, like a translated parent or a folder renamed by hand', async () => {
@@ -94,14 +94,14 @@ describe('rootPath', () => {
     root.children![1]!.children!.push(folder('w', 'Workspace'));
     installFakeBookmarks(root);
     await fakeBrowser.storage.local.set({ workspaceRootId: 'w' });
-    expect(await rootPath()).toBe('Outros favoritos › Workspace');
+    expect(await rootNames()).toEqual({ parent: 'Outros favoritos', root: 'Workspace' });
   });
 
   it('falls back to "Other Bookmarks" for a parent the browser gives no name', async () => {
     const root = firefoxRoot();
     root.children![2]!.title = '';
     installFakeBookmarks(root);
-    expect(await rootPath()).toBe('Other Bookmarks › Chickadee');
+    expect(await rootNames()).toEqual({ parent: 'Other Bookmarks', root: 'Chickadee' });
   });
 });
 

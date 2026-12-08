@@ -89,12 +89,14 @@ test('refuses an address that is not a web page', async ({ firefox }) => {
   expect(await firefox.childTitles(ids['Repos']!)).toEqual(['GitHub', 'GitLab', 'Codeberg']);
 });
 
-test('creates the Chickadee folder in Other Bookmarks, and the empty page names where it is', async ({ firefox }) => {
+test('creates the Chickadee folder in Other Bookmarks, and the empty page\'s help names where it is, and Firefox\'s bookmark manager', async ({ firefox }) => {
   const parent = await firefox.run(async () => {
     const id = (await browser.storage.local.get('workspaceRootId')).workspaceRootId as string;
     const [folder] = await browser.bookmarks.get(id);
     return { title: folder!.title, parentId: folder!.parentId };
   });
   expect(parent).toEqual({ title: 'Chickadee', parentId: 'unfiled_____' });
+  await firefox.click(by.button('About your bookmarks and importing'));
   await firefox.find(by.text('Other Bookmarks › Chickadee'));
+  await firefox.find(by.text("in Firefox's bookmark manager."));
 });

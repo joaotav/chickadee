@@ -24,7 +24,7 @@ const workspace = (page: Page) =>
     return shape((await chrome.bookmarks.getSubTree(id))[0]!);
   });
 
-/** Picks a file for Import… in the settings panel, or the empty page's Import bookmarks…. */
+/** Picks a file for Import… in the settings panel, or the empty page's Import them. */
 async function importFrom(page: Page, button: string, file: { name: string; buffer: Buffer }) {
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: button }).click();
@@ -55,7 +55,7 @@ test('exports the workspace, and importing the file into an empty one recreates 
     for (const child of await chrome.bookmarks.getChildren(id)) await chrome.bookmarks.removeTree(child.id);
   });
   await expect(dashboard.getByText('Your workspace is empty.')).toBeVisible();
-  await importFrom(dashboard, 'Import bookmarks…', { name: file.suggestedFilename(), buffer });
+  await importFrom(dashboard, 'Import them', { name: file.suggestedFilename(), buffer });
 
   await expect(dashboard.getByRole('status')).toHaveText(/Imported 5 bookmarks in 3 spaces/);
   expect(await workspace(dashboard)).toEqual(before);
@@ -120,6 +120,6 @@ test('Undo removes only what the import added, merged or kept separate', async (
 });
 
 test('says so when a file has no bookmarks in it', async ({ dashboard }) => {
-  await importFrom(dashboard, 'Import bookmarks…', { name: 'notes.html', buffer: Buffer.from('<p>Not bookmarks</p>') });
+  await importFrom(dashboard, 'Import them', { name: 'notes.html', buffer: Buffer.from('<p>Not bookmarks</p>') });
   await expect(dashboard.getByRole('status')).toContainText('No bookmarks found in this file');
 });
