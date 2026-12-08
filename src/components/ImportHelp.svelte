@@ -18,8 +18,8 @@
     <section>
       <h3>Where Chickadee keeps your bookmarks</h3>
       <p>
-        Chickadee keeps your bookmarks in <strong>Other Bookmarks › Chickadee</strong> in your browser's bookmarks menu. A folder in
-        there becomes a space, and the folders inside it become categories of that space. Bookmarks are stored inside
+        Chickadee keeps your bookmarks in <strong>Other Bookmarks › Chickadee</strong> in your browser's bookmarks menu. A folder
+        inside the Chickadee folder becomes a space, and the folders inside it become categories of that space. Bookmarks are stored inside
         categories.
       </p>
     </section>
@@ -58,11 +58,11 @@
     <section>
       <h3>Importing from another browser or tool</h3>
       <p>
-        Export your bookmarks there as a bookmarks file (.html), then choose <strong>Import bookmarks</strong> below. The file's
-        top folders become spaces, and the folders inside them become categories.
+        In the other browser or tool, export your bookmarks as an HTML file, then choose <strong>Import bookmarks</strong> below.
+        The file's top folders become spaces, and the folders inside them become categories. Nothing you already have is
+        changed.
       </p>
     </section>
-    <p><a href="https://github.com/joaotav/chickadee#importing">How to export your bookmarks</a></p>
     <div class="actions">
       <button onclick={() => dialog.close()}>Close</button>
       <button
@@ -115,9 +115,6 @@
   }
   p {
     margin: 0;
-  }
-  a {
-    color: var(--accent-text);
   }
   .diagram {
     display: grid;
