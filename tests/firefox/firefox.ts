@@ -149,7 +149,7 @@ export class Firefox {
   }
 
   /**
-   * Creates bookmarks inside the Workspace folder through the real bookmarks API, the same as
+   * Creates bookmarks inside the Chickadee folder through the real bookmarks API, the same as
    * adding them in the browser's bookmark manager. Returns the new IDs by title.
    */
   async addBookmarks(seeds: Seed[]): Promise<Record<string, string>> {
@@ -247,13 +247,13 @@ export const by = {
   toast: By.css('.toast .message'),
 };
 
-/** `test` with `firefox`: a fresh Firefox on the new tab page, with an empty Workspace. */
+/** `test` with `firefox`: a fresh Firefox on the new tab page, with an empty Chickadee folder. */
 export const test = base.extend<{ firefox: Firefox }>({
   firefox: async ({ task }, use) => {
     const firefox = await Firefox.start();
     try {
       await firefox.openNewTab();
-      // The empty state appears once the Workspace folder exists.
+      // The empty state appears once the Chickadee folder exists.
       await firefox.find(by.text('Your workspace is empty.'));
       await use(firefox);
     } finally {

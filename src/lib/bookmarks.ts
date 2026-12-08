@@ -3,13 +3,15 @@ import type { BookmarkNode } from './node';
 import { pickOtherBookmarksFolder } from './root';
 
 /** The folder in Other Bookmarks that holds every space. */
-export const WORKSPACE_TITLE = 'Workspace';
+export const ROOT_TITLE = 'Chickadee';
+/** What the folder was called before 0.6.0, which bookmarks files exported then still use. */
+export const OLD_ROOT_TITLE = 'Workspace';
 const ROOT_ID_KEY = 'workspaceRootId';
 
 /**
- * Returns the ID of the Workspace folder, creating it on first use. Looks for an existing
- * folder by title before creating one, so a Workspace that arrived through sync is adopted
- * instead of duplicated.
+ * Returns the ID of the Chickadee folder, creating it on first use. Before creating one, looks
+ * for a Chickadee folder directly in Other Bookmarks, so one that arrived through sync is
+ * adopted instead of duplicated. Folders elsewhere are never adopted, even with that name.
  */
 export async function ensureRoot(): Promise<string> {
   const stored = (await browser.storage.local.get(ROOT_ID_KEY))[ROOT_ID_KEY];
@@ -18,22 +20,30 @@ export async function ensureRoot(): Promise<string> {
     if (node && node.url === undefined) return node.id;
   }
 
-  const existing = (await browser.bookmarks.search({ title: WORKSPACE_TITLE })).find(
-    (node) => node.url === undefined && (node as BookmarkNode).type !== 'separator',
+  const parentId = pickOtherBookmarksFolder((await browser.bookmarks.getTree())[0]!);
+  const existing = (await browser.bookmarks.getChildren(parentId)).find(
+    (node) => node.title === ROOT_TITLE && node.url === undefined && (node as BookmarkNode).type !== 'separator',
   );
-  const id =
-    existing?.id ??
-    (
-      await browser.bookmarks.create({
-        parentId: pickOtherBookmarksFolder((await browser.bookmarks.getTree())[0]!),
-        title: WORKSPACE_TITLE,
-      })
-    ).id;
+  const id = existing?.id ?? (await browser.bookmarks.create({ parentId, title: ROOT_TITLE })).id;
   await browser.storage.local.set({ [ROOT_ID_KEY]: id });
   return id;
 }
 
-/** The Workspace folder with its whole subtree. */
+/** The fallback for a parent folder the browser gives no name. */
+const OTHER_BOOKMARKS = 'Other Bookmarks';
+
+/**
+ * Where the Chickadee folder is, with the names the browser shows: "Other Bookmarks ›
+ * Chickadee" in English Firefox, "Other favorites › Chickadee" in Edge, and translated in
+ * other languages. A folder renamed or moved by hand shows where it is now.
+ */
+export async function rootPath(): Promise<string> {
+  const [root] = await browser.bookmarks.get(await ensureRoot());
+  const [parent] = root!.parentId ? await browser.bookmarks.get(root!.parentId).catch(() => []) : [];
+  return `${parent?.title || OTHER_BOOKMARKS} › ${root!.title || ROOT_TITLE}`;
+}
+
+/** The Chickadee folder with its whole subtree. */
 export async function getWorkspace(): Promise<BookmarkNode> {
   const [root] = await browser.bookmarks.getSubTree(await ensureRoot());
   return root!;

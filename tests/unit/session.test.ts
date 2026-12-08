@@ -37,7 +37,7 @@ describe('sessionName', () => {
 describe('saveSession', () => {
   const setup = () => {
     const root = firefoxRoot();
-    root.children![2]!.children!.push(folder('w', 'Workspace', [folder('s1', 'Work', [folder('c1', 'Repos')])]));
+    root.children![2]!.children!.push(folder('w', 'Chickadee', [folder('s1', 'Work', [folder('c1', 'Repos')])]));
     return installFakeBookmarks(root);
   };
   const pages = [
@@ -68,7 +68,7 @@ describe('saveSession', () => {
 describe('savePendingSession', () => {
   const setup = ({ opens = true } = {}) => {
     const root = firefoxRoot();
-    root.children![2]!.children!.push(folder('w', 'Workspace', [folder('s1', 'Work', [folder('c1', 'Repos')])]));
+    root.children![2]!.children!.push(folder('w', 'Chickadee', [folder('s1', 'Work', [folder('c1', 'Repos')])]));
     vi.spyOn(fakeBrowser.tabs, 'query').mockResolvedValue([{ url: 'https://github.com/', title: 'GitHub', pinned: false }] as never);
     const openPopup = vi.spyOn(fakeBrowser.action, 'openPopup');
     if (opens) openPopup.mockResolvedValue();

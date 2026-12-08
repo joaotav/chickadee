@@ -26,7 +26,7 @@ describe('currentPage', () => {
 describe('savePage', () => {
   const setup = () => {
     const root = firefoxRoot();
-    root.children![2]!.children!.push(folder('w', 'Workspace', [folder('s1', 'Work', [folder('c1', 'Repos')])]));
+    root.children![2]!.children!.push(folder('w', 'Chickadee', [folder('s1', 'Work', [folder('c1', 'Repos')])]));
     return installFakeBookmarks(root);
   };
   const page = { url: 'https://github.com/', title: 'GitHub', favIconUrl: 'https://github.com/favicon.ico' };

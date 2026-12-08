@@ -12,7 +12,7 @@ const shape = (node: BookmarkNode): unknown => (node.children ? [node.title, nod
 const setup = () => {
   const root = firefoxRoot();
   root.children![1]!.children!.push(
-    folder('w', 'Workspace', [
+    folder('w', 'Chickadee', [
       folder('s1', 'Work', [
         link('loose', 'Loose', 'https://example.com/loose'),
         folder('c1', 'Repos', [

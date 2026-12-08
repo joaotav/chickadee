@@ -18,7 +18,7 @@ const sample: Seed[] = [
   },
 ];
 
-test('shows the bookmarks under Workspace as spaces, categories and links', async ({ firefox }) => {
+test('shows the bookmarks in the Chickadee folder as spaces, categories and links', async ({ firefox }) => {
   await firefox.addBookmarks(sample);
   expect(await firefox.text(by.selectedTab)).toContain('Work');
   await firefox.find(by.heading('Repos'));
@@ -87,4 +87,14 @@ test('refuses an address that is not a web page', async ({ firefox }) => {
   await firefox.press(Key.ESCAPE);
   await firefox.expectGone(by.field('URL'));
   expect(await firefox.childTitles(ids['Repos']!)).toEqual(['GitHub', 'GitLab', 'Codeberg']);
+});
+
+test('creates the Chickadee folder in Other Bookmarks, and the empty page names where it is', async ({ firefox }) => {
+  const parent = await firefox.run(async () => {
+    const id = (await browser.storage.local.get('workspaceRootId')).workspaceRootId as string;
+    const [folder] = await browser.bookmarks.get(id);
+    return { title: folder!.title, parentId: folder!.parentId };
+  });
+  expect(parent).toEqual({ title: 'Chickadee', parentId: 'unfiled_____' });
+  await firefox.find(by.text('Other Bookmarks › Chickadee'));
 });

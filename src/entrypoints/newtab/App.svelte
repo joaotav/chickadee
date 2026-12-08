@@ -13,7 +13,7 @@
   import SpaceTabs from '@/components/SpaceTabs.svelte';
   import Toast from '@/components/Toast.svelte';
   import type { PlaceGroup } from '@/components/Menu.svelte';
-  import { create, getWorkspace, move, position, subscribe, update } from '@/lib/bookmarks';
+  import { create, getWorkspace, move, position, rootPath, subscribe, update } from '@/lib/bookmarks';
   import { itemToFocus, refocus } from '@/lib/focus';
   import { isFolder, type BookmarkNode } from '@/lib/node';
   import { getActiveSpaceId, getCollapsed, getIcons, setActiveSpaceId, setCollapsed, watchCollapsed, watchIcons } from '@/lib/meta';
@@ -61,11 +61,16 @@
     active ? [...(active.unsorted.length > 0 ? [active.id] : []), ...active.categories.map((category) => category.id)] : [],
   );
 
+  /** Where the Chickadee folder is, with the names the browser shows. */
+  let path = $state('Other Bookmarks › Chickadee');
+
   async function load() {
     try {
       const [workspace, icons] = await Promise.all([getWorkspace(), getIcons()]);
       rootId = workspace.id;
       spaces = keepUnchanged(toSpaces(workspace, icons), spaces);
+      // Only the empty page names the folder.
+      if (spaces.length === 0) path = await rootPath();
       error = null;
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
@@ -78,8 +83,8 @@
     void setActiveSpaceId(id);
   }
 
-  // The "Unsorted" tab holds links directly in Workspace. It isn't a folder of its own, so it
-  // can't be renamed and has no categories.
+  // The "Unsorted" tab holds links directly in the Chickadee folder. It isn't a folder of its
+  // own, so it can't be renamed and has no categories.
   const isRealSpace = (space: Space) => space.id !== rootId;
 
   // The cards in the active space, in a list that dragging rearranges. Only categories can be
@@ -484,7 +489,7 @@
       <p>Your workspace is empty.</p>
       <p>
         Create a space with the <strong>+</strong> button above, or add a folder inside
-        <strong>Other Bookmarks › Workspace</strong> in your browser's bookmarks.
+        <strong>{path}</strong> in your browser's bookmarks.
       </p>
       <p>Or bring in bookmarks from another browser or tool:</p>
       <button class="import" onclick={() => void importFromEmptyPage()}>Import bookmarks…</button>

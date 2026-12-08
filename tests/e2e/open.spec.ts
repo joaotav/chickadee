@@ -18,7 +18,7 @@ test('the popup opens Chickadee in a new tab and closes', async ({ context, dash
 });
 
 test('the popup can open Chickadee before there is anything to save into', async ({ dashboard: _, popup }) => {
-  // The new tab page creates an empty Workspace folder.
+  // The new tab page creates an empty Chickadee folder.
   const page = await popup(gitlab);
   await expect(page.getByText('Create a category on the new tab page first')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open the Chickadee app' })).toBeVisible();

@@ -15,7 +15,7 @@ const sample: Seed[] = [
   { title: 'Stray', url: 'https://example.com/stray' },
 ];
 
-/** The Workspace as nested titles, with each link's address, as the bookmark manager has it. */
+/** The Chickadee folder as nested titles, with each link's address, as the bookmark manager has it. */
 const workspace = (page: Page) =>
   page.evaluate(async () => {
     type Node = { title: string; url?: string; children?: Node[] };
@@ -38,7 +38,7 @@ const settings = async (page: Page) => {
 
 const firefoxExport = { name: 'bookmarks.html', buffer: readFileSync('tests/fixtures/files/firefox.html') };
 
-test('exports the Workspace, and importing the file into an empty one recreates it', async ({ dashboard }) => {
+test('exports the workspace, and importing the file into an empty one recreates it', async ({ dashboard }) => {
   await addBookmarks(dashboard, sample);
   await expect(dashboard.getByRole('tab', { name: /Work/ })).toBeVisible();
   const before = await workspace(dashboard);
@@ -49,7 +49,7 @@ test('exports the Workspace, and importing the file into an empty one recreates 
   expect(file.suggestedFilename()).toMatch(/^chickadee-bookmarks-\d{4}-\d{2}-\d{2}\.html$/);
   const buffer = readFileSync((await file.path())!);
 
-  // Empty the Workspace, then bring everything back from the empty page.
+  // Empty the workspace, then bring everything back from the empty page.
   await dashboard.evaluate(async () => {
     const id = (await chrome.storage.local.get('workspaceRootId')).workspaceRootId as string;
     for (const child of await chrome.bookmarks.getChildren(id)) await chrome.bookmarks.removeTree(child.id);
@@ -75,10 +75,11 @@ test('asks before merging into spaces already here, and adds nothing the second 
   await question.getByRole('button', { name: 'Merge' }).click();
   await expect(panel).toBeHidden();
 
-  // Firefox's export holds the Workspace inside Other Bookmarks. The rest of the file stays out.
+  // Firefox's export holds the folder, called Workspace before 0.6.0, inside Other Bookmarks.
+  // The rest of the file stays out.
   await expect(dashboard.getByRole('status')).toHaveText(/Imported 4 bookmarks in 3 spaces/);
   expect(await workspace(dashboard)).toEqual([
-    'Workspace',
+    'Chickadee',
     [
       [
         'work',

@@ -12,17 +12,19 @@ const sample: Seed[] = [
   { title: 'Home', children: [{ title: 'Media', children: [{ title: 'YouTube', url: 'https://www.youtube.com/' }] }] },
 ];
 
-test('creates the Workspace folder in Other bookmarks on first run, once', async ({ dashboard }) => {
-  const countWorkspaces = () =>
+test('creates the Chickadee folder in Other bookmarks on first run, once, and the empty page names where it is', async ({ dashboard }) => {
+  const countFolders = () =>
     dashboard.evaluate(async () => {
       const [root] = await chrome.bookmarks.getTree();
       const other = root!.children!.find((folder) => folder.folderType === 'other')!;
-      return other.children!.filter((node) => node.title === 'Workspace' && !node.url).length;
+      return other.children!.filter((node) => node.title === 'Chickadee' && !node.url).length;
     });
-  expect(await countWorkspaces()).toBe(1);
+  expect(await countFolders()).toBe(1);
+  // Chrome's own names, as its bookmark manager shows them.
+  await expect(dashboard.getByText('Other bookmarks › Chickadee')).toBeVisible();
   await dashboard.reload();
   await expect(dashboard.getByText('Your workspace is empty.')).toBeVisible();
-  expect(await countWorkspaces()).toBe(1);
+  expect(await countFolders()).toBe(1);
 });
 
 test('shows spaces as tabs and their folders as cards', async ({ dashboard }) => {
@@ -61,7 +63,7 @@ test('remembers the open space, and falls back to the first one if it is deleted
   await expect(dashboard.getByRole('tab', { name: /Work/ })).toHaveAttribute('aria-selected', 'true');
 });
 
-test('puts links directly in Workspace in an extra Unsorted space', async ({ dashboard }) => {
+test('puts links directly in the Chickadee folder in an extra Unsorted space', async ({ dashboard }) => {
   await addBookmarks(dashboard, [...sample, { title: 'Stray', url: 'https://stray.example/' }]);
   await expect(dashboard.getByRole('tab')).toHaveText([/💼\s*Work/, /Home/, /Unsorted/]);
   await dashboard.getByRole('tab', { name: 'Unsorted' }).click();

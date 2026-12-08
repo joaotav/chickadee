@@ -145,7 +145,7 @@ const MANY: Sample[] = [
   })),
 ];
 
-/** Adds a sample set under Workspace, next to whatever is there. */
+/** Adds a sample set to the Chickadee folder, next to whatever is there. */
 export async function addSample(set: 'few' | 'many'): Promise<void> {
   const add = async (samples: Sample[], parentId: string) => {
     for (const sample of samples) {

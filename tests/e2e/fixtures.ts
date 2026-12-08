@@ -27,7 +27,7 @@ export interface Seed {
 export const test = base.extend<{
   /** Opens the new tab page in another tab, like pressing Ctrl+T. */
   newTab: () => Promise<Page>;
-  /** The new tab page, on first run with an empty Workspace. */
+  /** The new tab page, on first run with an empty Chickadee folder. */
   dashboard: Page;
   /**
    * Opens the toolbar popup in a tab, as if `tab` were the page it was opened on. The browser
@@ -64,7 +64,7 @@ export const test = base.extend<{
   },
   dashboard: async ({ newTab }, use) => {
     const page = await newTab();
-    // The empty state appears once the Workspace folder exists.
+    // The empty state appears once the Chickadee folder exists.
     await expect(page.getByText('Your workspace is empty.')).toBeVisible();
     await use(page);
   },
@@ -81,7 +81,7 @@ export async function pick(page: Page, box: 'Category' | 'Space', text: string):
 }
 
 /**
- * Creates bookmarks inside `parentId` (the Workspace folder by default) through the real
+ * Creates bookmarks inside `parentId` (the Chickadee folder by default) through the real
  * bookmarks API, the same as adding them in the browser's bookmark manager. Returns the new
  * IDs by title.
  */
