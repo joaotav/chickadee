@@ -13,8 +13,9 @@
   import SpaceTabs from '@/components/SpaceTabs.svelte';
   import Toast from '@/components/Toast.svelte';
   import type { PlaceGroup } from '@/components/Menu.svelte';
-  import { create, getWorkspace, move, position, rootPath, subscribe, update } from '@/lib/bookmarks';
+  import { create, getWorkspace, move, position, rootNames, subscribe, update } from '@/lib/bookmarks';
   import { itemToFocus, refocus } from '@/lib/focus';
+  import ImportHelp from '@/components/ImportHelp.svelte';
   import { isFolder, type BookmarkNode } from '@/lib/node';
   import { getActiveSpaceId, getCollapsed, getIcons, setActiveSpaceId, setCollapsed, watchCollapsed, watchIcons } from '@/lib/meta';
   import { cacheSettings, getCachedSettings, getSettings, setSettings, watchSettings, type Settings } from '@/lib/settings';
@@ -61,16 +62,16 @@
     active ? [...(active.unsorted.length > 0 ? [active.id] : []), ...active.categories.map((category) => category.id)] : [],
   );
 
-  /** Where the Chickadee folder is, with the names the browser shows. */
-  let path = $state('Other Bookmarks › Chickadee');
+  /** The Chickadee folder's name and its parent's, as the browser shows them, for the empty page's help. */
+  let names = $state({ parent: 'Other Bookmarks', root: 'Chickadee' });
 
   async function load() {
     try {
       const [workspace, icons] = await Promise.all([getWorkspace(), getIcons()]);
       rootId = workspace.id;
       spaces = keepUnchanged(toSpaces(workspace, icons), spaces);
-      // Only the empty page names the folder.
-      if (spaces.length === 0) path = await rootPath();
+      // Only the empty page's help names the folder.
+      if (spaces.length === 0) names = await rootNames();
       error = null;
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
@@ -91,6 +92,8 @@
   // moved, the "Unsorted" card stays first and the new category button last.
   type Card = { id: string; category?: Category };
   const NEW_CATEGORY = 'new-category';
+  // The window that explains where bookmarks are kept and what Import does.
+  let importHelp = $state<ImportHelp>();
   // With reduced motion, the cards jump to their new order instead of sliding.
   const flipMs = $derived(prefersReducedMotion.current ? 0 : 150);
   let cards = $derived<Card[]>(
@@ -169,6 +172,9 @@
       const id = await create(rootId, title);
       await load();
       select(id);
+      // A new space is empty, so the focus goes to its next step.
+      closeSpaceForm(() => document.querySelector<HTMLElement>('.slot[aria-label="New category"] button'));
+      return;
     }
     closeSpaceForm();
   }
@@ -178,11 +184,11 @@
   let newSpaceButton = $state<HTMLButtonElement>();
   const selectedTab = () => document.querySelector('[role="tab"][aria-selected="true"]');
 
-  // Focus in the space form goes back to what opened it: + for a new space, and for the
-  // others the selected tab's ⋯, or the tab itself when it has none.
-  function closeSpaceForm() {
+  // Focus in the space form goes to `next`, or back to what opened it: + for a new space, and
+  // for the others the selected tab's ⋯, or the tab itself when it has none.
+  function closeSpaceForm(next?: () => HTMLElement | null) {
     const opener = spaceForm === 'new' ? () => newSpaceButton : () => document.querySelector('.tab-menu .toggle') ?? selectedTab();
-    void refocus(popover, opener);
+    void refocus(popover, next ?? opener);
     spaceForm = null;
   }
 
@@ -486,15 +492,32 @@
     <!-- Still loading. Rendering nothing avoids flashing the empty state. -->
   {:else if spaces.length === 0}
     <div class="notice">
-      <p>Your workspace is empty.</p>
+      <p class="lead">Your workspace is empty.</p>
       <p>
-        Create a space with the <strong>+</strong> button above, or add a folder inside
-        <strong>{path}</strong> in your browser's bookmarks.
+        Create a space, then add categories to it to organize your bookmarks. Switch between spaces from the top bar or by
+        using the number keys.
       </p>
-      <p>Or bring in bookmarks from another browser or tool:</p>
-      <button class="import" onclick={() => void importFromEmptyPage()}>Import bookmarks…</button>
+      <button class="main" onclick={() => (spaceForm = 'new')}>Create your first space</button>
+      <p>
+        Already have bookmarks? <button class="link" onclick={() => void importFromEmptyPage()}>Import them</button> from another
+        browser or tool.
+        <button class="help" aria-label="About your bookmarks and importing" onclick={() => importHelp?.show()}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"
+            ><circle cx="8" cy="8" r="6.5" /><path d="M6.2 6.3a1.9 1.9 0 0 1 3.7.4c0 1.3-1.9 1.6-1.9 2.8" /><circle
+              class="dot"
+              cx="8"
+              cy="11.4"
+              r="0.8"
+            /></svg
+          >
+        </button>
+      </p>
+      <ImportHelp bind:this={importHelp} parent={names.parent} root={names.root} onimport={() => void importFromEmptyPage()} />
     </div>
   {:else if active}
+    {#if isRealSpace(active) && active.categories.length === 0 && active.unsorted.length === 0}
+      <p class="hint">This space is empty. Add a category to get started.</p>
+    {/if}
     <div
       class="cards"
       aria-label="Categories"
@@ -691,17 +714,58 @@
     color: var(--muted);
     text-align: center;
   }
-  .notice strong {
+  .notice .lead {
     color: var(--fg);
+    font-size: 1.25em;
+    font-weight: 600;
   }
-  .notice .import {
-    padding: 6px 14px;
+  .notice .main {
+    margin: 4px 0 2px;
+    padding: 7px 16px;
     border-radius: 7px;
     background: var(--accent-fill);
     color: var(--bg);
     font-weight: 600;
   }
-  .notice .import:hover {
+  .notice .main:hover {
     filter: brightness(1.1);
+  }
+  .notice .link {
+    color: var(--accent-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  /* 24px, the smallest target WCAG recommends, around a 16px icon. */
+  .notice .help {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-left: 2px;
+    border-radius: 50%;
+    color: var(--muted);
+    vertical-align: middle;
+  }
+  .notice .help:hover {
+    background: var(--row);
+    color: var(--accent-text);
+  }
+  .help svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+  }
+  .help .dot {
+    fill: currentColor;
+    stroke: none;
+  }
+  /* In an empty space, above + New category. */
+  .hint {
+    margin: 0 0 12px;
+    color: var(--muted);
   }
 </style>

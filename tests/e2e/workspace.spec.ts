@@ -12,7 +12,7 @@ const sample: Seed[] = [
   { title: 'Home', children: [{ title: 'Media', children: [{ title: 'YouTube', url: 'https://www.youtube.com/' }] }] },
 ];
 
-test('creates the Chickadee folder in Other bookmarks on first run, once, and the empty page names where it is', async ({ dashboard }) => {
+test('creates the Chickadee folder in Other bookmarks on first run, once, and the empty page\'s help names where it is', async ({ dashboard }) => {
   const countFolders = () =>
     dashboard.evaluate(async () => {
       const [root] = await chrome.bookmarks.getTree();
@@ -21,7 +21,8 @@ test('creates the Chickadee folder in Other bookmarks on first run, once, and th
     });
   expect(await countFolders()).toBe(1);
   // Chrome's own names, as its bookmark manager shows them.
-  await expect(dashboard.getByText('Other bookmarks › Chickadee')).toBeVisible();
+  await dashboard.getByRole('button', { name: 'About your bookmarks and importing' }).click();
+  await expect(dashboard.getByRole('dialog').getByText('Other bookmarks › Chickadee').first()).toBeVisible();
   await dashboard.reload();
   await expect(dashboard.getByText('Your workspace is empty.')).toBeVisible();
   expect(await countFolders()).toBe(1);

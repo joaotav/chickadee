@@ -33,14 +33,14 @@ export async function ensureRoot(): Promise<string> {
 const OTHER_BOOKMARKS = 'Other Bookmarks';
 
 /**
- * Where the Chickadee folder is, with the names the browser shows: "Other Bookmarks ›
- * Chickadee" in English Firefox, "Other favorites › Chickadee" in Edge, and translated in
- * other languages. A folder renamed or moved by hand shows where it is now.
+ * The names of the Chickadee folder and of the folder it's in, as the browser shows them:
+ * "Other Bookmarks" and "Chickadee" in English Firefox, "Other favorites" in Edge, and
+ * translated in other languages. A folder renamed or moved by hand gives its names now.
  */
-export async function rootPath(): Promise<string> {
+export async function rootNames(): Promise<{ parent: string; root: string }> {
   const [root] = await browser.bookmarks.get(await ensureRoot());
   const [parent] = root!.parentId ? await browser.bookmarks.get(root!.parentId).catch(() => []) : [];
-  return `${parent?.title || OTHER_BOOKMARKS} › ${root!.title || ROOT_TITLE}`;
+  return { parent: parent?.title || OTHER_BOOKMARKS, root: root!.title || ROOT_TITLE };
 }
 
 /** The Chickadee folder with its whole subtree. */

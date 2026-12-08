@@ -21,6 +21,8 @@ const url = 'https://github.com/';
 
 /** Moves a bookmark with its ⋯ menu's Move to…, to a category, like "🏠 Home › Media". */
 async function moveTo(firefox: Firefox, title: string, place: string): Promise<void> {
+  // The cards slide into place after the move before, and a click could land on one moving.
+  await firefox.settled();
   await firefox.hover(by.link(title));
   await firefox.click(by.button(`Actions for ${title}`));
   await firefox.click(by.button('Move to…'));
