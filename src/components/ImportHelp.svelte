@@ -4,6 +4,16 @@
 
   let dialog: HTMLDialogElement;
 
+  // The browser's own name for where it shows its bookmarks, when it can be told apart.
+  const manager = (() => {
+    if (import.meta.env.BROWSER === 'firefox') return "Firefox's bookmark manager";
+    const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands.map((item) => item.brand) ?? [];
+    if (brands.includes('Microsoft Edge')) return "Edge's favorites";
+    if (brands.includes('Brave')) return "Brave's bookmark manager";
+    if (brands.includes('Google Chrome')) return "Chrome's bookmark manager";
+    return "your browser's bookmark manager";
+  })();
+
   /** Opens the window. Closing it gives focus back to what had it. */
   export function show() {
     dialog.showModal();
@@ -18,7 +28,7 @@
     <section>
       <h3>Where Chickadee keeps your bookmarks</h3>
       <p>
-        Chickadee keeps your bookmarks in <strong>Other Bookmarks › Chickadee</strong> in your browser's bookmarks menu. A folder
+        Chickadee keeps your bookmarks in <strong>Other Bookmarks › Chickadee</strong>, in {manager}. A folder
         inside the Chickadee folder becomes a space, and the folders inside it become categories of that space. Bookmarks are stored inside
         categories.
       </p>

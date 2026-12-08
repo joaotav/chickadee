@@ -167,6 +167,9 @@
       const id = await create(rootId, title);
       await load();
       select(id);
+      // PROTOTYPE (#138): a new space is empty, so focus goes to its next step, + New category.
+      closeSpaceForm(() => document.querySelector<HTMLElement>('.slot[aria-label="New category"] button'));
+      return;
     }
     closeSpaceForm();
   }
@@ -178,9 +181,9 @@
 
   // Focus in the space form goes back to what opened it: + for a new space, and for the
   // others the selected tab's ⋯, or the tab itself when it has none.
-  function closeSpaceForm() {
+  function closeSpaceForm(next?: () => HTMLElement | null) {
     const opener = spaceForm === 'new' ? () => newSpaceButton : () => document.querySelector('.tab-menu .toggle') ?? selectedTab();
-    void refocus(popover, opener);
+    void refocus(popover, next ?? opener);
     spaceForm = null;
   }
 
@@ -736,8 +739,8 @@
   .help-toggle {
     display: inline-grid;
     place-items: center;
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
     margin-left: 2px;
     border-radius: 50%;
     color: var(--muted);
