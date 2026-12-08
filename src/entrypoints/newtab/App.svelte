@@ -540,7 +540,7 @@
     {/if}
   {:else if active}
     {#if h === '1' && isRealSpace(active) && active.categories.length === 0 && active.unsorted.length === 0}
-      <p class="space-hint">This space is empty. Add a category to hold its bookmarks, like “Reading” or “Tools”.</p>
+      <p class="space-hint">This space is empty. Add a category to start saving bookmarks here.</p>
     {/if}
     <div
       class="cards"
