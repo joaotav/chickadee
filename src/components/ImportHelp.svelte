@@ -31,9 +31,9 @@
           <li style:--depth="0"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>Other Bookmarks</li>
           <li style:--depth="1"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>Chickadee</li>
           <li style:--depth="2"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>💼 Work <span class="tag">space</span></li>
-          <li style:--depth="3"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>Repos <span class="tag">category</span></li>
-          <li style:--depth="4"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>GitHub <span class="tag">bookmark</span></li>
-          <li style:--depth="3"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>Notes <span class="tag">unsorted</span></li>
+          <li style:--depth="3"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>Q3 2026 Report <span class="tag">category</span></li>
+          <li style:--depth="4"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>Q3 2026 Slides <span class="tag">bookmark</span></li>
+          <li style:--depth="3"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>Work Calendar <span class="tag">unsorted</span></li>
         </ul>
       </div>
       <div class="side">
@@ -41,8 +41,8 @@
         <div class="page">
           <div class="bar"><span class="tab">💼 Work</span></div>
           <div class="cards">
-            <div class="card"><b>Unsorted</b><span class="row">Notes</span></div>
-            <div class="card"><b>Repos</b><span class="row">GitHub</span></div>
+            <div class="card"><b>Unsorted</b><span class="row">Work Calendar</span></div>
+            <div class="card"><b>Q3 2026 Report</b><span class="row">Q3 2026 Slides</span></div>
           </div>
         </div>
       </div>
