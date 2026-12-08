@@ -16,7 +16,7 @@
   <div class="content">
     <h2 id="import-help-heading">Importing bookmarks</h2>
     <section>
-      <h3>How Chickadee saves and loads bookmarks</h3>
+      <h3>Where Chickadee keeps your bookmarks</h3>
       <p>
         Chickadee loads data from <strong>Other Bookmarks › Chickadee</strong> in your browser's bookmarks menu. A folder in
         there becomes a space, and the folders inside it become categories of that space. Bookmarks are stored inside
