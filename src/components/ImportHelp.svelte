@@ -18,7 +18,7 @@
     <section>
       <h3>Where Chickadee keeps your bookmarks</h3>
       <p>
-        Chickadee loads data from <strong>Other Bookmarks › Chickadee</strong> in your browser's bookmarks menu. A folder in
+        Chickadee keeps your bookmarks in <strong>Other Bookmarks › Chickadee</strong> in your browser's bookmarks menu. A folder in
         there becomes a space, and the folders inside it become categories of that space. Bookmarks are stored inside
         categories.
       </p>
