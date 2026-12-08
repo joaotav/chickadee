@@ -15,6 +15,7 @@
   import type { PlaceGroup } from '@/components/Menu.svelte';
   import { create, getWorkspace, move, position, subscribe, update } from '@/lib/bookmarks';
   import { itemToFocus, refocus } from '@/lib/focus';
+  import { outside } from '@/lib/outside';
   import { isFolder, type BookmarkNode } from '@/lib/node';
   import { getActiveSpaceId, getCollapsed, getIcons, setActiveSpaceId, setCollapsed, watchCollapsed, watchIcons } from '@/lib/meta';
   import { cacheSettings, getCachedSettings, getSettings, setSettings, watchSettings, type Settings } from '@/lib/settings';
@@ -86,6 +87,8 @@
   // moved, the "Unsorted" card stays first and the new category button last.
   type Card = { id: string; category?: Category };
   const NEW_CATEGORY = 'new-category';
+  // PROTOTYPE (#138): the help popup next to Import on the empty page.
+  let importHelp = $state(false);
   // With reduced motion, the cards jump to their new order instead of sliding.
   const flipMs = $derived(prefersReducedMotion.current ? 0 : 150);
   let cards = $derived<Card[]>(
@@ -490,17 +493,20 @@
       <div class="choices">
         <button class="main" onclick={() => (spaceForm = 'new')}>Create your first space</button>
       </div>
-      <div class="more">
-        <p>
-          Already have bookmarks? <button class="link" onclick={() => void importFromEmptyPage()}>Import a bookmarks file</button>,
-          the .html file that browsers and tools like Raindrop.io export. Each top folder in it becomes a space, and the folders
-          inside become categories.
-          <a href="https://github.com/joaotav/chickadee#importing">How to export one</a>
-        </p>
-        <p>
-          Bookmarks already in this browser can join too: a folder moved into <strong class="path">Other Bookmarks › Workspace</strong>
-          becomes a space.
-        </p>
+      <div class="import-line">
+        Already have bookmarks? <button class="link" onclick={() => void importFromEmptyPage()}>Import them</button> from another browser or tool.
+        <span class="help" {@attach outside(() => (importHelp = false))}>
+          <button class="help-toggle" aria-label="About importing" aria-expanded={importHelp} onclick={() => (importHelp = !importHelp)}>?</button>
+          {#if importHelp}
+            <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+            <div class="help-popup" role="dialog" aria-label="About importing" tabindex="-1" onkeydown={(event) => event.key === 'Escape' && (importHelp = false)}>
+              <p>Import reads a bookmarks file (.html), which every browser and most bookmark tools can export.</p>
+              <p>Each top folder in the file becomes a space, and the folders inside it become categories.</p>
+              <p>Bookmarks already in this browser don't need importing: move a folder into <strong>Other Bookmarks › Workspace</strong> and it becomes a space.</p>
+              <p><a href="https://github.com/joaotav/chickadee#importing">How to export your bookmarks</a></p>
+            </div>
+          {/if}
+        </span>
       </div>
     </div>
   {:else if active}
@@ -713,9 +719,6 @@
     font-size: 1.25em;
     font-weight: 600;
   }
-  .notice .path {
-    white-space: nowrap;
-  }
   .choices {
     display: flex;
     justify-content: center;
@@ -732,15 +735,46 @@
   .notice .main:hover {
     filter: brightness(1.1);
   }
-  .notice .more {
-    margin-top: 28px;
-    padding-top: 4px;
-    border-top: 1px solid var(--border);
-    font-size: 0.92em;
-  }
   .notice a {
     color: var(--accent-text);
-    white-space: nowrap;
+  }
+  .import-line {
+    margin: 1em 0;
+  }
+  .help {
+    position: relative;
+    margin-left: 4px;
+  }
+  .help-toggle {
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--field-border);
+    border-radius: 50%;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+  }
+  .help-toggle:hover,
+  .help-toggle[aria-expanded='true'] {
+    border-color: var(--accent-text);
+    color: var(--accent-text);
+  }
+  .help-popup {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    z-index: 10;
+    width: 320px;
+    padding: 4px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+    color: var(--fg);
+    font-size: 0.95em;
+    text-align: left;
+    transform: translateX(-50%);
   }
   .notice .link {
     color: var(--accent-text);
