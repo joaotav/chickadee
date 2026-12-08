@@ -18,8 +18,9 @@
     <section>
       <h3>How Chickadee loads bookmarks</h3>
       <p>
-        Chickadee shows the folders inside <strong>Other Bookmarks › Chickadee</strong>: each folder there is a space, the
-        folders inside a space are its categories, and bookmarks go in the categories.
+        Chickadee loads data from <strong>Other Bookmarks › Chickadee</strong> in your browser's bookmarks menu. Each folder
+        in there becomes a space, and the folders inside them become categories of that space. Bookmarks are stored inside
+        categories.
       </p>
     </section>
     <!-- The same bookmarks as the browser's bookmark manager shows them, and as Chickadee does. -->
@@ -50,7 +51,8 @@
       <h3>Moving existing bookmarks to Chickadee</h3>
       <p>
         Move a folder from your browser's bookmarks into <strong>Other Bookmarks › Chickadee</strong> and it becomes a space.
-        Bookmarks directly in it go into an <strong>Unsorted</strong> category.
+        Bookmarks saved directly inside spaces are placed in an <strong>Unsorted</strong> category so that you can organize them
+        later.
       </p>
     </section>
     <section>
