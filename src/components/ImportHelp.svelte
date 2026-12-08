@@ -18,9 +18,8 @@
     <section>
       <h3>How Chickadee loads bookmarks</h3>
       <p>
-        Chickadee organizes bookmarks in three levels: spaces, categories and the bookmarks themselves. A space can contain
-        many categories, which in turn contain bookmarks. In a nutshell, a space is a top-level folder, its categories are the
-        folders inside it, and bookmarks are saved directly inside the categories.
+        Chickadee shows the folders inside <strong>Other Bookmarks › Chickadee</strong>: each folder there is a space, the
+        folders inside a space are its categories, and bookmarks go in the categories.
       </p>
     </section>
     <!-- The same bookmarks as the browser's bookmark manager shows them, and as Chickadee does. -->
@@ -50,9 +49,15 @@
     <section>
       <h3>Moving existing bookmarks to Chickadee</h3>
       <p>
-        You can load your existing bookmarks into Chickadee by placing them inside the <strong>Other Bookmarks › Chickadee</strong>
-        folder in your browser's bookmarks, in the format above. You can also move a folder with bookmarks directly in it: it
-        becomes a space with that folder's name, and its bookmarks go into an <strong>Unsorted</strong> category.
+        Move a folder from your browser's bookmarks into <strong>Other Bookmarks › Chickadee</strong> and it becomes a space.
+        Bookmarks directly in it go into an <strong>Unsorted</strong> category.
+      </p>
+    </section>
+    <section>
+      <h3>Importing from another browser or tool</h3>
+      <p>
+        Export your bookmarks there as a bookmarks file (.html), then choose <strong>Import bookmarks…</strong> below. The file's
+        top folders become spaces, and the folders inside them become categories.
       </p>
     </section>
     <p><a href="https://github.com/joaotav/chickadee#importing">How to export your bookmarks</a></p>
