@@ -2,6 +2,8 @@
 
 Status: accepted, 2026-11-03
 
+> **Note, 2026-12-08:** the folder was renamed from `Workspace` to `Chickadee` in #167, and only a `Chickadee` folder directly in Other Bookmarks is adopted. Bookmarks files with a `Workspace` folder still import. The rest of this record keeps its original wording.
+
 ## Context
 
 The extension needs somewhere to keep the links and categories. The options available to a WebExtension are:

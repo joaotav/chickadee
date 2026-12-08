@@ -6,10 +6,12 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Improvements
 
+- **The bookmarks folder is called Chickadee.** The folder in Other Bookmarks that holds your spaces was called `Workspace`, which didn't say which extension it belongs to. New installs create `Chickadee` instead, and the empty page names the folder the way your browser does, like "Other favorites › Chickadee" in Edge. If you already have a `Workspace` folder, Chickadee keeps using it: rename it to `Chickadee` so that Chickadee on another device finds it instead of creating a new one. Files exported before this version still import ([#167](https://github.com/joaotav/chickadee/issues/167))
 - **Text fields are easy to see in every theme.** Their borders are darker in light themes and lighter in dark ones, reaching the 3:1 contrast that WCAG asks of controls, and a field with the focus gets a 2px ring like buttons do, instead of only a change of border color ([#135](https://github.com/joaotav/chickadee/issues/135))
 
 ### Bug fixes
 
+- **Chickadee no longer takes over a folder of yours called Workspace.** On a new install or a new device, it used the first bookmark folder with that name anywhere in your bookmarks, showing its folders as spaces. It now only uses a `Chickadee` folder directly in Other Bookmarks ([#167](https://github.com/joaotav/chickadee/issues/167))
 - **Enter in Move to… no longer opens a bookmark.** In Firefox, picking a place with Enter could also open the next bookmark in the category the moved one left ([#161](https://github.com/joaotav/chickadee/pull/161))
 
 ## 0.5.0 - 2026-12-06

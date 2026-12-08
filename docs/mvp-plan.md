@@ -104,7 +104,7 @@ Runtime dependencies are `svelte`, `svelte-dnd-action` and `@leeoniya/ufuzzy`. A
 
 ```
 Other Bookmarks/                 Firefox: unfiled_____   Chrome: folderType "other"
-  Workspace/                     the root, its ID saved in storage.local
+  Chickadee/                     the root, its ID saved in storage.local (named Workspace before 0.6.0)
     Work/                        space, shown as a tab
       Daily/                     category, shown as a card
         Gmail                    link
@@ -113,10 +113,10 @@ Other Bookmarks/                 Firefox: unfiled_____   Chrome: folderType "oth
       bookmarks-dashboard/
 ```
 
-- A space is any folder directly inside `Workspace`. A category is any folder directly inside a space.
+- A space is any folder directly inside `Chickadee`. A category is any folder directly inside a space.
 - A space's emoji is the start of its folder name: the folder `💼 Work` shows as the tab "Work" with the 💼 icon. `lib/tree.ts` splits off a leading emoji using `Intl.Segmenter` and the `\p{Extended_Pictographic}` regex class, so emoji made of several code points stay whole. The icon syncs and survives an uninstall along with the folder, and also appears in the browser's bookmarks menu.
 - Links directly inside a space, outside any category, render in an "Unsorted" card first in the grid.
-- Links directly inside `Workspace`, outside any space, render in an "Unsorted" tab.
+- Links directly inside `Chickadee`, outside any space, render in an "Unsorted" tab.
 - The UI never creates folders inside a category. If one exists because it was made in the browser's own bookmark manager, its links show in the category card as if they were directly inside it.
 - Firefox separators are skipped.
 
@@ -124,7 +124,7 @@ Other Bookmarks/                 Firefox: unfiled_____   Chrome: folderType "oth
 
 | Key | Value | Written by |
 |---|---|---|
-| `workspaceRootId` | bookmark ID of `Workspace` | first run |
+| `workspaceRootId` | bookmark ID of the `Chickadee` folder | first run |
 | `collapsed` | `string[]` of folder IDs that are collapsed | collapse toggle |
 | `activeSpaceId` | folder ID of the last selected space | tab click |
 | `icon:<bookmarkId>` | favicon URL captured when saving (Firefox only) | popup |
@@ -159,8 +159,8 @@ type Node = Folder | Link;
 Runs every time the new tab page loads, before rendering:
 
 1. Read `workspaceRootId` and call `bookmarks.get()` on it. If it exists and is a folder, use it.
-2. Otherwise `bookmarks.search({ title: "Workspace" })` and keep folders only. If any exist, use the first and save its ID. This avoids creating a duplicate when Firefox Sync or Chrome Sync already brought one over.
-3. Otherwise create `Workspace` under the "other bookmarks" folder, chosen by `pickOtherBookmarksFolder(tree)`:
+2. Otherwise look for a folder titled `Chickadee` directly in the "other bookmarks" folder, chosen by `pickOtherBookmarksFolder(tree)`. If there is one, use it and save its ID. This avoids creating a duplicate when Firefox Sync or Chrome Sync already brought one over. Folders elsewhere are never adopted, so someone's own folder with that name is left alone (#167).
+3. Otherwise create `Chickadee` in that folder. `pickOtherBookmarksFolder(tree)` picks:
    - Chrome 134+: the root child with `folderType === "other"`, preferring one with `syncing === true`. Chrome can show both a local and an account copy of the permanent folders.
    - Firefox: the child with ID `unfiled_____`.
    - Fallback: the second child of the root, which is "Other Bookmarks" in older Chrome.
@@ -169,7 +169,7 @@ Runs every time the new tab page loads, before rendering:
 
 ## Live updates
 
-The new tab page subscribes to `bookmarks.onCreated`, `onRemoved`, `onChanged` and `onMoved`, plus `onChildrenReordered` where the browser has it. Any event triggers a refetch of the whole `Workspace` subtree, debounced by 50 ms. A sync burst then causes one refetch, and two open new tab pages stay consistent with each other and with the browser's bookmark manager. It also subscribes to `storage.onChanged` for collapse state.
+The new tab page subscribes to `bookmarks.onCreated`, `onRemoved`, `onChanged` and `onMoved`, plus `onChildrenReordered` where the browser has it. Any event triggers a refetch of the whole `Chickadee` subtree, debounced by 50 ms. A sync burst then causes one refetch, and two open new tab pages stay consistent with each other and with the browser's bookmark manager. It also subscribes to `storage.onChanged` for collapse state.
 
 Refetching the whole subtree is fast enough for a few thousand links. Diffing individual events is more code and isn't worth it at this size.
 
@@ -248,7 +248,7 @@ Four layers, each in its own folder under `tests/`:
 
 | Layer | Folder | Runs in | What it covers |
 |---|---|---|---|
-| Unit | `tests/unit/` | Vitest, Node | Everything in `src/lib/`: tree conversion, finding and creating the Workspace folder, stored metadata, icons |
+| Unit | `tests/unit/` | Vitest, Node | Everything in `src/lib/`: tree conversion, finding and creating the Chickadee folder, stored metadata, icons |
 | Component | `tests/component/` | Vitest, jsdom, Testing Library | One Svelte component at a time: what it renders, what clicks do, accessibility attributes, text escaping |
 | End-to-end | `tests/e2e/` | Playwright, Chromium | The built extension in a real browser: bookmarks created through the API show up, collapse state persists and syncs between tabs |
 | End-to-end, Firefox | `tests/firefox/` | Vitest, Selenium, Firefox | A smaller set in Firefox: the main flows, and what Firefox does its own way, like icons kept by the popup and the background script |
@@ -274,7 +274,7 @@ Verify: `npm run dev` opens Chrome and a new tab shows the placeholder. Same for
 ### M1. Read-only workspace
 
 - `ensureRoot` as described above, with `pickOtherBookmarksFolder` unit-tested.
-- Render the top bar with space tabs, and the active space's categories as cards in the grid described under [Layout](#layout). Links show favicons or letter tiles. "Unsorted" card and tab, empty state for a new `Workspace`.
+- Render the top bar with space tabs, and the active space's categories as cards in the grid described under [Layout](#layout). Links show favicons or letter tiles. "Unsorted" card and tab, empty state for a new `Chickadee` folder.
 - Remember the active space in `activeSpaceId`.
 - Live updates.
 
@@ -292,7 +292,7 @@ Verify: collapse a category, open a new tab, it's still collapsed. A collapsed s
 - Gear button in the top bar opens a settings panel with theme, density, titles and card sizing, as listed under [Display settings](#display-settings). Layout shows Grid only until Board and Masonry exist.
 - Themes are sets of CSS custom properties selected by a `data-theme` attribute. Density, titles and sizing work the same way.
 - Read and write `settings` in `storage.sync`, and apply changes from `storage.onChanged` so other open tabs update.
-- A Bookmarks section in the panel exports and imports the Workspace as a bookmarks HTML file, and the empty page offers the import too (#41, ADR 0007).
+- A Bookmarks section in the panel exports and imports the workspace as a bookmarks HTML file, and the empty page offers the import too (#41, ADR 0007).
 - A link saved more than once shows a red warning sign, left of its **⋯** button. Clicking it lists the other places it's saved in, compared the way the popup's "Already in" note compares addresses. The setting can turn the marks off (#45).
 
 Verify: change every setting, open a new tab, the choices stuck. On a second computer signed in to the same account, with Add-ons sync on, the settings arrive after a "Sync Now".
@@ -323,7 +323,7 @@ Verify: move a link down within its own category, then up, then into another cat
 - Toolbar popup reads the active tab, shows an editable title and a category picker with entries like "Work › Repos", and saves. The last used category is preselected.
 - The category picker is a text box showing the chosen place. Focusing it opens the list below it, in the theme's colors, with the categories under their space's name. Typing narrows it by category or space name, ignoring case and accents, the way **Move to…** does; the arrow keys and Enter pick, and Enter with the list closed saves. **All tabs** picks its space the same way (#100, #101).
 - On Firefox, store `tab.favIconUrl` as `icon:<newId>` when it's `https:` or `data:`.
-- If the URL is already in `Workspace`, the popup says which category it's in, and its Save button reads "Save anyway", since saving adds a second copy (#44).
+- If the URL is already in the `Chickadee` folder, the popup says which category it's in, and its Save button reads "Save anyway", since saving adds a second copy (#44).
 - **All tabs**, at the top of the popup next to **This page**, saves the window's web pages as a new category in a chosen space, named like "Session 22 Nov, 14:30", leaving out pinned tabs. Reading every tab's URL needs the `tabs` permission, which is optional and asked for the first time (#35). In Firefox, the first save closes the popup to show the browser's prompt, which opens under it, and the background script saves the tabs once it's allowed and reopens the popup on "Saved", or shows a check mark on the toolbar button if it can't (#105).
 - After saving, the popup shows "Saved", the bookmark as it looks on the new tab page, and where it went, like "in 💼 Work › Repos". It closes after 6 seconds, with a line along the bottom counting down, or at once with a click outside it or Esc (#78, #103, #119).
 - **Go to category**, above **Undo**, opens Chickadee at the category the page or tabs went into: the page shows its space, opens its card if collapsed, scrolls to it and outlines it with three soft pulses of the accent color (#103).
@@ -357,7 +357,7 @@ Verify: install the signed Firefox build and restart Firefox. The extension is s
 - `bookmarks.move()` index semantics when moving within the same parent. Checked in M5: they differ. Chrome counts the index with the moved item still in its old place, Firefox counts it without, so moving down within the same folder lands one place further in Firefox. `move()` in `lib/bookmarks.ts` takes the bookmark to go before and subtracts one in Firefox.
 - Whether `activeTab` exposes `favIconUrl` to the popup in Firefox. Checked in M6: it does, and pages saved from the popup show their icon on the new tab page.
 - `svelte-dnd-action` with zones nested inside other zones. Checked in M5: works with drag handles, since an item inside another item starts its own drag only.
-- The name `Workspace` is hardcoded. If a folder with that name already exists, the extension adopts it. Acceptable for the MVP.
+- The name `Workspace` is hardcoded. If a folder with that name already exists, the extension adopts it. Acceptable for the MVP. Since #167 the folder is called `Chickadee`, and only one directly in Other Bookmarks is adopted.
 
 ## After the MVP
 
