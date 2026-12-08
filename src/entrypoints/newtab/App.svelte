@@ -86,26 +86,6 @@
   // moved, the "Unsorted" card stays first and the new category button last.
   type Card = { id: string; category?: Category };
   const NEW_CATEGORY = 'new-category';
-  // PROTOTYPE (#138): the bar at the bottom, or ?v=a|b|c and ?h=0|1|2, pick the empty page and
-  // the empty space's hint. The choice is remembered in this browser.
-  const proto = new URLSearchParams(location.search);
-  const remembered = (key: string, fallback: string) => {
-    try {
-      return proto.get(key) ?? localStorage.getItem(`proto-${key}`) ?? fallback;
-    } catch {
-      return fallback;
-    }
-  };
-  let v = $state(remembered('v', 'a'));
-  let h = $state(remembered('h', '1'));
-  $effect(() => {
-    try {
-      localStorage.setItem('proto-v', v);
-      localStorage.setItem('proto-h', h);
-    } catch {
-      // Only a convenience.
-    }
-  });
   // With reduced motion, the cards jump to their new order instead of sliding.
   const flipMs = $derived(prefersReducedMotion.current ? 0 : 150);
   let cards = $derived<Card[]>(
@@ -500,47 +480,32 @@
   {:else if spaces === null}
     <!-- Still loading. Rendering nothing avoids flashing the empty state. -->
   {:else if spaces.length === 0}
-    {#if v === 'a'}
-      <div class="notice">
-        <p class="lead">Your workspace is empty.</p>
-        <p>Start with a space for each part of your life, like Work or Home. Spaces show as tabs at the top.</p>
-        <div class="choices">
-          <button class="main" onclick={() => (spaceForm = 'new')}>New space</button>
-          <button class="second" onclick={() => void importFromEmptyPage()}>Import bookmarks…</button>
-        </div>
-        <p class="small">Spaces are folders inside <strong class="path">Other Bookmarks › Workspace</strong> in your browser's bookmarks.</p>
+    <!-- PROTOTYPE (#138): layout B, the user's pick, being refined. -->
+    <div class="notice">
+      <p class="lead">Your workspace is empty.</p>
+      <p>
+        Create a space, then add categories to it to organize your bookmarks. Switch between spaces from the top bar or with
+        the number keys.
+      </p>
+      <div class="choices">
+        <button class="main" onclick={() => (spaceForm = 'new')}>Create your first space</button>
       </div>
-    {:else if v === 'b'}
-      <div class="notice">
-        <p class="lead">Your workspace is empty.</p>
-        <p>Start with a space for each part of your life, like Work or Home. Spaces show as tabs at the top.</p>
-        <div class="choices">
-          <button class="main" onclick={() => (spaceForm = 'new')}>Create your first space</button>
-        </div>
-        <p>Already have bookmarks? <button class="link" onclick={() => void importFromEmptyPage()}>Import them</button> from another browser or tool.</p>
-        <p class="small">Spaces are folders inside <strong class="path">Other Bookmarks › Workspace</strong> in your browser's bookmarks.</p>
+      <div class="more">
+        <p>
+          Already have bookmarks? <button class="link" onclick={() => void importFromEmptyPage()}>Import a bookmarks file</button>,
+          the .html file that browsers and tools like Raindrop.io export. Each top folder in it becomes a space, and the folders
+          inside become categories.
+          <a href="https://github.com/joaotav/chickadee#importing">How to export one</a>
+        </p>
+        <p>
+          Bookmarks already in this browser can join too: a folder moved into <strong class="path">Other Bookmarks › Workspace</strong>
+          becomes a space.
+        </p>
       </div>
-    {:else}
-      <div class="notice wide">
-        <p class="lead">Your workspace is empty.</p>
-        <div class="tiles">
-          <div class="tile">
-            <h3>Start fresh</h3>
-            <p>Make a space for one part of your life, like Work or Home. It shows as a tab at the top.</p>
-            <button class="main" onclick={() => (spaceForm = 'new')}>New space</button>
-          </div>
-          <div class="tile">
-            <h3>Bring your bookmarks</h3>
-            <p>From another browser, or a tool like Raindrop.io or Toby.</p>
-            <button class="second" onclick={() => void importFromEmptyPage()}>Import bookmarks…</button>
-          </div>
-        </div>
-        <p class="small">Spaces are folders inside <strong class="path">Other Bookmarks › Workspace</strong> in your browser's bookmarks.</p>
-      </div>
-    {/if}
+    </div>
   {:else if active}
-    {#if h === '1' && isRealSpace(active) && active.categories.length === 0 && active.unsorted.length === 0}
-      <p class="space-hint">This space is empty. Add a category to start saving bookmarks here.</p>
+    {#if isRealSpace(active) && active.categories.length === 0 && active.unsorted.length === 0}
+      <p class="space-hint">This space is empty. Add a category to get started.</p>
     {/if}
     <div
       class="cards"
@@ -583,7 +548,7 @@
               {alsoIn}
             />
           {:else if card.id === NEW_CATEGORY}
-            <NewCategory oncreate={(title) => void create(active.id, title)} taken={categoryNames()} hint={h === '2' && active.categories.length === 0 && active.unsorted.length === 0} />
+            <NewCategory oncreate={(title) => void create(active.id, title)} taken={categoryNames()} />
           {:else}
             <CategoryCard
               id={active.id}
@@ -615,17 +580,6 @@
 {/if}
 
 
-<!-- PROTOTYPE (#138) -->
-<div class="proto-bar">
-  <span>Empty page</span>
-  {#each [{ key: 'a', label: 'A. Two buttons' }, { key: 'b', label: 'B. One button' }, { key: 'c', label: 'C. Two choices' }] as option}
-    <button class:on={v === option.key} onclick={() => (v = option.key)}>{option.label}</button>
-  {/each}
-  <span>Empty space</span>
-  {#each [{ key: '0', label: 'No hint' }, { key: '1', label: 'Hint above' }, { key: '2', label: 'Hint in card' }] as option}
-    <button class:on={h === option.key} onclick={() => (h = option.key)}>{option.label}</button>
-  {/each}
-</div>
 
 <style>
   .bar {
@@ -762,102 +716,37 @@
   .notice .path {
     white-space: nowrap;
   }
-  .notice .small {
-    margin-top: 28px;
-    font-size: 0.92em;
-  }
   .choices {
     display: flex;
     justify-content: center;
     gap: 10px;
     margin: 18px 0;
   }
-  .notice .main,
-  .notice .second {
+  .notice .main {
     padding: 7px 16px;
     border-radius: 7px;
-    font-weight: 600;
-  }
-  .notice .main {
     background: var(--accent-fill);
+    font-weight: 600;
     color: var(--bg);
   }
   .notice .main:hover {
     filter: brightness(1.1);
   }
-  .notice .second {
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--fg);
+  .notice .more {
+    margin-top: 28px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+    font-size: 0.92em;
   }
-  .notice .second:hover {
-    background: var(--row-hover);
+  .notice a {
+    color: var(--accent-text);
+    white-space: nowrap;
   }
   .notice .link {
     color: var(--accent-text);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 2px;
-  }
-  .notice.wide {
-    max-width: 640px;
-  }
-  .tiles {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 20px;
-    text-align: left;
-  }
-  .tile {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--card);
-  }
-  .tile h3 {
-    margin: 0 0 6px;
-    color: var(--fg);
-    font-size: 1.05em;
-  }
-  .tile p {
-    flex: 1;
-    margin: 0 0 14px;
-  }
-  .proto-bar {
-    position: fixed;
-    bottom: 12px;
-    left: 50%;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 6px 10px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--card);
-    box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
-    transform: translateX(-50%);
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  .proto-bar span {
-    margin: 0 4px 0 8px;
-    color: var(--muted);
-  }
-  .proto-bar button {
-    padding: 3px 8px;
-    border-radius: 6px;
-  }
-  .proto-bar button:hover {
-    background: var(--row-hover);
-  }
-  .proto-bar button.on {
-    background: var(--accent-fill);
-    color: var(--bg);
   }
   .space-hint {
     margin: 0 0 12px;
