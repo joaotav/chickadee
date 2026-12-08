@@ -1,5 +1,5 @@
 // The bookmarks HTML file, the format every browser and most bookmark tools export and import.
-import { WORKSPACE_TITLE } from './bookmarks';
+import { OLD_ROOT_TITLE, ROOT_TITLE } from './bookmarks';
 import { isFolder, isLink, type BookmarkNode } from './node';
 
 export interface FileLink {
@@ -7,7 +7,7 @@ export interface FileLink {
   url: string;
 }
 
-/** What a bookmarks file holds, shaped like the Workspace: spaces of categories of links. */
+/** What a bookmarks file holds, shaped like the workspace: spaces of categories of links. */
 export interface BookmarksFile {
   /** Links outside any space, which go to Unsorted. */
   loose: FileLink[];
@@ -22,7 +22,7 @@ export interface BookmarksFile {
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * Writes the Workspace as a bookmarks file, inside a folder named Workspace, so the browser's
+ * Writes the workspace as a bookmarks file, inside a folder named Chickadee, so the browser's
  * own import keeps it together and `readFile` finds it. Separators are left out.
  */
 export function toHtml(workspace: BookmarkNode): string {
@@ -43,7 +43,7 @@ export function toHtml(workspace: BookmarkNode): string {
       lines.push(`${indent}</DL><p>`);
     }
   };
-  write(workspace, WORKSPACE_TITLE, 1);
+  write(workspace, ROOT_TITLE, 1);
   lines.push('</DL><p>');
   return `${lines.join('\n')}\n`;
 }
@@ -85,15 +85,16 @@ function findFolder(items: Item[], title: string): Folder | undefined {
 const allLinks = (folder: Folder): FileLink[] => folder.children.flatMap((item) => (isFileFolder(item) ? allLinks(item) : [item]));
 
 /**
- * Reads a bookmarks file. A file with a Workspace folder, like one exported from Chickadee or
- * a browser's full export, gives that folder's spaces only. In any other file, the top folders
+ * Reads a bookmarks file. A file with a Chickadee folder, like one exported from Chickadee or
+ * a browser's full export, gives that folder's spaces only, and so does a Workspace folder, the
+ * name it had in files exported before 0.6.0. In any other file, the top folders
  * become spaces and their folders categories. Folders deeper than that are flattened into
  * their category.
  */
 export function readFile(html: string): BookmarksFile {
   const list = new DOMParser().parseFromString(html, 'text/html').querySelector('dl');
   const items = list ? readList(list) : [];
-  const source = findFolder(items, WORKSPACE_TITLE)?.children ?? items;
+  const source = (findFolder(items, ROOT_TITLE) ?? findFolder(items, OLD_ROOT_TITLE))?.children ?? items;
   return {
     loose: source.filter(isFileLink),
     spaces: source.filter(isFileFolder).map((space) => ({

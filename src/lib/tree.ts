@@ -111,9 +111,9 @@ export const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, 
 export const sameName = (a: string, b: string) => a.trim().localeCompare(b.trim(), undefined, { sensitivity: 'accent' }) === 0;
 
 /**
- * Converts the Workspace folder's subtree into spaces. Each folder in Workspace is a space,
- * each folder in a space is a category. Links directly in Workspace go to an extra
- * "Unsorted" space at the end, which uses the Workspace folder's own ID. `icons` holds the
+ * Converts the Chickadee folder's subtree into spaces. Each folder in it is a space, each
+ * folder in a space is a category. Links directly in the Chickadee folder go to an extra
+ * "Unsorted" space at the end, which uses the Chickadee folder's own ID. `icons` holds the
  * favicons saved from the popup, by bookmark ID.
  */
 export function toSpaces(workspace: BookmarkNode, icons: Icons = new Map()): Space[] {

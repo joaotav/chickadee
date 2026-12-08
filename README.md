@@ -2,7 +2,7 @@
 
 A new tab page for Firefox and Chrome that keeps the bookmarks you're currently working on in reach, organized into spaces and categories.
 
-They're ordinary browser bookmarks in a `Workspace` folder, so they sync with the browser's own bookmark sync and stay usable without the extension.
+They're ordinary browser bookmarks in a `Chickadee` folder, so they sync with the browser's own bookmark sync and stay usable without the extension.
 
 [CHANGELOG.md](CHANGELOG.md) lists what each version can do.
 
@@ -30,7 +30,7 @@ Display settings sync through the browser's own sync: in Firefox when **Add-ons*
 
 ```
 Other Bookmarks
-└── Workspace
+└── Chickadee
     ├── 💼 Work                 a space, shown as a tab in the top bar
     │   ├── Repos               a category, shown as a card
     │   │   └── GitHub          a bookmark
@@ -38,7 +38,9 @@ Other Bookmarks
     └── 🏠 Home
 ```
 
-The extension creates the `Workspace` folder on first use. An emoji at the start of a space's folder name becomes its tab icon.
+The extension creates the `Chickadee` folder in Other Bookmarks on first use. Browsers name that folder differently, like "Other bookmarks" in Chrome and "Other favorites" in Edge, and translate it, and Chickadee shows the name your browser uses. An emoji at the start of a space's folder name becomes its tab icon.
+
+Before 0.6.0 the folder was called `Workspace`. A copy that already has one keeps using it. Rename it to `Chickadee` so that Chickadee on a new device finds it instead of creating another. Files exported before 0.6.0 still import as before.
 
 In Firefox, bookmarks keep their tags when you rename or move them. Firefox ties tags to a bookmark's address, though, and extensions can't set them, so changing a bookmark's URL leaves its tags behind, and a deleted bookmark that **Undo** brings back has none.
 

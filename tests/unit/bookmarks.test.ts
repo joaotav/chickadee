@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { create, ensureRoot, getWorkspace, move, position, subscribe, update } from '@/lib/bookmarks';
+import { create, ensureRoot, getWorkspace, move, position, rootPath, subscribe, update } from '@/lib/bookmarks';
 import { installFakeBookmarks } from '../fixtures/fake-bookmarks';
 import { chromeRoot, firefoxRoot, folder, link, separator } from '../fixtures/trees';
 
@@ -10,14 +10,14 @@ beforeEach(() => fakeBrowser.reset());
 afterEach(() => vi.unstubAllEnvs());
 
 describe('ensureRoot', () => {
-  it('creates Workspace in Firefox\'s Other Bookmarks and remembers it', async () => {
+  it('creates the Chickadee folder in Firefox\'s Other Bookmarks and remembers it', async () => {
     const { find } = installFakeBookmarks(firefoxRoot());
     const id = await ensureRoot();
-    expect(find('unfiled_____')!.children!.map((node) => [node.id, node.title])).toEqual([[id, 'Workspace']]);
+    expect(find('unfiled_____')!.children!.map((node) => [node.id, node.title])).toEqual([[id, 'Chickadee']]);
     expect(await storedRootId()).toBe(id);
   });
 
-  it('creates Workspace in the synced account copy of Chrome\'s Other bookmarks', async () => {
+  it('creates the Chickadee folder in the synced account copy of Chrome\'s Other bookmarks', async () => {
     const { find } = installFakeBookmarks(chromeRoot({ account: true }));
     const id = await ensureRoot();
     expect(find('5')!.children!.map((node) => node.id)).toEqual([id]);
@@ -31,26 +31,44 @@ describe('ensureRoot', () => {
     expect(find('unfiled_____')!.children).toHaveLength(1);
   });
 
-  it('adopts an existing Workspace folder, like one that arrived through sync', async () => {
+  it('adopts a Chickadee folder already in Other Bookmarks, like one that arrived through sync', async () => {
     const root = firefoxRoot();
-    root.children![1]!.children!.push(folder('synced', 'Workspace'));
+    root.children![2]!.children!.push(folder('synced', 'Chickadee'));
     const { find } = installFakeBookmarks(root);
     expect(await ensureRoot()).toBe('synced');
-    expect(find('unfiled_____')!.children).toEqual([]);
+    expect(find('unfiled_____')!.children!.map((node) => node.id)).toEqual(['synced']);
     expect(await storedRootId()).toBe('synced');
+  });
+
+  it('never adopts a folder of someone else\'s: a Chickadee folder elsewhere, or a Workspace folder', async () => {
+    const root = firefoxRoot();
+    root.children![1]!.children!.push(folder('toolbar-own', 'Chickadee'));
+    root.children![2]!.children!.push(folder('own', 'Workspace'), folder('nested', 'Projects', [folder('deep', 'Chickadee')]));
+    const { find } = installFakeBookmarks(root);
+    const id = await ensureRoot();
+    expect(['toolbar-own', 'own', 'deep']).not.toContain(id);
+    expect(find('unfiled_____')!.children!.map((node) => node.title)).toEqual(['Workspace', 'Projects', 'Chickadee']);
   });
 
   it('looks again when the remembered folder was deleted', async () => {
     const root = firefoxRoot();
-    root.children![2]!.children!.push(folder('w2', 'Workspace'));
+    root.children![2]!.children!.push(folder('c2', 'Chickadee'));
     installFakeBookmarks(root);
     await fakeBrowser.storage.local.set({ workspaceRootId: 'deleted' });
-    expect(await ensureRoot()).toBe('w2');
+    expect(await ensureRoot()).toBe('c2');
   });
 
-  it('ignores links and separators titled Workspace', async () => {
+  it('keeps using a remembered folder after it was renamed or moved by hand', async () => {
     const root = firefoxRoot();
-    root.children![2]!.children!.push(link('l1', 'Workspace', 'https://workspace.example'), { ...separator('x1'), title: 'Workspace' });
+    root.children![1]!.children!.push(folder('w', 'Workspace'));
+    installFakeBookmarks(root);
+    await fakeBrowser.storage.local.set({ workspaceRootId: 'w' });
+    expect(await ensureRoot()).toBe('w');
+  });
+
+  it('ignores links and separators titled Chickadee', async () => {
+    const root = firefoxRoot();
+    root.children![2]!.children!.push(link('l1', 'Chickadee', 'https://chickadee.example'), { ...separator('x1'), title: 'Chickadee' });
     installFakeBookmarks(root);
     await fakeBrowser.storage.local.set({ workspaceRootId: 'l1' });
     const id = await ensureRoot();
@@ -59,10 +77,38 @@ describe('ensureRoot', () => {
   });
 });
 
-describe('getWorkspace', () => {
-  it('returns the Workspace folder with its whole subtree', async () => {
+describe('rootPath', () => {
+  it('names the folder and its parent as Firefox does', async () => {
+    installFakeBookmarks(firefoxRoot());
+    expect(await rootPath()).toBe('Other Bookmarks › Chickadee');
+  });
+
+  it('names the folder and its parent as Chrome does', async () => {
+    installFakeBookmarks(chromeRoot({ account: true }));
+    expect(await rootPath()).toBe('Other bookmarks › Chickadee');
+  });
+
+  it('uses the names the browser gives, like a translated parent or a folder renamed by hand', async () => {
+    const root = chromeRoot();
+    root.children![1]!.title = 'Outros favoritos';
+    root.children![1]!.children!.push(folder('w', 'Workspace'));
+    installFakeBookmarks(root);
+    await fakeBrowser.storage.local.set({ workspaceRootId: 'w' });
+    expect(await rootPath()).toBe('Outros favoritos › Workspace');
+  });
+
+  it('falls back to "Other Bookmarks" for a parent the browser gives no name', async () => {
     const root = firefoxRoot();
-    root.children![2]!.children!.push(folder('w', 'Workspace', [folder('s1', 'Work', [link('l1', 'A', 'https://a.example')])]));
+    root.children![2]!.title = '';
+    installFakeBookmarks(root);
+    expect(await rootPath()).toBe('Other Bookmarks › Chickadee');
+  });
+});
+
+describe('getWorkspace', () => {
+  it('returns the Chickadee folder with its whole subtree', async () => {
+    const root = firefoxRoot();
+    root.children![2]!.children!.push(folder('w', 'Chickadee', [folder('s1', 'Work', [link('l1', 'A', 'https://a.example')])]));
     installFakeBookmarks(root);
     const workspace = await getWorkspace();
     expect(workspace.id).toBe('w');
@@ -122,7 +168,7 @@ describe('subscribe', () => {
 describe('create and update', () => {
   it('creates folders and links at the end of their parent', async () => {
     const root = firefoxRoot();
-    root.children![1]!.children!.push(folder('w', 'Workspace', [folder('s1', 'Work')]));
+    root.children![1]!.children!.push(folder('w', 'Chickadee', [folder('s1', 'Work')]));
     const { find } = installFakeBookmarks(root);
     const space = await create('w', '🏠 Home');
     const linkId = await create(space, 'GitHub', 'https://github.com/');
@@ -133,7 +179,7 @@ describe('create and update', () => {
 
   it('renames a folder and changes a link\'s URL', async () => {
     const root = firefoxRoot();
-    root.children![1]!.children!.push(folder('w', 'Workspace', [folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/')])]));
+    root.children![1]!.children!.push(folder('w', 'Chickadee', [folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/')])]));
     const { find } = installFakeBookmarks(root);
     await update('c1', { title: 'Code' });
     await update('l1', { url: 'https://github.com/sveltejs' });
@@ -150,7 +196,7 @@ describe.each([
     vi.stubEnv('BROWSER', browser);
     const root = firefoxRoot();
     root.children![1]!.children!.push(
-      folder('w', 'Workspace', [
+      folder('w', 'Chickadee', [
         folder('c1', 'Repos', [
           link('a', 'A', 'https://a.example'),
           link('b', 'B', 'https://b.example'),

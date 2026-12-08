@@ -13,7 +13,7 @@ export interface Imported {
   created: string[];
   /** How many links it added. */
   links: number;
-  /** The spaces it added to, in order. Links outside any space count as the Workspace's. */
+  /** The spaces it added to, in order. Links outside any space count as the Chickadee folder's. */
   spaces: string[];
   /** How many links the browser refused, like addresses it doesn't allow an extension to save. */
   refused: number;
@@ -45,7 +45,7 @@ function freeTitle(title: string, spaces: BookmarkNode[]) {
 }
 
 /**
- * Adds a bookmarks file to the Workspace, never changing or deleting what's there. Links keep
+ * Adds a bookmarks file to the workspace, never changing or deleting what's there. Links keep
  * their addresses, bookmarklets and browser pages included, so a backup comes back whole.
  * With `merge`, a space or category with the same name as one already here gets the new
  * things, skipping links whose address it already has. With `separate`, every space in the

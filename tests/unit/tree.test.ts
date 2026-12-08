@@ -26,7 +26,7 @@ describe('splitEmoji', () => {
 
 describe('toSpaces', () => {
   it('turns folders into spaces and their folders into categories', () => {
-    const workspace = folder('w', 'Workspace', [
+    const workspace = folder('w', 'Chickadee', [
       folder('s1', '💼 Work', [
         folder('c1', 'Daily', [link('l1', 'Gmail', 'https://mail.google.com')]),
         folder('c2', 'Repos', []),
@@ -49,12 +49,12 @@ describe('toSpaces', () => {
   });
 
   it('collects links directly in a space as its unsorted links', () => {
-    const [space] = toSpaces(folder('w', 'Workspace', [folder('s1', 'Work', [link('l1', 'A', 'https://a.example')])]));
+    const [space] = toSpaces(folder('w', 'Chickadee', [folder('s1', 'Work', [link('l1', 'A', 'https://a.example')])]));
     expect(space!.unsorted.map((l) => l.id)).toEqual(['l1']);
   });
 
   it('adds an Unsorted space for links directly in Workspace, using the Workspace ID', () => {
-    const spaces = toSpaces(folder('w', 'Workspace', [folder('s1', 'Work'), link('l1', 'A', 'https://a.example')]));
+    const spaces = toSpaces(folder('w', 'Chickadee', [folder('s1', 'Work'), link('l1', 'A', 'https://a.example')]));
     expect(spaces.map((s) => [s.id, s.name])).toEqual([
       ['s1', 'Work'],
       ['w', UNSORTED],
@@ -64,7 +64,7 @@ describe('toSpaces', () => {
 
   it('flattens folders nested inside a category, keeping order', () => {
     const [space] = toSpaces(
-      folder('w', 'Workspace', [
+      folder('w', 'Chickadee', [
         folder('s1', 'Work', [
           folder('c1', 'Repos', [
             link('l1', 'A', 'https://a.example'),
@@ -79,7 +79,7 @@ describe('toSpaces', () => {
 
   it('skips Firefox separators', () => {
     const [space] = toSpaces(
-      folder('w', 'Workspace', [
+      folder('w', 'Chickadee', [
         separator('x0'),
         folder('s1', 'Work', [separator('x1'), folder('c1', 'Daily', [link('l1', 'A', 'https://a.example'), separator('x2')])]),
       ]),
@@ -90,7 +90,7 @@ describe('toSpaces', () => {
 
   it('only makes http and https links openable', () => {
     const [space] = toSpaces(
-      folder('w', 'Workspace', [
+      folder('w', 'Chickadee', [
         folder('s1', 'Work', [
           folder('c1', 'Mixed', [
             link('l1', 'Web', 'https://a.example'),
@@ -106,12 +106,12 @@ describe('toSpaces', () => {
   });
 
   it('uses the URL as the title when a bookmark has none', () => {
-    const [space] = toSpaces(folder('w', 'Workspace', [folder('s1', 'Work', [link('l1', '', 'https://a.example/')])]));
+    const [space] = toSpaces(folder('w', 'Chickadee', [folder('s1', 'Work', [link('l1', '', 'https://a.example/')])]));
     expect(space!.unsorted[0]!.title).toBe('https://a.example/');
   });
 
   it('returns no spaces for an empty Workspace', () => {
-    expect(toSpaces(folder('w', 'Workspace'))).toEqual([]);
+    expect(toSpaces(folder('w', 'Chickadee'))).toEqual([]);
   });
 });
 
@@ -162,7 +162,7 @@ describe('sameName', () => {
 describe('keepUnchanged', () => {
   const read = (title = 'Gmail', url = 'https://mail.google.com', icons = new Map<string, string>()) =>
     toSpaces(
-      folder('w', 'Workspace', [
+      folder('w', 'Chickadee', [
         folder('s1', 'Work', [link('loose', 'Loose', 'https://example.com/'), folder('c1', 'Daily', [link('l1', title, url)]), folder('c2', 'Repos', [link('l2', 'GitHub', 'https://github.com/')])]),
       ]),
       icons,
@@ -237,7 +237,7 @@ describe('defaultTitle', () => {
 });
 
 describe('saved icons and places', () => {
-  const workspace = folder('w', 'Workspace', [
+  const workspace = folder('w', 'Chickadee', [
     folder('s1', '💼 Work', [
       link('loose', 'Loose', 'https://example.com/'),
       folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/')]),
@@ -264,7 +264,7 @@ describe('saved icons and places', () => {
 describe('otherCopies', () => {
   it('names the other places of each link saved more than once, with the space icon', () => {
     const spaces = toSpaces(
-      folder('w', 'Workspace', [
+      folder('w', 'Chickadee', [
         folder('s1', '💼 Work', [
           link('loose', 'Loose', 'https://github.com'),
           folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/'), link('l2', 'GitLab', 'https://gitlab.com/')]),
@@ -287,7 +287,7 @@ describe('otherCopies', () => {
 
   it('calls a copy in the same category "this category"', () => {
     const spaces = toSpaces(
-      folder('w', 'Workspace', [
+      folder('w', 'Chickadee', [
         folder('s1', 'Work', [folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/'), link('l2', 'GitHub', 'https://github.com/')])]),
       ]),
     );
@@ -300,6 +300,6 @@ describe('otherCopies', () => {
   });
 
   it('is empty when every link is saved once', () => {
-    expect(otherCopies(toSpaces(folder('w', 'Workspace', [link('l1', 'A', 'https://a.example/'), link('l2', 'B', 'https://b.example/')])))).toEqual(new Map());
+    expect(otherCopies(toSpaces(folder('w', 'Chickadee', [link('l1', 'A', 'https://a.example/'), link('l2', 'B', 'https://b.example/')])))).toEqual(new Map());
   });
 });

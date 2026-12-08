@@ -19,7 +19,7 @@
   }: {
     settings: Settings;
     onchange: (settings: Settings) => void;
-    /** Saves the Workspace as a bookmarks file. */
+    /** Saves the workspace as a bookmarks file. */
     onexport: () => void;
     /** Imports a bookmarks file, or returns a question to ask first. */
     onimport: (html: string) => ImportQuestion | undefined;

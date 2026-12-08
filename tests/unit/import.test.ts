@@ -13,7 +13,7 @@ const shape = (node: BookmarkNode): unknown => (node.children ? [node.title, nod
 const setup = () => {
   const root = firefoxRoot();
   root.children![2]!.children!.push(
-    folder('w', 'Workspace', [
+    folder('w', 'Chickadee', [
       folder('s1', '💼 Work', [folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/')]), link('l2', 'Loose', 'https://example.com/loose')]),
       folder('s2', 'Home', []),
       link('l3', 'Stray', 'https://example.com/stray'),
@@ -62,7 +62,7 @@ describe('importFile', () => {
     const { workspace, tree } = setup();
     const result = await importFile(file, await workspace(), 'merge');
     expect(await tree()).toEqual([
-      'Workspace',
+      'Chickadee',
       [
         ['💼 Work', [['Repos', ['GitHub', 'GitLab']], 'Loose', ['Docs', ['MDN']]]],
         ['Home', []],

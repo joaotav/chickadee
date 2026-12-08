@@ -2,6 +2,8 @@
 
 Status: accepted, 2026-11-22 (#41). Supersedes [ADR 0005](0005-json-export-import.md).
 
+> **Note, 2026-12-08:** the folder was renamed from `Workspace` to `Chickadee` in #167, and only a `Chickadee` folder directly in Other Bookmarks is adopted. Bookmarks files with a `Workspace` folder still import. The rest of this record keeps its original wording.
+
 ## Context
 
 ADR 0005 planned a JSON file of the `Workspace` with its collapse state, to move between browsers. When the time came to build it (#41), the more useful file turned out to be the one browsers already write: the bookmarks HTML file, also called the Netscape bookmark file.
