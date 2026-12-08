@@ -487,8 +487,8 @@
     <div class="notice">
       <p class="lead">Your workspace is empty.</p>
       <p>
-        Create a space, then add categories to it to organize your bookmarks. Switch between spaces from the top bar or with
-        the number keys.
+        Create a space, then add categories to it to organize your bookmarks. Switch between spaces from the top bar or by
+        using the number keys.
       </p>
       <div class="choices">
         <button class="main" onclick={() => (spaceForm = 'new')}>Create your first space</button>
