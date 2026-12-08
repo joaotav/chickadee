@@ -59,8 +59,8 @@
       <h3>Importing from another browser or tool</h3>
       <p>
         In the other browser or tool, export your bookmarks as an HTML file, then choose <strong>Import bookmarks</strong> below.
-        The file's top folders become spaces, and the folders inside them become categories. Nothing you already have is
-        changed.
+        The file's top folders become spaces, and the folders inside them become categories. Imported bookmarks are added
+        alongside the ones you already have.
       </p>
     </section>
     <div class="actions">
