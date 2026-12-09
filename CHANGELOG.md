@@ -4,6 +4,10 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ## Unreleased
 
+### Features
+
+- **A Masonry layout.** Under **Layout** in the settings panel, **Masonry** stacks the cards in columns, each right under the card above it, so short categories next to a long one leave no empty space. When a card changes height or a category is added, deleted or moved, the other cards slide to their new place. Cards share one column width, so **Card sizing** is hidden while it's chosen ([#172](https://github.com/joaotav/chickadee/issues/172))
+
 ### Improvements
 
 - **A clearer first page.** With no spaces yet, the page explains spaces and categories, and **Create your first space** is its main button. **Import them** brings bookmarks from another browser or tool, and the help icon next to it opens a window that shows where Chickadee keeps your bookmarks, how folders become spaces and categories, and what importing does. A new space says to add a category, and the keyboard focus goes to **+ New category** ([#138](https://github.com/joaotav/chickadee/issues/138))

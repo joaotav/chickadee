@@ -24,6 +24,7 @@
   import { importFile, takenSpaces, undoImport } from '@/lib/import';
   import { arrivalCategory, openInBackground } from '@/lib/tabs';
   import { merge, remove, restore, unmerge, type Merged } from '@/lib/undo';
+  import { masonry } from '@/lib/masonry';
 
   // Replaced on each read, never changed in place, so it needn't be deeply reactive.
   let spaces = $state.raw<Space[] | null>(null);
@@ -149,6 +150,13 @@
       clearTimeout(timer);
     };
   });
+
+  // Masonry starts over with each space shown, so its cards appear in place instead of sliding
+  // from where the last space's were.
+  function masonrySpace(container: HTMLElement) {
+    void shownSpaceId;
+    return masonry(container);
+  }
 
   function dropCard({ detail }: CustomEvent<DndEvent<Card>>) {
     // A category dropped before "Unsorted" or after the new category button goes back between them.
@@ -535,9 +543,10 @@
       }}
       onconsider={({ detail }) => (cards = detail.items)}
       onfinalize={dropCard}
+      {@attach settings.layout === 'masonry' ? masonrySpace : undefined}
     >
       {#each cards as card, i (card.id)}
-        <div class="slot" class:arrived={card.id === arrivedId} data-id={card.id} aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: flipMs }}>
+        <div class="slot" class:arrived={card.id === arrivedId} data-id={card.id} aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: settings.layout === 'masonry' ? 0 : flipMs }}>
           {#if linksBefore[i]! >= drawUpTo}
             <!-- Drawn with a later batch. -->
           {:else if card.category}
