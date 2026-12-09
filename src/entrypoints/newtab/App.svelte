@@ -108,7 +108,8 @@
 
   // A big space's cards are drawn a few hundred links at a time, a batch per frame, so the first
   // ones show at once instead of after all of them. Only showing another space starts over, not
-  // reading the bookmarks again.
+  // reading the bookmarks again. Once they're all drawn, so is everything added later, as when a
+  // space shown while small grows with an import or sync.
   const FIRST_BATCH = 150;
   const BATCH = 300;
   // How many links come before each card. A collapsed card shows none, and every card counts
@@ -133,7 +134,10 @@
     const next = () => {
       frame = requestAnimationFrame(() => {
         timer = setTimeout(() => {
-          if (drawUpTo > (linksBefore.at(-1) ?? 0)) return;
+          if (drawUpTo > (linksBefore.at(-1) ?? 0)) {
+            drawUpTo = Infinity;
+            return;
+          }
           drawUpTo += BATCH;
           next();
         });

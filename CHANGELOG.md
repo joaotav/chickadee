@@ -12,6 +12,7 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ### Bug fixes
 
+- **Every bookmark shows in a space that grows while it's open.** A space shown while it had few bookmarks, then given many more, for example by an import or by sync, showed only its first 150 until you switched spaces
 - **Chickadee no longer takes over a folder of yours called Workspace.** On a new install or a new device, it used the first bookmark folder with that name anywhere in your bookmarks, showing its folders as spaces. It now only uses a `Chickadee` folder directly in Other Bookmarks ([#167](https://github.com/joaotav/chickadee/issues/167))
 - **Enter in Move to… no longer opens a bookmark.** In Firefox, picking a place with Enter could also open the next bookmark in the category the moved one left ([#161](https://github.com/joaotav/chickadee/pull/161))
 
