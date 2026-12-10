@@ -47,6 +47,7 @@ test('exports the workspace, and importing the file into an empty one recreates 
   await (await settings(dashboard)).getByRole('button', { name: 'Export' }).click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/^chickadee-bookmarks-\d{4}-\d{2}-\d{2}\.html$/);
+  await expect(dashboard.getByRole('status')).toContainText(`Exported data to ${file.suggestedFilename()}`);
   const buffer = readFileSync((await file.path())!);
 
   // Empty the workspace, then bring everything back from the empty page.
