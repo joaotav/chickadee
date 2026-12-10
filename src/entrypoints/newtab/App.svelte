@@ -338,9 +338,12 @@
 
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-  // Named after the day, like chickadee-bookmarks-2026-11-22.html.
+  // Named after the day, like chickadee-bookmarks-2026-11-22.html. The browser may save it without
+  // showing anything, so the page says it did (#143).
   async function exportFile() {
-    saveFile(`chickadee-bookmarks-${new Date().toLocaleDateString('en-CA')}.html`, toHtml(await getWorkspace()));
+    const name = `chickadee-bookmarks-${new Date().toLocaleDateString('en-CA')}.html`;
+    saveFile(name, toHtml(await getWorkspace()));
+    toast = { message: `Exported data to ${name}` };
   }
 
   // Imports a bookmarks file. When spaces in it are already here, returns the question to
