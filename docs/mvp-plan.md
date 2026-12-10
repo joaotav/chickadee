@@ -26,7 +26,7 @@ These are listed under [After the MVP](#after-the-mvp) and the design shouldn't 
 - Syncing UI state across devices
 - Live sync between Firefox and Chrome
 - JSON export and import of the workspace
-- Board and Masonry layouts
+- Board layout
 
 ## Decisions
 
@@ -61,20 +61,21 @@ Settled with the throwaway prototype `prototypes/new-tab-layout.prototype.html`,
 - A top bar holds the space tabs on the left, then a "+" button for a new space. The search box and a settings button sit on the right.
 - Space tabs are a pill-style segmented control: a rounded track with the active tab as a raised pill that slides to the tab you click. The selected tab is wider, to fit its ⋯, and the tabs grow and shrink as the pill slides, so the ones after it glide over instead of jumping (#114). Each tab shows an optional emoji before the space name, cut short with "…" past 200 pixels. There are no link counts on tabs. When the tabs don't fit, the bar shows the ones that do, always with the selected one, and lists the rest under a "N more ▾" button at the end.
 - Creating or renaming a space offers every emoji from a button inside the name field, through [emoji-picker-element](https://github.com/nolanlawson/emoji-picker-element) with its data shipped in the extension, plus Random and "no icon". An emoji with skin tones offers them when picked (#64). An emoji typed at the start of the name works too. The emoji is stored in the folder name, see [Data model](#data-model).
-- The active space's categories are cards in a grid. Cards fill a row left to right, then wrap. Each row is as tall as its tallest card. Grid is the default layout. Board and Masonry come after the MVP as layout settings. Masonry moves cards between columns when heights change, which fights drag and drop, so it may be dropped. The board hides categories past the right edge of the screen.
+- The active space's categories are cards in a grid. Cards fill a row left to right, then wrap. Each row is as tall as its tallest card. Grid is the default layout. Masonry (#172) stacks cards in columns instead, each right under the card above it, in the same order; cards can change columns when one above grows or shrinks. A Board layout may come later, but it hides categories past the right edge of the screen.
 - Each card has a header with the category name, its link count and a collapse chevron, then its links, then "+ Add bookmark".
 - Categories are flat. There are no subgroups inside a category.
 
 ### Display settings
 
-A settings panel lets the user change how the page looks. The MVP ships the Grid layout only. Board and Masonry come after the MVP.
+A settings panel lets the user change how the page looks. The MVP shipped the Grid layout only. Masonry came in 0.7.0 (#172).
 
 | Setting | Options |
 |---|---|
 | Theme | Dark: Neutral dark, Rosé Pine, Dracula, Nord, Gruvbox Dark, Everforest Dark. Light: Neutral light, Rosé Pine Dawn, Solarized Light. Tokyo Night was removed in #104, being close to Neutral dark. |
 | Density | Comfortable, Compact |
 | Titles | One line, up to two lines, title + URL |
-| Card sizing | Fixed width: cards share a column width. Fit content: each card is as wide as its longest link, between the card width and twice that. Masonry always uses fixed width. |
+| Layout | Grid, Masonry |
+| Card sizing | Fixed width: cards share a column width. Fit content: each card is as wide as its longest link, between the card width and twice that. Masonry always uses fixed width, and hides this setting. |
 | Bookmarks saved more than once | Mark them (default): a red warning sign on each copy, which lists the other places when clicked (#45). Don't mark. |
 
 The card width is one value, 260px to start, tuned once the real page exists. There is no setting for it and no way to widen a single card. Long titles are handled by fit content, or by the two-line title option in fixed mode.

@@ -107,7 +107,8 @@
   </button>
   {#if open}
     <div id="settings-panel" class="panel" role="group" aria-label="Settings">
-      {#each GROUPS as group (group.key)}
+      <!-- Masonry cards always share one column width, so Card sizing has nothing to change there. -->
+      {#each GROUPS.filter((group) => !(group.key === 'sizing' && settings.layout === 'masonry')) as group (group.key)}
         <fieldset>
           <legend>{group.label}</legend>
           <div class="options">

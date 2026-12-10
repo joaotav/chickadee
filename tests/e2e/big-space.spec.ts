@@ -30,6 +30,13 @@ test('Go to category reaches a card at the end of a big space', async ({ context
   await expect(page.locator(`.slot[aria-label="Category ${CATEGORIES}"]`)).toBeInViewport({ ratio: 0.5 });
 });
 
+test('a space shown while small draws every card once it grows', async ({ dashboard }) => {
+  const ids = await addBookmarks(dashboard, [{ title: 'Big', children: [] }]);
+  await expect(dashboard.getByRole('tab', { name: 'Big' })).toHaveAttribute('aria-selected', 'true');
+  await addBookmarks(dashboard, big[1]!.children!, ids['Big']);
+  await expect(dashboard.getByRole('link')).toHaveCount(CATEGORIES * LINKS);
+});
+
 test('reading the bookmarks again keeps every card drawn', async ({ dashboard }) => {
   const ids = await addBookmarks(dashboard, big);
   await dashboard.getByRole('tab', { name: 'Big' }).click();

@@ -46,6 +46,11 @@ describe('toSettings', () => {
     expect(toSettings({ theme: 'dracula', density: 'roomy', sizing: 7 })).toEqual({ ...DEFAULTS, theme: 'dracula' });
   });
 
+  it('offers the Grid and Masonry layouts, and keeps a stored Masonry', () => {
+    expect(Object.keys(OPTIONS.layout)).toEqual(['grid', 'masonry']);
+    expect(toSettings({ layout: 'masonry' })).toEqual({ ...DEFAULTS, layout: 'masonry' });
+  });
+
   it('offers the dark themes first, then the light ones', () => {
     expect(Object.keys(OPTIONS.theme)).toEqual([
       'neutral-dark',

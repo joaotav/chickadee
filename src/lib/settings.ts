@@ -2,7 +2,7 @@ import { browser } from 'wxt/browser';
 
 /** Every value each setting can take, with the label the settings panel shows for it. */
 export const OPTIONS = {
-  layout: { grid: 'Grid' },
+  layout: { grid: 'Grid', masonry: 'Masonry' },
   // Dark themes first, then light ones.
   theme: {
     'neutral-dark': 'Neutral dark',

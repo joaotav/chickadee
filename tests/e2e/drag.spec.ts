@@ -151,6 +151,35 @@ test('moves a category with the keyboard', async ({ dashboard }) => {
   await expect.poll(() => childTitles(dashboard, ids['Work']!)).toEqual(['Docs', 'Repos', 'Empty']);
 });
 
+test('moves a category in the Masonry layout, by pointer and keyboard', async ({ dashboard }) => {
+  // Repos is tall, so Notes sits under Docs in the second column.
+  const ids = await addBookmarks(dashboard, [
+    {
+      title: 'Work',
+      children: [
+        ...sample[0]!.children!.slice(0, 2),
+        { title: 'Tools', children: [{ title: 'Regex', url: 'https://regex101.com/' }, { title: 'JSON', url: 'https://jsonlint.com/' }] },
+        { title: 'Mail', children: [{ title: 'Inbox', url: 'https://mail.example.com/' }, { title: 'Sent', url: 'https://mail.example.com/sent' }] },
+        { title: 'Notes', children: [{ title: 'Ideas', url: 'https://notes.example.com/' }] },
+      ],
+    },
+  ]);
+  await dashboard.evaluate(() => chrome.storage.sync.set({ settings: { layout: 'masonry' } }));
+  await expect(dashboard.locator('html')).toHaveAttribute('data-layout', 'masonry');
+  await expectCards(dashboard, ['Repos', 'Docs', 'Tools', 'Mail', 'Notes']);
+
+  await drag(dashboard, header(dashboard, 'Notes'), dashboard.getByRole('heading', { name: /^Repos/ }));
+  await expectCards(dashboard, ['Notes', 'Repos', 'Docs', 'Tools', 'Mail']);
+  await expect.poll(() => childTitles(dashboard, ids['Work']!)).toEqual(['Notes', 'Repos', 'Docs', 'Tools', 'Mail']);
+
+  await grip(dashboard, 'Notes').focus();
+  await dashboard.keyboard.press('Space');
+  await dashboard.keyboard.press('ArrowRight');
+  await dashboard.keyboard.press('Space');
+  await expectCards(dashboard, ['Repos', 'Notes', 'Docs', 'Tools', 'Mail']);
+  await expect.poll(() => childTitles(dashboard, ids['Work']!)).toEqual(['Repos', 'Notes', 'Docs', 'Tools', 'Mail']);
+});
+
 const spaces: Seed[] = [
   { title: 'Work', children: [] },
   { title: 'Home', children: [] },
