@@ -4,22 +4,26 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-11
+
+A Masonry layout, a clearer first page with help on importing, a bookmarks folder named after Chickadee, text fields that are easy to see in every theme, and fixes for Firefox and big spaces.
+
 ### Features
 
 - **A Masonry layout.** Under **Layout** in the settings panel, **Masonry** stacks the cards in columns, each right under the card above it, so short categories next to a long one leave no empty space. When a card changes height or a category is added, deleted or moved, the other cards slide to their new place. Cards share one column width, so **Card sizing** is hidden while it's chosen ([#172](https://github.com/joaotav/chickadee/issues/172))
 
 ### Improvements
 
-- **Export says where it saved your data.** After **Export**, a message names the file, like "Exported data to chickadee-bookmarks-2026-12-10.html", since the browser may save it without showing anything ([#143](https://github.com/joaotav/chickadee/issues/143))
 - **A clearer first page.** With no spaces yet, the page explains spaces and categories, and **Create your first space** is its main button. **Import them** brings bookmarks from another browser or tool, and the help icon next to it opens a window that shows where Chickadee keeps your bookmarks, how folders become spaces and categories, and what importing does. A new space says to add a category, and the keyboard focus goes to **+ New category** ([#138](https://github.com/joaotav/chickadee/issues/138))
 - **The bookmarks folder is called Chickadee.** The folder in Other Bookmarks that holds your spaces was called `Workspace`, which didn't say which extension it belongs to. New installs create `Chickadee` instead, and Chickadee's help names the folder the way your browser does, like "Other favorites › Chickadee" in Edge. If you already have a `Workspace` folder, Chickadee keeps using it: rename it to `Chickadee` so that Chickadee on another device finds it instead of creating a new one. Files exported before this version still import ([#167](https://github.com/joaotav/chickadee/issues/167))
 - **Text fields are easy to see in every theme.** Their borders are darker in light themes and lighter in dark ones, reaching the 3:1 contrast that WCAG asks of controls, and a field with the focus gets a 2px ring like buttons do, instead of only a change of border color ([#135](https://github.com/joaotav/chickadee/issues/135))
+- **Export says where it saved your data.** After **Export**, a message names the file, like "Exported data to chickadee-bookmarks-2026-12-10.html", since the browser may save it without showing anything ([#143](https://github.com/joaotav/chickadee/issues/143))
 
 ### Bug fixes
 
-- **Every bookmark shows in a space that grows while it's open.** A space shown while it had few bookmarks, then given many more, for example by an import or by sync, showed only its first 150 until you switched spaces
 - **Chickadee no longer takes over a folder of yours called Workspace.** On a new install or a new device, it used the first bookmark folder with that name anywhere in your bookmarks, showing its folders as spaces. It now only uses a `Chickadee` folder directly in Other Bookmarks ([#167](https://github.com/joaotav/chickadee/issues/167))
 - **Enter in Move to… no longer opens a bookmark.** In Firefox, picking a place with Enter could also open the next bookmark in the category the moved one left ([#161](https://github.com/joaotav/chickadee/pull/161))
+- **Every bookmark shows in a space that grows while it's open.** A space shown while it had few bookmarks, then given many more, for example by an import or by sync, showed only its first 150 until you switched spaces
 
 ## 0.5.0 - 2026-12-06
 
