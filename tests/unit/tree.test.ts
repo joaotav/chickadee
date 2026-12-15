@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { defaultTitle, joinEmoji, keepUnchanged, otherCopies, placesOf, sameName, shorten, splitEmoji, toSpaces, toWebUrl, UNSORTED } from '@/lib/tree';
+import {
+  defaultTitle,
+  joinEmoji,
+  keepUnchanged,
+  otherCopies,
+  placesOf,
+  sameName,
+  shorten,
+  splitEmoji,
+  toSpaces,
+  toWebUrl,
+  UNSORTED,
+} from '@/lib/tree';
 import { folder, link, separator } from '../fixtures/trees';
 
 describe('splitEmoji', () => {
@@ -27,10 +39,7 @@ describe('splitEmoji', () => {
 describe('toSpaces', () => {
   it('turns folders into spaces and their folders into categories', () => {
     const workspace = folder('w', 'Chickadee', [
-      folder('s1', '💼 Work', [
-        folder('c1', 'Daily', [link('l1', 'Gmail', 'https://mail.google.com')]),
-        folder('c2', 'Repos', []),
-      ]),
+      folder('s1', '💼 Work', [folder('c1', 'Daily', [link('l1', 'Gmail', 'https://mail.google.com')]), folder('c2', 'Repos', [])]),
       folder('s2', 'Home'),
     ]);
     expect(toSpaces(workspace)).toEqual([
@@ -163,7 +172,11 @@ describe('keepUnchanged', () => {
   const read = (title = 'Gmail', url = 'https://mail.google.com', icons = new Map<string, string>()) =>
     toSpaces(
       folder('w', 'Chickadee', [
-        folder('s1', 'Work', [link('loose', 'Loose', 'https://example.com/'), folder('c1', 'Daily', [link('l1', title, url)]), folder('c2', 'Repos', [link('l2', 'GitHub', 'https://github.com/')])]),
+        folder('s1', 'Work', [
+          link('loose', 'Loose', 'https://example.com/'),
+          folder('c1', 'Daily', [link('l1', title, url)]),
+          folder('c2', 'Repos', [link('l2', 'GitHub', 'https://github.com/')]),
+        ]),
       ]),
       icons,
     );
@@ -178,7 +191,11 @@ describe('keepUnchanged', () => {
 
   it('takes the new list where a link changed its title, address or icon', () => {
     const before = read();
-    for (const after of [read('Mail'), read('Gmail', 'https://gmail.com'), read('Gmail', 'https://mail.google.com', new Map([['l1', 'data:image/png;base64,AA']]))]) {
+    for (const after of [
+      read('Mail'),
+      read('Gmail', 'https://gmail.com'),
+      read('Gmail', 'https://mail.google.com', new Map([['l1', 'data:image/png;base64,AA']])),
+    ]) {
       const kept = keepUnchanged(after, before);
       expect(kept[0]!.categories[0]).toBe(after[0]!.categories[0]);
       expect(kept[0]!.categories[1]).toBe(before[0]!.categories[1]);
@@ -288,7 +305,9 @@ describe('otherCopies', () => {
   it('calls a copy in the same category "this category"', () => {
     const spaces = toSpaces(
       folder('w', 'Chickadee', [
-        folder('s1', 'Work', [folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/'), link('l2', 'GitHub', 'https://github.com/')])]),
+        folder('s1', 'Work', [
+          folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/'), link('l2', 'GitHub', 'https://github.com/')]),
+        ]),
       ]),
     );
     expect(otherCopies(spaces)).toEqual(
@@ -300,6 +319,8 @@ describe('otherCopies', () => {
   });
 
   it('is empty when every link is saved once', () => {
-    expect(otherCopies(toSpaces(folder('w', 'Chickadee', [link('l1', 'A', 'https://a.example/'), link('l2', 'B', 'https://b.example/')])))).toEqual(new Map());
+    expect(
+      otherCopies(toSpaces(folder('w', 'Chickadee', [link('l1', 'A', 'https://a.example/'), link('l2', 'B', 'https://b.example/')]))),
+    ).toEqual(new Map());
   });
 });

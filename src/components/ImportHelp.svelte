@@ -23,7 +23,6 @@
 </script>
 
 <!-- A click outside the window lands on the dialog itself, which only its backdrop shows. -->
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog bind:this={dialog} aria-labelledby="import-help-heading" onclick={(event) => event.target === dialog && dialog.close()}>
   <div class="content">
     <h2 id="import-help-heading">Importing bookmarks</h2>
@@ -39,12 +38,28 @@
       <div class="side">
         <span class="caption">In your browser's bookmarks</span>
         <ul class="tree">
-          <li style:--depth="0"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>{parent}</li>
-          <li style:--depth="1"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>{root}</li>
-          <li style:--depth="2"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>💼 Work <span class="tag">space</span></li>
-          <li style:--depth="3"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>Q3 2026 Report <span class="tag">category</span></li>
-          <li style:--depth="4"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>Q3 2026 Slides <span class="tag">bookmark</span></li>
-          <li style:--depth="3"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>Work Calendar <span class="tag">unsorted</span></li>
+          <li style:--depth="0">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>{parent}
+          </li>
+          <li style:--depth="1">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>{root}
+          </li>
+          <li style:--depth="2">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>💼 Work
+            <span class="tag">space</span>
+          </li>
+          <li style:--depth="3">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8h13v-7h-6.5l-1.5-1.5h-5z" /></svg>Q3 2026 Report
+            <span class="tag">category</span>
+          </li>
+          <li style:--depth="4">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>Q3 2026 Slides
+            <span class="tag">bookmark</span>
+          </li>
+          <li style:--depth="3">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8v11l-4-3-4 3z" /></svg>Work Calendar
+            <span class="tag">unsorted</span>
+          </li>
         </ul>
       </div>
       <div class="side">
@@ -61,17 +76,15 @@
     <section>
       <h3>Moving existing bookmarks to Chickadee</h3>
       <p>
-        Move a folder from your browser's bookmarks into <strong>{parent} › {root}</strong> and it becomes a space.
-        Bookmarks saved directly inside spaces are placed in an <strong>Unsorted</strong> category so that you can organize them
-        later.
+        Move a folder from your browser's bookmarks into <strong>{parent} › {root}</strong> and it becomes a space. Bookmarks saved directly
+        inside spaces are placed in an <strong>Unsorted</strong> category so that you can organize them later.
       </p>
     </section>
     <section>
       <h3>Importing from another browser or tool</h3>
       <p>
-        In the other browser or tool, export your bookmarks as an HTML file, then choose <strong>Import bookmarks</strong> below.
-        The file's top folders become spaces, and the folders inside them become categories. Imported bookmarks are added
-        alongside the ones you already have.
+        In the other browser or tool, export your bookmarks as an HTML file, then choose <strong>Import bookmarks</strong> below. The file's top
+        folders become spaces, and the folders inside them become categories. Imported bookmarks are added alongside the ones you already have.
       </p>
     </section>
     <div class="actions">
@@ -81,8 +94,10 @@
         onclick={() => {
           dialog.close();
           onimport();
-        }}>Import bookmarks</button
+        }}
       >
+        Import bookmarks
+      </button>
     </div>
   </div>
 </dialog>

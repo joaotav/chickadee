@@ -23,12 +23,16 @@ async function colors(button: Locator) {
 }
 
 test('filled buttons have readable text in every theme, also while hovered', async ({ dashboard }) => {
-  await addBookmarks(dashboard, [{ title: 'Work', children: [{ title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }] }] }]);
+  await addBookmarks(dashboard, [
+    { title: 'Work', children: [{ title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }] }] },
+  ]);
   // Theme changes fade, and the colors are read straight after each one.
   await dashboard.addStyleTag({ content: '* { transition: none !important; }' });
 
   await dashboard.getByRole('button', { name: 'Settings' }).click();
-  const themes = await dashboard.locator('input[name="theme"]').evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+  const themes = await dashboard
+    .locator('input[name="theme"]')
+    .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
   await dashboard.keyboard.press('Escape');
   expect(themes).toContain('rose-pine-dawn');
 
@@ -37,7 +41,10 @@ test('filled buttons have readable text in every theme, also while hovered', asy
   await dashboard.getByRole('textbox', { name: 'URL' }).fill('example.com');
   await dashboard.getByRole('button', { name: 'Actions for space Work' }).click();
   await dashboard.getByRole('button', { name: 'Delete' }).click();
-  const buttons = [dashboard.getByRole('button', { name: 'Add', exact: true }), dashboard.getByRole('button', { name: 'Delete', exact: true })];
+  const buttons = [
+    dashboard.getByRole('button', { name: 'Add', exact: true }),
+    dashboard.getByRole('button', { name: 'Delete', exact: true }),
+  ];
 
   for (const theme of themes) {
     await dashboard.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
@@ -74,7 +81,9 @@ async function themeColors(page: Page, theme: string, names: string[]): Promise<
 test('text is readable in every theme, also on highlighted rows', async ({ dashboard }) => {
   await addBookmarks(dashboard, [{ title: 'Work', children: [{ title: 'Repos', children: [] }] }]);
   await dashboard.getByRole('button', { name: 'Settings' }).click();
-  const themes = await dashboard.locator('input[name="theme"]').evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+  const themes = await dashboard
+    .locator('input[name="theme"]')
+    .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
   await dashboard.keyboard.press('Escape');
 
   const backgrounds = ['bg', 'bar', 'card', 'row'];
@@ -99,10 +108,14 @@ test('text is readable in every theme, also on highlighted rows', async ({ dashb
 });
 
 test('a hovered Delete and the selected search result are readable in every theme', async ({ dashboard }) => {
-  await addBookmarks(dashboard, [{ title: 'Work', children: [{ title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }] }] }]);
+  await addBookmarks(dashboard, [
+    { title: 'Work', children: [{ title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }] }] },
+  ]);
   await dashboard.addStyleTag({ content: '* { transition: none !important; }' });
   await dashboard.getByRole('button', { name: 'Settings' }).click();
-  const themes = await dashboard.locator('input[name="theme"]').evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+  const themes = await dashboard
+    .locator('input[name="theme"]')
+    .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
   await dashboard.keyboard.press('Escape');
 
   // The text's color, and the nearest background behind it that isn't transparent.
@@ -110,7 +123,10 @@ test('a hovered Delete and the selected search result are readable in every them
     locator.evaluate((element) => {
       const parse = (color: string) => {
         const numbers = color.match(/[\d.]+/g)!.map(Number);
-        return { rgb: color.startsWith('color(') ? numbers.slice(0, 3).map((value) => Math.round(value * 255)) : numbers.slice(0, 3), alpha: numbers[3] ?? 1 };
+        return {
+          rgb: color.startsWith('color(') ? numbers.slice(0, 3).map((value) => Math.round(value * 255)) : numbers.slice(0, 3),
+          alpha: numbers[3] ?? 1,
+        };
       };
       let behind: Element | null = element;
       while (behind && parse(getComputedStyle(behind).backgroundColor).alpha === 0) behind = behind.parentElement;
@@ -132,7 +148,10 @@ test('a hovered Delete and the selected search result are readable in every them
   const selected = dashboard.getByRole('option', { selected: true });
   for (const theme of themes) {
     await dashboard.evaluate((value) => (document.documentElement.dataset.theme = value), theme);
-    for (const [part, locator] of [['second line', selected.locator('.where')], ['match', selected.locator('mark').first()]] as const) {
+    for (const [part, locator] of [
+      ['second line', selected.locator('.where')],
+      ['match', selected.locator('mark').first()],
+    ] as const) {
       const { text, fill } = await pair(locator);
       expect(contrast(text, fill), `selected search result's ${part} in ${theme}`).toBeGreaterThanOrEqual(4.5);
     }
@@ -143,7 +162,9 @@ test('text fields stand out in every theme, with a focus ring over their border'
   await addBookmarks(dashboard, [{ title: 'Work', children: [{ title: 'Repos', children: [] }] }]);
   await dashboard.addStyleTag({ content: '* { transition: none !important; }' });
   await dashboard.getByRole('button', { name: 'Settings' }).click();
-  const themes = await dashboard.locator('input[name="theme"]').evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+  const themes = await dashboard
+    .locator('input[name="theme"]')
+    .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
   await dashboard.keyboard.press('Escape');
 
   // A field's border and ring, and the nearest background behind the field that isn't transparent.
@@ -151,14 +172,20 @@ test('text fields stand out in every theme, with a focus ring over their border'
     field.evaluate((element) => {
       const parse = (color: string) => {
         const numbers = color.match(/[\d.]+/g)!.map(Number);
-        return { rgb: color.startsWith('color(') ? numbers.slice(0, 3).map((value) => Math.round(value * 255)) : numbers.slice(0, 3), alpha: numbers[3] ?? 1 };
+        return {
+          rgb: color.startsWith('color(') ? numbers.slice(0, 3).map((value) => Math.round(value * 255)) : numbers.slice(0, 3),
+          alpha: numbers[3] ?? 1,
+        };
       };
       let behind = element.parentElement;
       while (behind && parse(getComputedStyle(behind).backgroundColor).alpha === 0) behind = behind.parentElement;
       const style = getComputedStyle(element);
       return {
         border: parse(style.borderTopColor).rgb,
-        ring: style.outlineStyle === 'none' ? null : { color: parse(style.outlineColor).rgb, width: style.outlineWidth, offset: style.outlineOffset },
+        ring:
+          style.outlineStyle === 'none'
+            ? null
+            : { color: parse(style.outlineColor).rgb, width: style.outlineWidth, offset: style.outlineOffset },
         behind: parse(getComputedStyle(behind ?? document.body).backgroundColor).rgb,
       };
     });

@@ -158,8 +158,20 @@ test('moves a category in the Masonry layout, by pointer and keyboard', async ({
       title: 'Work',
       children: [
         ...sample[0]!.children!.slice(0, 2),
-        { title: 'Tools', children: [{ title: 'Regex', url: 'https://regex101.com/' }, { title: 'JSON', url: 'https://jsonlint.com/' }] },
-        { title: 'Mail', children: [{ title: 'Inbox', url: 'https://mail.example.com/' }, { title: 'Sent', url: 'https://mail.example.com/sent' }] },
+        {
+          title: 'Tools',
+          children: [
+            { title: 'Regex', url: 'https://regex101.com/' },
+            { title: 'JSON', url: 'https://jsonlint.com/' },
+          ],
+        },
+        {
+          title: 'Mail',
+          children: [
+            { title: 'Inbox', url: 'https://mail.example.com/' },
+            { title: 'Sent', url: 'https://mail.example.com/sent' },
+          ],
+        },
         { title: 'Notes', children: [{ title: 'Ideas', url: 'https://notes.example.com/' }] },
       ],
     },

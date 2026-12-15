@@ -1,11 +1,16 @@
 import type { Page } from '@playwright/test';
 import { addBookmarks, expect, test, type Seed } from './fixtures';
 
-const spaces: Seed[] = ['💼 Work', 'Home', '📚 Reading list', 'Projects'].map((title) => ({ title, children: [{ title: 'Links', children: [] }] }));
+const spaces: Seed[] = ['💼 Work', 'Home', '📚 Reading list', 'Projects'].map((title) => ({
+  title,
+  children: [{ title: 'Links', children: [] }],
+}));
 
 // The tabs growing or shrinking to make room for the selected one's ⋯ menu.
 const resizing = (page: Page) =>
-  page.evaluate(() => document.getAnimations().filter((animation) => (animation as CSSTransition).transitionProperty === 'padding-right').length);
+  page.evaluate(
+    () => document.getAnimations().filter((animation) => (animation as CSSTransition).transitionProperty === 'padding-right').length,
+  );
 
 test('switching spaces resizes the tabs smoothly, with the pill ending over the selected one', async ({ dashboard }) => {
   await addBookmarks(dashboard, spaces);
@@ -28,7 +33,9 @@ const moving = (page: Page) =>
   page.evaluate(() =>
     document
       .getAnimations()
-      .filter((animation) => !['color', 'background-color', 'border-color', 'opacity'].includes((animation as CSSTransition).transitionProperty))
+      .filter(
+        (animation) => !['color', 'background-color', 'border-color', 'opacity'].includes((animation as CSSTransition).transitionProperty),
+      )
       .map((animation) => (animation as CSSTransition).transitionProperty ?? 'animation'),
   );
 

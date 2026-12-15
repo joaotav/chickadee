@@ -55,9 +55,12 @@ Dependabot's pull requests are the exception: they have no issue and no changelo
 | Command | What it runs |
 |---|---|
 | `npm test` | Unit and component tests (Vitest) |
+| `npm run coverage` | The same, with how much of `src/` they run: a summary in the terminal and a report in `coverage/index.html` |
 | `npm run test:e2e` | Builds the Chrome extension and runs the end-to-end tests (Playwright) |
 | `npm run test:firefox` | Builds the Firefox extension and runs a smaller set of end-to-end tests in Firefox (Selenium) |
-| `npm run check` | Type check, unit and component tests, `npm audit` (failing on high advisories, except those listed in `scripts/audit.mjs`), Firefox build and `web-ext lint` |
+| `npm run check` | Type check, formatting (Prettier), lint (ESLint), unit and component tests with coverage, `npm audit` (failing on high advisories, except those listed in `scripts/audit.mjs`), Firefox build and `web-ext lint` |
+
+Code is formatted with Prettier and linted with ESLint, and `npm run check` fails on code that isn't formatted or has lint errors. `npm run format` formats everything and `npm run lint` lists the lint errors; most editors can run both on save. Commits that only reformat go in `.git-blame-ignore-revs`, which GitHub's blame skips; for `git blame` to skip them too, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 CI runs `npm run check`, `npm run test:e2e` and `npm run test:firefox` on every pull request. [docs/mvp-plan.md](docs/mvp-plan.md#testing) explains the test layers.
 

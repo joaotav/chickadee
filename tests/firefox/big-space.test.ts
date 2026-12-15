@@ -12,7 +12,10 @@ const big: Seed[] = [
     title: 'Big',
     children: Array.from({ length: CATEGORIES }, (_, c) => ({
       title: `Category ${c + 1}`,
-      children: Array.from({ length: LINKS }, (_, l) => ({ title: `Link ${c + 1}.${l + 1}`, url: `https://example.com/${c + 1}/${l + 1}` })),
+      children: Array.from({ length: LINKS }, (_, l) => ({
+        title: `Link ${c + 1}.${l + 1}`,
+        url: `https://example.com/${c + 1}/${l + 1}`,
+      })),
     })),
   },
 ];
@@ -20,7 +23,8 @@ const big: Seed[] = [
 /** A one-pixel PNG, like the data: URLs the popup keeps for icons. */
 const ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-const linkCount = (firefox: { run: <T>(script: () => T) => Promise<T> }) => firefox.run(() => document.querySelectorAll('li a[href]').length);
+const linkCount = (firefox: { run: <T>(script: () => T) => Promise<T> }) =>
+  firefox.run(() => document.querySelectorAll('li a[href]').length);
 
 test('a big space shows every card and link, and keeps them after a change elsewhere', async ({ firefox }) => {
   const ids = await firefox.addBookmarks(big);
@@ -31,7 +35,10 @@ test('a big space shows every card and link, and keeps them after a change elsew
 
   // A bookmark changed in another space reads the bookmarks again.
   await firefox.run(async (id: string) => browser.bookmarks.update(id, { title: 'Example page' }), ids['Example']);
-  await firefox.run(async (id: string) => browser.bookmarks.create({ parentId: id, title: 'New', url: 'https://example.org/' }), ids['Category 1']);
+  await firefox.run(
+    async (id: string) => browser.bookmarks.create({ parentId: id, title: 'New', url: 'https://example.org/' }),
+    ids['Category 1'],
+  );
   await firefox.until(async () => (await linkCount(firefox)) === CATEGORIES * LINKS + 1, `${CATEGORIES * LINKS + 1} links`);
 });
 

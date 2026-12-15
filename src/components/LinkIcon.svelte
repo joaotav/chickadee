@@ -26,7 +26,9 @@
   .tile {
     background: hsl(var(--hue) 45% 45%);
     color: #fff;
-    font: 700 10px/16px system-ui, sans-serif;
+    font:
+      700 10px/16px system-ui,
+      sans-serif;
     text-align: center;
   }
 </style>

@@ -101,7 +101,12 @@ export const joinEmoji = (emoji: string | null, name: string) => (emoji ? `${emo
  */
 export function shorten(name: string, max = 40): string {
   const parts = [...graphemes.segment(name)].map((part) => part.segment);
-  return parts.length <= max ? name : `${parts.slice(0, max - 1).join('').trimEnd()}…`;
+  return parts.length <= max
+    ? name
+    : `${parts
+        .slice(0, max - 1)
+        .join('')
+        .trimEnd()}…`;
 }
 
 /** Text lowercased and without accents, for matching what's typed: "midia" finds "Mídia". */

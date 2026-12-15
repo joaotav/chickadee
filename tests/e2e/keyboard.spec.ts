@@ -20,7 +20,10 @@ test('"/" focuses the search after a click anywhere outside a text field', async
   await expect(box).toBeVisible();
   await dashboard.mouse.click(5, (dashboard.viewportSize()?.height ?? 600) - 5);
   await slash();
-  await dashboard.locator('.card').first().click({ position: { x: 5, y: 5 } });
+  await dashboard
+    .locator('.card')
+    .first()
+    .click({ position: { x: 5, y: 5 } });
   await slash();
   await dashboard.getByRole('tab', { name: 'Home' }).click();
   await slash();

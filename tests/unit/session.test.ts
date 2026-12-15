@@ -55,7 +55,7 @@ describe('saveSession', () => {
     ]);
   });
 
-  it('keeps the icons in Firefox, and leaves the popup\'s last category alone', async () => {
+  it("keeps the icons in Firefox, and leaves the popup's last category alone", async () => {
     vi.stubEnv('BROWSER', 'firefox');
     const { find } = setup();
     const id = await saveSession('s1', 'Session', pages);
@@ -93,7 +93,7 @@ describe('savePendingSession', () => {
     expect(find('s1')!.children!.filter((node) => node.title === 'Release')).toHaveLength(1);
   });
 
-  it('shows a check mark on the toolbar button when the popup can\'t open', async () => {
+  it("shows a check mark on the toolbar button when the popup can't open", async () => {
     const { badge } = setup({ opens: false });
     await rememberSession('s1', 'Release', '💼 Work');
     await savePendingSession();

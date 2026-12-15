@@ -10,14 +10,14 @@ beforeEach(() => fakeBrowser.reset());
 afterEach(() => vi.unstubAllEnvs());
 
 describe('ensureRoot', () => {
-  it('creates the Chickadee folder in Firefox\'s Other Bookmarks and remembers it', async () => {
+  it("creates the Chickadee folder in Firefox's Other Bookmarks and remembers it", async () => {
     const { find } = installFakeBookmarks(firefoxRoot());
     const id = await ensureRoot();
     expect(find('unfiled_____')!.children!.map((node) => [node.id, node.title])).toEqual([[id, 'Chickadee']]);
     expect(await storedRootId()).toBe(id);
   });
 
-  it('creates the Chickadee folder in the synced account copy of Chrome\'s Other bookmarks', async () => {
+  it("creates the Chickadee folder in the synced account copy of Chrome's Other bookmarks", async () => {
     const { find } = installFakeBookmarks(chromeRoot({ account: true }));
     const id = await ensureRoot();
     expect(find('5')!.children!.map((node) => node.id)).toEqual([id]);
@@ -40,7 +40,7 @@ describe('ensureRoot', () => {
     expect(await storedRootId()).toBe('synced');
   });
 
-  it('never adopts a folder of someone else\'s: a Chickadee folder elsewhere, or a Workspace folder', async () => {
+  it("never adopts a folder of someone else's: a Chickadee folder elsewhere, or a Workspace folder", async () => {
     const root = firefoxRoot();
     root.children![1]!.children!.push(folder('toolbar-own', 'Chickadee'));
     root.children![2]!.children!.push(folder('own', 'Workspace'), folder('nested', 'Projects', [folder('deep', 'Chickadee')]));
@@ -177,7 +177,7 @@ describe('create and update', () => {
     expect(find(space)!.url).toBeUndefined();
   });
 
-  it('renames a folder and changes a link\'s URL', async () => {
+  it("renames a folder and changes a link's URL", async () => {
     const root = firefoxRoot();
     root.children![1]!.children!.push(folder('w', 'Chickadee', [folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/')])]));
     const { find } = installFakeBookmarks(root);

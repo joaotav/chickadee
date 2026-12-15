@@ -80,12 +80,12 @@ describe('SpaceForm', () => {
     const onsave = vi.fn();
     render(SpaceForm, { heading: 'New space', taken: ['Home', 'Work'], onsave, oncancel: () => {} });
     await fireEvent.input(nameField(), { target: { value: ' work' } });
-    expect(screen.getByRole('alert')).toHaveTextContent('There\'s already a space called “Work”');
+    expect(screen.getByRole('alert')).toHaveTextContent("There's already a space called “Work”");
     expect(nameField()).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     await fireEvent.submit(nameField());
     await fireEvent.input(nameField(), { target: { value: '🏠 home' } });
-    expect(screen.getByRole('alert')).toHaveTextContent('There\'s already a space called “Home”');
+    expect(screen.getByRole('alert')).toHaveTextContent("There's already a space called “Home”");
     await fireEvent.submit(nameField());
     expect(onsave).not.toHaveBeenCalled();
     await fireEvent.input(nameField(), { target: { value: 'Homework' } });

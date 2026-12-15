@@ -1,0 +1,10 @@
+# Generated, or kept as written: Markdown is reviewed as prose, and the lockfile is npm's.
+*.md
+package-lock.json
+.output
+.wxt
+.dev-profiles
+test-results
+coverage
+public
+tests/fixtures/files

@@ -68,8 +68,7 @@ export const rememberSession = (spaceId: string, name: string, place: string) =>
  */
 export async function savePendingSession(): Promise<void> {
   const pending = (await browser.storage.session.get(PENDING_KEY))[PENDING_KEY] as
-    | { spaceId: string; name: string; place: string; at: number }
-    | undefined;
+    { spaceId: string; name: string; place: string; at: number } | undefined;
   await browser.storage.session.remove(PENDING_KEY);
   if (!pending || Date.now() - pending.at > PENDING_MS) return;
   const pages = await windowPages();

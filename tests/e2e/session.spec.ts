@@ -44,7 +44,10 @@ test("saves the window's web pages as a category in the chosen space, and the ne
   await page.getByRole('button', { name: 'Save tabs' }).click();
 
   await expect(page.getByRole('status')).toHaveText('Saved Release 2 bookmarks in 🏠 Home');
-  const [session] = await dashboard.evaluate(async (id) => (await chrome.bookmarks.getChildren(id)).map((node) => node.id), ids['🏠 Home']!);
+  const [session] = await dashboard.evaluate(
+    async (id) => (await chrome.bookmarks.getChildren(id)).map((node) => node.id),
+    ids['🏠 Home']!,
+  );
   expect(await childTitles(dashboard, ids['🏠 Home']!)).toEqual(['Release']);
   expect(await childTitles(dashboard, session!)).toEqual(['GitLab', 'Svelte']);
   await dashboard.getByRole('tab', { name: /Home/ }).click();
@@ -88,7 +91,8 @@ test('opens on Saved after the background script saved the tabs, the first time 
   const ids = await addBookmarks(dashboard, sample);
   // What the background script leaves once the browser's permission prompt is allowed.
   await dashboard.evaluate(
-    (categoryId) => chrome.storage.session.set({ savedSession: { name: 'Release', place: '🏠 Home', count: 2, categoryId, at: Date.now() } }),
+    (categoryId) =>
+      chrome.storage.session.set({ savedSession: { name: 'Release', place: '🏠 Home', count: 2, categoryId, at: Date.now() } }),
     ids['Repos']!,
   );
   const page = await popupWithTabs(context, dashboard, { allow: true, granted: true });
@@ -128,7 +132,8 @@ test('Undo works after the background script saved the tabs, the first time in F
     { title: '🏠 Home', children: [{ title: 'Release', children: [{ title: 'GitLab', url: 'https://gitlab.com/' }] }] },
   ]);
   await dashboard.evaluate(
-    (categoryId) => chrome.storage.session.set({ savedSession: { name: 'Release', place: '🏠 Home', count: 1, categoryId, at: Date.now() } }),
+    (categoryId) =>
+      chrome.storage.session.set({ savedSession: { name: 'Release', place: '🏠 Home', count: 1, categoryId, at: Date.now() } }),
     ids['Release']!,
   );
   const page = await popupWithTabs(context, dashboard, { allow: true, granted: true });

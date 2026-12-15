@@ -85,7 +85,10 @@
       return;
     }
     const space = spaces.find((space) => space.categories.some((category) => category.id === categoryId))!;
-    const place = placeName(space, space.categories.find((category) => category.id === categoryId));
+    const place = placeName(
+      space,
+      space.categories.find((category) => category.id === categoryId),
+    );
     saved = {
       link: { id: '', title, url, openable: true, ...(icon && { icon }) },
       place: space.emoji ? `${space.emoji} ${place}` : place,
@@ -214,7 +217,9 @@
       <p class="heading">Saved</p>
       <div class="bookmark">
         {#if saved.count !== undefined}
-          <svg class="folder" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2" /><path d="M2 6h12" /></svg>
+          <svg class="folder" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="2" y="3" width="12" height="10" rx="2" /><path d="M2 6h12" />
+          </svg>
           <span class="title">{saved.link.title}</span>
           <span class="count">{saved.count} {saved.count === 1 ? 'bookmark' : 'bookmarks'}</span>
         {:else}

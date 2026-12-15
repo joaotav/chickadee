@@ -20,5 +20,4 @@ export interface BookmarkNode {
 
 export const isSeparator = (node: BookmarkNode) => node.type === 'separator';
 export const isFolder = (node: BookmarkNode) => node.url === undefined && !isSeparator(node);
-export const isLink = (node: BookmarkNode): node is BookmarkNode & { url: string } =>
-  node.url !== undefined && !isSeparator(node);
+export const isLink = (node: BookmarkNode): node is BookmarkNode & { url: string } => node.url !== undefined && !isSeparator(node);

@@ -109,14 +109,48 @@ const SITES = [
 ] as const;
 
 const TOPICS = [
-  'Articles', 'Tools', 'Docs', 'Videos', 'Reference', 'Inbox', 'Ideas', 'Archive',
-  'Tutorials', 'News', 'Forums', 'Libraries', 'Datasets', 'Podcasts', 'Blogs', 'Talks',
-  'Papers', 'Courses', 'Shops', 'Recipes', 'Maps', 'Guides', 'Templates', 'Snippets',
+  'Articles',
+  'Tools',
+  'Docs',
+  'Videos',
+  'Reference',
+  'Inbox',
+  'Ideas',
+  'Archive',
+  'Tutorials',
+  'News',
+  'Forums',
+  'Libraries',
+  'Datasets',
+  'Podcasts',
+  'Blogs',
+  'Talks',
+  'Papers',
+  'Courses',
+  'Shops',
+  'Recipes',
+  'Maps',
+  'Guides',
+  'Templates',
+  'Snippets',
 ];
 
 const SPACES = [
-  '🔬 Research', '🛠️ Tools', '🎨 Design', '🎵 Music', '🎮 Games', '📈 Finance', '🛒 Shopping', '✈️ Travel',
-  '🍳 Cooking', '🏃 Fitness', '🌱 Garden', '📚 Reading', '💼 Clients', '🎓 Courses', '🏠 House',
+  '🔬 Research',
+  '🛠️ Tools',
+  '🎨 Design',
+  '🎵 Music',
+  '🎮 Games',
+  '📈 Finance',
+  '🛒 Shopping',
+  '✈️ Travel',
+  '🍳 Cooking',
+  '🏃 Fitness',
+  '🌱 Garden',
+  '📚 Reading',
+  '💼 Clients',
+  '🎓 Courses',
+  '🏠 House',
 ];
 
 /** A category of `count` made-up pages, spread over real sites. */

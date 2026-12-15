@@ -8,6 +8,13 @@ import { WxtVitest } from 'wxt/testing/vitest-plugin';
 export default defineConfig({
   plugins: [WxtVitest()],
   test: {
+    // With --coverage: how much of the extension's code the unit and component tests run, as a
+    // summary in the terminal and a page in coverage/. The end-to-end tests aren't counted.
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,svelte}'],
+      reporter: ['text-summary', 'html'],
+    },
     projects: [
       {
         extends: true,

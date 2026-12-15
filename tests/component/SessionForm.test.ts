@@ -32,11 +32,17 @@ describe('SessionForm', () => {
   it('lists the spaces, with the full name in each tooltip, and cuts a long one in the taken-name message', async () => {
     const long = 'Recipes and cooking ideas for the weekend, with a long name';
     const category = { id: 'c3', title: 'Taken', links: [] };
-    render(SessionForm, { ...props, spaces: [...spaces, { id: 's3', name: long, emoji: '🏠', unsorted: [], categories: [category] }], spaceId: 's3' });
+    render(SessionForm, {
+      ...props,
+      spaces: [...spaces, { id: 's3', name: long, emoji: '🏠', unsorted: [], categories: [category] }],
+      spaceId: 's3',
+    });
     await fireEvent.focus(screen.getByRole('combobox', { name: 'Space' }));
     expect(screen.getAllByRole('option').map((option) => option.getAttribute('title'))).toEqual(['💼 Work', 'Home', `🏠 ${long}`]);
     await fireEvent.input(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Taken' } });
-    expect(screen.getByRole('alert')).toHaveTextContent('There\'s already a category called “Taken” in 🏠 Recipes and cooking ideas for the wee…');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "There's already a category called “Taken” in 🏠 Recipes and cooking ideas for the wee…",
+    );
   });
 
   it('starts on the given space, or the first one when it is gone', () => {
@@ -56,7 +62,7 @@ describe('SessionForm', () => {
     render(SessionForm, { ...props, spaces: withCategories, onsave });
     const name = screen.getByRole('textbox', { name: 'Name' });
     await fireEvent.input(name, { target: { value: 'reading' } });
-    expect(screen.getByRole('alert')).toHaveTextContent('There\'s already a category called “Reading” in 💼 Work');
+    expect(screen.getByRole('alert')).toHaveTextContent("There's already a category called “Reading” in 💼 Work");
     expect(screen.getByRole('button', { name: 'Save tabs' })).toBeDisabled();
     await fireEvent.submit(name);
     expect(onsave).not.toHaveBeenCalled();
@@ -65,7 +71,7 @@ describe('SessionForm', () => {
     await pickSpace('home');
     expect(screen.queryByRole('alert')).toBeNull();
     await fireEvent.input(name, { target: { value: 'Unsorted' } });
-    expect(screen.getByRole('alert')).toHaveTextContent('There\'s already a category called “Unsorted” in Home');
+    expect(screen.getByRole('alert')).toHaveTextContent("There's already a category called “Unsorted” in Home");
     await fireEvent.input(name, { target: { value: 'Reading' } });
     await fireEvent.submit(name);
     expect(onsave).toHaveBeenCalledWith('s2', 'Reading');

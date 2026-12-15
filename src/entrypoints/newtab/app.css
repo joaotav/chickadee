@@ -207,7 +207,11 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: var(--font-size)/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font:
+    var(--font-size)/1.4 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
 }
 
 button {

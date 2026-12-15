@@ -174,7 +174,9 @@
     {#if text}
       {text}
     {:else}
-      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="12.5" cy="8" r="1.3" /></svg>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="3.5" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="12.5" cy="8" r="1.3" />
+      </svg>
     {/if}
   </button>
   {#if open}
@@ -204,23 +206,25 @@
           />
         </div>
         <div class="places">
-          <!-- Not keyed: two spaces or categories can share a name. -->
-          {#each groups as group}
+          <!-- Keyed by position, as two spaces can share a name. A place's ID is its own. -->
+          {#each groups as group, g (g)}
             {#if group.label}<span class="group">{group.label}</span>{/if}
-            {#each group.places as place}
+            {#each group.places as place (place.id)}
               <button
                 class:active={place === places[active]}
                 onmousemove={() => (active = places.indexOf(place))}
-                onclick={() => pick(place.id)}>{place.label}</button
+                onclick={() => pick(place.id)}
               >
+                {place.label}
+              </button>
             {/each}
           {:else}
             <span class="none">No matches</span>
           {/each}
         </div>
       {:else}
-        <!-- Not keyed: two items can share a label, like two spaces with the same name. -->
-        {#each items as item}
+        <!-- Keyed by position: two items can share a label, like two spaces with the same name. -->
+        {#each items as item, i (i)}
           <button class:danger={item.danger} onclick={() => select(item)}>{item.label}</button>
         {/each}
       {/if}

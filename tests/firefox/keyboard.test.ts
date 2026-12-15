@@ -21,7 +21,8 @@ const sample: Seed[] = [
 ];
 
 const search = by.field('Search all spaces');
-const focused = (firefox: { run: <T>(script: () => T) => Promise<T> }) => firefox.run(() => document.activeElement?.getAttribute('aria-label') ?? null);
+const focused = (firefox: { run: <T>(script: () => T) => Promise<T> }) =>
+  firefox.run(() => document.activeElement?.getAttribute('aria-label') ?? null);
 
 test('"/" focuses the search, which finds bookmarks in every space', async ({ firefox }) => {
   await firefox.addBookmarks(sample);
@@ -60,5 +61,8 @@ test('moves a bookmark with the keyboard', async ({ firefox }) => {
   await firefox.press(Key.ARROW_DOWN);
   await firefox.press(Key.ARROW_DOWN);
   await firefox.press(Key.SPACE);
-  await firefox.until(async () => (await firefox.childTitles(ids['Repos']!)).join() === 'GitLab,Codeberg,GitHub', 'GitHub to be last in Repos');
+  await firefox.until(
+    async () => (await firefox.childTitles(ids['Repos']!)).join() === 'GitLab,Codeberg,GitHub',
+    'GitHub to be last in Repos',
+  );
 });

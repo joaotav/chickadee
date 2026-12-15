@@ -35,7 +35,7 @@ const openAll = async (page: Page, category: string) => {
   await page.getByRole('button', { name: 'Open all bookmarks' }).click();
 };
 
-test('opens a category\'s web links in background tabs', async ({ context, dashboard }) => {
+test("opens a category's web links in background tabs", async ({ context, dashboard }) => {
   await addBookmarks(dashboard, [
     {
       title: 'Work',

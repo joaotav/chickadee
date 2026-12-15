@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { getCollapsed, getIcons, getLastCategoryId, setCollapsed, setIcon, setLastCategoryId, watchCollapsed, watchIcons } from '@/lib/meta';
+import {
+  getCollapsed,
+  getIcons,
+  getLastCategoryId,
+  setCollapsed,
+  setIcon,
+  setLastCategoryId,
+  watchCollapsed,
+  watchIcons,
+} from '@/lib/meta';
 
 describe('collapsed state', () => {
   beforeEach(() => fakeBrowser.reset());

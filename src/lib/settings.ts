@@ -44,7 +44,14 @@ export function toSettings(value: unknown): Settings {
     const option = stored[key];
     return typeof option === 'string' && Object.hasOwn(OPTIONS[key], option) ? (option as Settings[K]) : DEFAULTS[key];
   };
-  return { layout: pick('layout'), theme: pick('theme'), density: pick('density'), titles: pick('titles'), sizing: pick('sizing'), duplicates: pick('duplicates') };
+  return {
+    layout: pick('layout'),
+    theme: pick('theme'),
+    density: pick('density'),
+    titles: pick('titles'),
+    sizing: pick('sizing'),
+    duplicates: pick('duplicates'),
+  };
 }
 
 export async function getSettings(): Promise<Settings> {
