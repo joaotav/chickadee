@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { test as base, chromium, expect, type BrowserContext, type Page } from '@playwright/test';
+import { test as base, chromium, expect, type Page } from '@playwright/test';
 
 declare global {
   // Code passed to page.evaluate() runs inside the extension page, where Chrome's `chrome` API exists.

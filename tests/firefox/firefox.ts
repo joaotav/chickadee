@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { Builder, By, Key, until, WebElement, type WebDriver } from 'selenium-webdriver';
+import { Builder, By, until, WebElement, type WebDriver } from 'selenium-webdriver';
 import { Context, Options, ServiceBuilder, type Driver } from 'selenium-webdriver/firefox';
 import { test as base } from 'vitest';
 

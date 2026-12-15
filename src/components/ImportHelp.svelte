@@ -23,7 +23,6 @@
 </script>
 
 <!-- A click outside the window lands on the dialog itself, which only its backdrop shows. -->
-<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <dialog bind:this={dialog} aria-labelledby="import-help-heading" onclick={(event) => event.target === dialog && dialog.close()}>
   <div class="content">
     <h2 id="import-help-heading">Importing bookmarks</h2>
