@@ -34,7 +34,12 @@ test('a link menu shows above the rows below it from the moment it opens', async
 const long: Seed[] = [
   {
     title: 'Work',
-    children: [{ title: 'Reading', children: Array.from({ length: 30 }, (_, i) => ({ title: `Article ${i + 1}`, url: `https://example.com/${i + 1}` })) }],
+    children: [
+      {
+        title: 'Reading',
+        children: Array.from({ length: 30 }, (_, i) => ({ title: `Article ${i + 1}`, url: `https://example.com/${i + 1}` })),
+      },
+    ],
   },
   ...['Home', 'Study', 'Trips'].map((space) => ({
     title: space,
@@ -71,7 +76,9 @@ test('a menu opens downwards when there is room, and upwards near the bottom of 
   await insideWindow(dashboard, last.menu);
 });
 
-test('Move to… near the bottom of the window stays on screen, and scrolls inside itself when the window is short', async ({ dashboard }) => {
+test('Move to… near the bottom of the window stays on screen, and scrolls inside itself when the window is short', async ({
+  dashboard,
+}) => {
   await addBookmarks(dashboard, long);
   let { menu } = await openMenu(dashboard, 'Article 30');
   await dashboard.getByRole('button', { name: 'Move to…' }).click();

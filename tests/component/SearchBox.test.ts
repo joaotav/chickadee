@@ -14,7 +14,13 @@ const spaces: Space[] = [
       { id: 'c1', title: 'Repos', links: [link('gh', 'GitHub', 'https://github.com/'), link('gl', 'GitLab', 'https://gitlab.com/')] },
     ],
   },
-  { id: 's2', name: 'Home', emoji: null, unsorted: [], categories: [{ id: 'c2', title: 'Media', links: [link('yt', 'YouTube', 'https://www.youtube.com/')] }] },
+  {
+    id: 's2',
+    name: 'Home',
+    emoji: null,
+    unsorted: [],
+    categories: [{ id: 'c2', title: 'Media', links: [link('yt', 'YouTube', 'https://www.youtube.com/')] }],
+  },
 ];
 
 const setup = () => {
@@ -63,7 +69,10 @@ describe('SearchBox', () => {
           {
             id: 'c1',
             title: 'Svelte',
-            links: [link('a', 'Svelte issues', 'https://github.com/sveltejs/svelte/issues'), link('b', 'Svelte pulls', 'https://github.com/sveltejs/svelte/pulls')],
+            links: [
+              link('a', 'Svelte issues', 'https://github.com/sveltejs/svelte/issues'),
+              link('b', 'Svelte pulls', 'https://github.com/sveltejs/svelte/pulls'),
+            ],
           },
         ],
       },
@@ -85,7 +94,11 @@ describe('SearchBox', () => {
   });
 
   it('shows the keys under the results, with Cmd on a Mac', async () => {
-    const keys = () => screen.getByText(/Open in new tab/).parentElement!.textContent?.replace(/\s+/g, ' ').trim();
+    const keys = () =>
+      screen
+        .getByText(/Open in new tab/)
+        .parentElement!.textContent?.replace(/\s+/g, ' ')
+        .trim();
     const { box } = setup();
     await type(box, 'git');
     expect(keys()).toBe('↑↓ Select ↵ Open Ctrl+↵ or Ctrl+Click Open in new tab');

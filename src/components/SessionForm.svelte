@@ -35,7 +35,11 @@
   const spaceGroups = $derived<PickerGroup[]>([
     {
       label: null,
-      options: spaces.map((space) => ({ id: space.id, label: joinEmoji(space.emoji, space.name), place: joinEmoji(space.emoji, space.name) })),
+      options: spaces.map((space) => ({
+        id: space.id,
+        label: joinEmoji(space.emoji, space.name),
+        place: joinEmoji(space.emoji, space.name),
+      })),
     },
   ]);
 
@@ -70,12 +74,16 @@
   </label>
   <PlacePicker label="Space" groups={spaceGroups} bind:value={picked} />
   {#if clash !== undefined}
-    <p class="message" role="alert">There's already a category called “{clash}” in <span class="space">{shorten(joinEmoji(space.emoji, space.name))}</span></p>
+    <p class="message" role="alert">
+      There's already a category called “{clash}” in <span class="space">{shorten(joinEmoji(space.emoji, space.name))}</span>
+    </p>
   {/if}
   {#if note}<p class="undone" role="status">{note}</p>{/if}
   <div class="buttons">
     <button type="button" onclick={oncancel}>Cancel</button>
-    <button type="submit" class="primary" disabled={clash !== undefined}>{count === null ? 'Save tabs' : `Save ${count} ${count === 1 ? 'tab' : 'tabs'}`}</button>
+    <button type="submit" class="primary" disabled={clash !== undefined}>
+      {count === null ? 'Save tabs' : `Save ${count} ${count === 1 ? 'tab' : 'tabs'}`}
+    </button>
   </div>
 </form>
 

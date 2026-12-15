@@ -34,7 +34,7 @@ describe('NewCategory', () => {
   it('refuses the name of a category already in the space, whatever its letter case', async () => {
     const { oncreate, name } = await setup(['Unsorted', 'Reading']);
     await fireEvent.input(name, { target: { value: 'reading ' } });
-    expect(screen.getByRole('alert')).toHaveTextContent('There\'s already a category called “Reading”');
+    expect(screen.getByRole('alert')).toHaveTextContent("There's already a category called “Reading”");
     expect(screen.getByRole('button', { name: 'Add' })).toBeDisabled();
     await fireEvent.submit(name);
     expect(oncreate).not.toHaveBeenCalled();

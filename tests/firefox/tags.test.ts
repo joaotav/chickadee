@@ -10,7 +10,13 @@ const sample: Seed[] = [
   {
     title: '💼 Work',
     children: [
-      { title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }, { title: 'GitLab', url: 'https://gitlab.com/' }] },
+      {
+        title: 'Repos',
+        children: [
+          { title: 'GitHub', url: 'https://github.com/' },
+          { title: 'GitLab', url: 'https://gitlab.com/' },
+        ],
+      },
       { title: 'Docs', children: [{ title: 'MDN', url: 'https://developer.mozilla.org/' }] },
     ],
   },
@@ -46,7 +52,10 @@ test("keeps a bookmark's tags when it's renamed or moved", async ({ firefox }) =
   await (await firefox.find(by.label('Move GitHub home'))).sendKeys(Key.SPACE);
   await firefox.press(Key.ARROW_DOWN);
   await firefox.press(Key.SPACE);
-  await firefox.until(async () => (await firefox.childTitles(ids['Repos']!)).join() === 'GitLab,GitHub home', 'GitHub home to be last in Repos');
+  await firefox.until(
+    async () => (await firefox.childTitles(ids['Repos']!)).join() === 'GitLab,GitHub home',
+    'GitHub home to be last in Repos',
+  );
   expect(await firefox.tags(url)).toEqual(['code', 'work']);
 
   await moveTo(firefox, 'GitHub home', '💼 Work › Docs');

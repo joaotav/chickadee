@@ -19,7 +19,18 @@
   import { isFolder, type BookmarkNode } from '@/lib/node';
   import { getActiveSpaceId, getCollapsed, getIcons, setActiveSpaceId, setCollapsed, watchCollapsed, watchIcons } from '@/lib/meta';
   import { cacheSettings, getCachedSettings, getSettings, setSettings, watchSettings, type Settings } from '@/lib/settings';
-  import { defaultTitle, joinEmoji, keepUnchanged, otherCopies, sameName, toSpaces, UNSORTED, type Category, type Link, type Space } from '@/lib/tree';
+  import {
+    defaultTitle,
+    joinEmoji,
+    keepUnchanged,
+    otherCopies,
+    sameName,
+    toSpaces,
+    UNSORTED,
+    type Category,
+    type Link,
+    type Space,
+  } from '@/lib/tree';
   import { pickFile, saveFile } from '@/lib/files';
   import { importFile, takenSpaces, undoImport } from '@/lib/import';
   import { arrivalCategory, openInBackground } from '@/lib/tabs';
@@ -204,8 +215,7 @@
     spaceForm = null;
   }
 
-  const addLink = (parentId: string) => (url: string, title: string) =>
-    void create(parentId, title || defaultTitle(url), url);
+  const addLink = (parentId: string) => (url: string, title: string) => void create(parentId, title || defaultTitle(url), url);
   const updateLink = (id: string, changes: { title?: string; url?: string }) => void update(id, changes);
 
   // Moves are saved one after another, so quick keyboard moves can't overtake each other.
@@ -249,7 +259,11 @@
     toast = null;
     const restoring = restore(deleted);
     // Focus on Undo moves to what came back, once it shows.
-    void refocus(leaving, itemToFocus, restoring.then(async (id) => (await load(), id)));
+    void refocus(
+      leaving,
+      itemToFocus,
+      restoring.then(async (id) => (await load(), id)),
+    );
     const space = deleted.parentId === rootId && isFolder(deleted);
     try {
       const id = await restoring;
@@ -280,7 +294,10 @@
   const categories = $derived<PlaceGroup[]>(
     realSpaces
       .filter((space) => space.categories.length > 0)
-      .map((space) => ({ label: spaceLabel(space), places: space.categories.map((category) => ({ id: category.id, label: category.title })) })),
+      .map((space) => ({
+        label: spaceLabel(space),
+        places: space.categories.map((category) => ({ id: category.id, label: category.title })),
+      })),
   );
 
   // Moves to the end of `parentId`. Undo puts it back where it was, and says so with `undone`.
@@ -293,7 +310,11 @@
         const leaving = document.querySelector('.toast');
         toast = null;
         moveItem(id, from.parentId, from.before);
-        void refocus(leaving, itemToFocus, moving.then(load).then(() => id));
+        void refocus(
+          leaving,
+          itemToFocus,
+          moving.then(load).then(() => id),
+        );
         confirmUndo(undone);
       },
     };
@@ -350,7 +371,10 @@
   // ask first, and the import to run with the answer.
   function startImport(html: string) {
     const file = readFile(html);
-    const taken = takenSpaces(file, realSpaces.map((space) => space.name));
+    const taken = takenSpaces(
+      file,
+      realSpaces.map((space) => space.name),
+    );
     if (taken.length > 0) return { taken, run: (mode: 'merge' | 'separate') => void runImport(file, mode) };
     void runImport(file, 'merge');
   }
@@ -372,7 +396,10 @@
     }
     await load();
     select(result.spaces[0]!);
-    const refused = result.refused > 0 ? `. ${plural(result.refused, 'bookmark')} the browser didn't accept ${result.refused === 1 ? 'was' : 'were'} left out` : '';
+    const refused =
+      result.refused > 0
+        ? `. ${plural(result.refused, 'bookmark')} the browser didn't accept ${result.refused === 1 ? 'was' : 'were'} left out`
+        : '';
     toast = {
       message: `Imported ${plural(result.links, 'bookmark')} in ${plural(result.spaces.length, 'space')}${refused}`,
       undo: async () => {
@@ -509,22 +536,22 @@
     <div class="notice">
       <p class="lead">Your workspace is empty.</p>
       <p>
-        Create a space, then add categories to it to organize your bookmarks. Switch between spaces from the top bar or by
-        using the number keys.
+        Create a space, then add categories to it to organize your bookmarks. Switch between spaces from the top bar or by using the number
+        keys.
       </p>
       <button class="main" onclick={() => (spaceForm = 'new')}>Create your first space</button>
       <p>
-        Already have bookmarks? <button class="link" onclick={() => void importFromEmptyPage()}>Import them</button> from another
-        browser or tool.
+        Already have bookmarks? <button class="link" onclick={() => void importFromEmptyPage()}>Import them</button> from another browser or
+        tool.
         <button class="help" aria-label="About your bookmarks and importing" onclick={() => importHelp?.show()}>
-          <svg viewBox="0 0 16 16" aria-hidden="true"
-            ><circle cx="8" cy="8" r="6.5" /><path d="M6.2 6.3a1.9 1.9 0 0 1 3.7.4c0 1.3-1.9 1.6-1.9 2.8" /><circle
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.5" /><path d="M6.2 6.3a1.9 1.9 0 0 1 3.7.4c0 1.3-1.9 1.6-1.9 2.8" /><circle
               class="dot"
               cx="8"
               cy="11.4"
               r="0.8"
-            /></svg
-          >
+            />
+          </svg>
         </button>
       </p>
       <ImportHelp bind:this={importHelp} parent={names.parent} root={names.root} onimport={() => void importFromEmptyPage()} />
@@ -549,7 +576,13 @@
       {@attach settings.layout === 'masonry' ? masonrySpace : undefined}
     >
       {#each cards as card, i (card.id)}
-        <div class="slot" class:arrived={card.id === arrivedId} data-id={card.id} aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)} animate:flip={{ duration: settings.layout === 'masonry' ? 0 : flipMs }}>
+        <div
+          class="slot"
+          class:arrived={card.id === arrivedId}
+          data-id={card.id}
+          aria-label={card.category?.title ?? (card.id === NEW_CATEGORY ? 'New category' : UNSORTED)}
+          animate:flip={{ duration: settings.layout === 'masonry' ? 0 : flipMs }}
+        >
           {#if linksBefore[i]! >= drawUpTo}
             <!-- Drawn with a later batch. -->
           {:else if card.category}

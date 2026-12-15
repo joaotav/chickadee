@@ -159,12 +159,7 @@
       <span class="more" data-id={MORE}>{ordered.length} more ▾</span>
     </div>
   </div>
-  <span
-    class="indicator"
-    class:animated
-    style:width="{indicator.width}px"
-    style:transform="translateX({indicator.left}px)"
-  ></span>
+  <span class="indicator" class:animated style:width="{indicator.width}px" style:transform="translateX({indicator.left}px)"></span>
   <div class="tablist" role="tablist">
     <!-- The library's automatic roles would replace the tab roles, so they're off. -->
     <div

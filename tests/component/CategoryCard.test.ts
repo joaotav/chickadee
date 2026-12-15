@@ -7,7 +7,18 @@ const links: Link[] = [
   { id: 'l1', title: 'GitHub', url: 'https://github.com', openable: true },
   { id: 'l2', title: 'GitLab', url: 'https://gitlab.com', openable: true },
 ];
-const props = { id: 'c1', title: 'Repos', links, collapsed: false, ontoggle: () => {}, onadd: () => {}, onupdatelink: () => {}, ondeletelink: () => {}, onopenall: () => {}, onmovelink: () => {} };
+const props = {
+  id: 'c1',
+  title: 'Repos',
+  links,
+  collapsed: false,
+  ontoggle: () => {},
+  onadd: () => {},
+  onupdatelink: () => {},
+  ondeletelink: () => {},
+  onopenall: () => {},
+  onmovelink: () => {},
+};
 
 describe('CategoryCard', () => {
   it('shows the category name, its link count and its links', () => {
@@ -92,14 +103,14 @@ describe('CategoryCard', () => {
     const field = screen.getByRole('textbox', { name: 'Category name' });
     await fireEvent.input(field, { target: { value: 'DOCS' } });
     await fireEvent.keyDown(field, { key: 'Enter' });
-    expect(screen.getByText('There\'s already a category called “Docs”')).toHaveRole('alert');
+    expect(screen.getByText("There's already a category called “Docs”")).toHaveRole('alert');
     expect(onrename).not.toHaveBeenCalled();
     await fireEvent.input(field, { target: { value: 'repos' } });
     await fireEvent.keyDown(field, { key: 'Enter' });
     expect(onrename).toHaveBeenCalledWith('repos');
   });
 
-  it('passes link edits on with the link\'s ID', async () => {
+  it("passes link edits on with the link's ID", async () => {
     const onupdatelink = vi.fn();
     render(CategoryCard, { ...props, onupdatelink });
     await fireEvent.click(screen.getByRole('button', { name: 'Actions for GitLab' }));
@@ -121,7 +132,12 @@ describe('CategoryCard', () => {
     expect(ondeletelink).toHaveBeenCalledWith(links[1]);
   });
 
-  const many: Link[] = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}`, title: `Page ${i}`, url: `https://example.com/${i}`, openable: true }));
+  const many: Link[] = Array.from({ length: 11 }, (_, i) => ({
+    id: `m${i}`,
+    title: `Page ${i}`,
+    url: `https://example.com/${i}`,
+    openable: true,
+  }));
   const openAll = () => fireEvent.click(screen.getByRole('button', { name: 'Open all bookmarks' }));
   const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Actions for Repos' }));
 
@@ -217,7 +233,13 @@ describe('CategoryCard', () => {
   it('lets its links move to any category but this one', async () => {
     const onmovelinkto = vi.fn();
     const linkPlaces = [
-      { label: '💼 Work', places: [{ id: 'c1', label: 'Repos' }, { id: 'c2', label: 'Docs' }] },
+      {
+        label: '💼 Work',
+        places: [
+          { id: 'c1', label: 'Repos' },
+          { id: 'c2', label: 'Docs' },
+        ],
+      },
       { label: '🏠 Home', places: [{ id: 'c3', label: 'Media' }] },
     ];
     render(CategoryCard, { ...props, linkPlaces, onmovelinkto });

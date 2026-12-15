@@ -39,7 +39,7 @@ test('the help window explains where bookmarks are kept, and imports from its bu
   const window = dashboard.getByRole('dialog', { name: 'Importing bookmarks' });
   await expect(window).toBeVisible();
   // Chromium reports no brand that tells it apart, so the general name.
-  await expect(window).toContainText('Chickadee keeps your bookmarks in Other bookmarks › Chickadee, in your browser\'s bookmark manager.');
+  await expect(window).toContainText("Chickadee keeps your bookmarks in Other bookmarks › Chickadee, in your browser's bookmark manager.");
   await expect(window.getByRole('heading')).toHaveText([
     'Importing bookmarks',
     'Where Chickadee keeps your bookmarks',

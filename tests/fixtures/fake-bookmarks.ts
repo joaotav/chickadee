@@ -63,8 +63,23 @@ export function installFakeBookmarks(root: BookmarkNode, { childrenReordered = t
       if (!node?.children) throw new Error(`Can't find bookmark for id.`);
       return node.children.map(withoutChildren);
     },
-    search: async ({ title }: { title: string }) => all(root).filter((node) => node !== root && node.title === title).map(withoutChildren),
-    async create({ parentId, index, title = '', url, type }: { parentId: string; index?: number; title?: string; url?: string; type?: 'separator' }) {
+    search: async ({ title }: { title: string }) =>
+      all(root)
+        .filter((node) => node !== root && node.title === title)
+        .map(withoutChildren),
+    async create({
+      parentId,
+      index,
+      title = '',
+      url,
+      type,
+    }: {
+      parentId: string;
+      index?: number;
+      title?: string;
+      url?: string;
+      type?: 'separator';
+    }) {
       const parent = find(parentId);
       if (!parent?.children) throw new Error(`Can't find parent bookmark for id.`);
       if (index !== undefined && index > parent.children.length) throw new Error('Index out of bounds.');

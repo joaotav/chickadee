@@ -25,14 +25,11 @@ describe('SettingsPanel', () => {
     render(SettingsPanel, { ...props, settings: { ...DEFAULTS, theme: 'dracula' } });
     const panel = await open();
     expect(screen.getByRole('button', { name: 'Settings' })).toHaveAttribute('aria-expanded', 'true');
-    expect(within(panel).getAllByRole('group').map((group) => group.querySelector('legend')?.textContent)).toEqual([
-      'Layout',
-      'Theme',
-      'Density',
-      'Titles',
-      'Card sizing',
-      'Bookmarks saved more than once',
-    ]);
+    expect(
+      within(panel)
+        .getAllByRole('group')
+        .map((group) => group.querySelector('legend')?.textContent),
+    ).toEqual(['Layout', 'Theme', 'Density', 'Titles', 'Card sizing', 'Bookmarks saved more than once']);
     expect(screen.getByRole('radio', { name: 'Grid' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Dracula' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Neutral dark' })).not.toBeChecked();
@@ -124,8 +121,10 @@ describe('SettingsPanel', () => {
       };
 
       const question = await ask();
-      expect(question).toHaveTextContent('Merge the file\'s spaces into yours?');
-      expect(question).toHaveTextContent('“Work”, “Home” and 1 more are already here. Keep separate adds them with a number, like “Work (2)”.');
+      expect(question).toHaveTextContent("Merge the file's spaces into yours?");
+      expect(question).toHaveTextContent(
+        '“Work”, “Home” and 1 more are already here. Keep separate adds them with a number, like “Work (2)”.',
+      );
       expect(screen.getByRole('button', { name: 'Merge' })).toHaveFocus();
       await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
       expect(screen.getByRole('button', { name: 'Import…' })).toBeInTheDocument();

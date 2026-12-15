@@ -12,7 +12,9 @@ const sample: Seed[] = [
   { title: 'Home', children: [{ title: 'Media', children: [{ title: 'YouTube', url: 'https://www.youtube.com/' }] }] },
 ];
 
-test('creates the Chickadee folder in Other bookmarks on first run, once, and the empty page\'s help names where it is', async ({ dashboard }) => {
+test("creates the Chickadee folder in Other bookmarks on first run, once, and the empty page's help names where it is", async ({
+  dashboard,
+}) => {
   const countFolders = () =>
     dashboard.evaluate(async () => {
       const [root] = await chrome.bookmarks.getTree();

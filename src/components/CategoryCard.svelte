@@ -132,7 +132,8 @@
   function leaveRow() {
     const row = document.activeElement?.closest('li');
     if (!row || !card.contains(row)) return;
-    const next = (row.nextElementSibling ?? row.previousElementSibling)?.querySelector('a[href], button') ?? card.querySelector('.add button');
+    const next =
+      (row.nextElementSibling ?? row.previousElementSibling)?.querySelector('a[href], button') ?? card.querySelector('.add button');
     void refocus(row, () => next);
   }
 

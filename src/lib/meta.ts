@@ -50,8 +50,7 @@ export function watchIcons(onChange: () => void): () => void {
 
 const COLLAPSED_KEY = 'collapsed';
 
-const toIds = (value: unknown): string[] =>
-  Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+const toIds = (value: unknown): string[] => (Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []);
 
 /** IDs of the collapsed category folders. Spaces use their own ID for their "Unsorted" card. */
 export async function getCollapsed(): Promise<string[]> {

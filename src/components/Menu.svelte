@@ -174,7 +174,9 @@
     {#if text}
       {text}
     {:else}
-      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="12.5" cy="8" r="1.3" /></svg>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="3.5" cy="8" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="12.5" cy="8" r="1.3" />
+      </svg>
     {/if}
   </button>
   {#if open}
@@ -211,8 +213,10 @@
               <button
                 class:active={place === places[active]}
                 onmousemove={() => (active = places.indexOf(place))}
-                onclick={() => pick(place.id)}>{place.label}</button
+                onclick={() => pick(place.id)}
               >
+                {place.label}
+              </button>
             {/each}
           {:else}
             <span class="none">No matches</span>

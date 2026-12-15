@@ -5,7 +5,13 @@ const sample: Seed[] = [
   {
     title: '💼 Work',
     children: [
-      { title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }, { title: 'GitLab', url: 'https://gitlab.com/' }] },
+      {
+        title: 'Repos',
+        children: [
+          { title: 'GitHub', url: 'https://github.com/' },
+          { title: 'GitLab', url: 'https://gitlab.com/' },
+        ],
+      },
       { title: 'Docs', children: [{ title: 'MDN', url: 'https://developer.mozilla.org/' }] },
     ],
   },

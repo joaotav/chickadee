@@ -9,7 +9,10 @@ const big: Seed[] = [
     title: 'Big',
     children: Array.from({ length: CATEGORIES }, (_, c) => ({
       title: `Category ${c + 1}`,
-      children: Array.from({ length: LINKS }, (_, l) => ({ title: `Link ${c + 1}.${l + 1}`, url: `https://example.com/${c + 1}/${l + 1}` })),
+      children: Array.from({ length: LINKS }, (_, l) => ({
+        title: `Link ${c + 1}.${l + 1}`,
+        url: `https://example.com/${c + 1}/${l + 1}`,
+      })),
     })),
   },
 ];

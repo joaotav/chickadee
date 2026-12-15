@@ -65,7 +65,10 @@
   function onfocus() {
     open = true;
     search = '';
-    active = Math.max(0, options.findIndex((option) => option.id === value));
+    active = Math.max(
+      0,
+      options.findIndex((option) => option.id === value),
+    );
     void reveal();
   }
 

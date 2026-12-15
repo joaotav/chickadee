@@ -159,12 +159,8 @@
       {#if import.meta.env.DEV}
         <!-- Development builds only. Loaded on demand, so releases leave the samples out. -->
         <div class="samples">
-          <button class="sample" onclick={async () => (await import('@/lib/sample')).addSample('few')}>
-            Add a few bookmarks
-          </button>
-          <button class="sample" onclick={async () => (await import('@/lib/sample')).addSample('many')}>
-            Add many bookmarks
-          </button>
+          <button class="sample" onclick={async () => (await import('@/lib/sample')).addSample('few')}> Add a few bookmarks </button>
+          <button class="sample" onclick={async () => (await import('@/lib/sample')).addSample('many')}> Add many bookmarks </button>
         </div>
       {/if}
     </div>

@@ -87,7 +87,10 @@ export class Firefox {
 
   /** Moves the pointer over an element, which shows a bookmark's or a category's ⋯ button. */
   async hover(locator: By): Promise<void> {
-    await this.driver.actions().move({ origin: await this.find(locator) }).perform();
+    await this.driver
+      .actions()
+      .move({ origin: await this.find(locator) })
+      .perform();
   }
 
   /** Empties a field and types into it. */
@@ -126,11 +129,14 @@ export class Firefox {
 
   /** Waits until the first element matching has the keyboard focus. */
   async expectFocused(locator: By): Promise<void> {
-    await this.until(async () => {
-      const [element] = await this.driver.findElements(locator);
-      // The page may redraw the element meanwhile, which only means looking again.
-      return element !== undefined && WebElement.equals(element, await this.driver.switchTo().activeElement()).catch(() => false);
-    }, `Not focused: ${String(locator)}`);
+    await this.until(
+      async () => {
+        const [element] = await this.driver.findElements(locator);
+        // The page may redraw the element meanwhile, which only means looking again.
+        return element !== undefined && WebElement.equals(element, await this.driver.switchTo().activeElement()).catch(() => false);
+      },
+      `Not focused: ${String(locator)}`,
+    );
   }
 
   /** Whether anything matches right now. */
@@ -226,7 +232,13 @@ export class Firefox {
 }
 
 /** XPath has no escapes inside a string, so a name with both kinds of quotes is put together. */
-const quote = (text: string) => (text.includes('"') ? `concat(${text.split('"').map((part) => `"${part}"`).join(`, '"', `)})` : `"${text}"`);
+const quote = (text: string) =>
+  text.includes('"')
+    ? `concat(${text
+        .split('"')
+        .map((part) => `"${part}"`)
+        .join(`, '"', `)})`
+    : `"${text}"`;
 
 /** Locators by what's on screen: an accessible name or the visible text. */
 export const by = {

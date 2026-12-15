@@ -5,7 +5,13 @@ test('marks links saved more than once, lists the other places, and drops the ma
     {
       title: '💼 Work',
       children: [
-        { title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }, { title: 'GitLab', url: 'https://gitlab.com/' }] },
+        {
+          title: 'Repos',
+          children: [
+            { title: 'GitHub', url: 'https://github.com/' },
+            { title: 'GitLab', url: 'https://gitlab.com/' },
+          ],
+        },
         { title: 'Docs', children: [{ title: 'GitHub', url: 'https://github.com' }] },
       ],
     },
@@ -26,7 +32,18 @@ test('marks links saved more than once, lists the other places, and drops the ma
 
 test('the settings can turn the marks off', async ({ dashboard }) => {
   await addBookmarks(dashboard, [
-    { title: 'Work', children: [{ title: 'Repos', children: [{ title: 'GitHub', url: 'https://github.com/' }, { title: 'GitHub', url: 'https://github.com/' }] }] },
+    {
+      title: 'Work',
+      children: [
+        {
+          title: 'Repos',
+          children: [
+            { title: 'GitHub', url: 'https://github.com/' },
+            { title: 'GitHub', url: 'https://github.com/' },
+          ],
+        },
+      ],
+    },
   ]);
   await expect(dashboard.getByRole('button', { name: 'Saved 2 times' })).toHaveCount(2);
   await dashboard.getByRole('button', { name: 'Settings' }).click();

@@ -28,7 +28,10 @@ test('creates a space with an icon from the + button', async ({ dashboard }) => 
   await form.getByRole('button', { name: 'Icon' }).click();
   const picker = form.locator('emoji-picker');
   await picker.locator('input').fill('rocket');
-  await picker.getByRole('option', { name: /rocket/ }).first().click();
+  await picker
+    .getByRole('option', { name: /rocket/ })
+    .first()
+    .click();
   await expect(form.getByRole('button', { name: 'Icon 🚀' })).toBeVisible();
   await form.getByRole('button', { name: 'Save' }).click();
 
@@ -47,7 +50,10 @@ test('offers the skin tones of an emoji that has them, using only the emoji ship
   await form.getByRole('button', { name: 'Icon' }).click();
   const picker = form.locator('emoji-picker');
   await picker.locator('input').fill('waving hand');
-  await picker.getByRole('option', { name: /waving hand/ }).first().click();
+  await picker
+    .getByRole('option', { name: /waving hand/ })
+    .first()
+    .click();
   const tones = form.getByRole('group', { name: /Skin tone for waving hand/ });
   await expect(tones.getByRole('button')).toHaveText(['👋', '👋🏻', '👋🏼', '👋🏽', '👋🏾', '👋🏿']);
   await tones.getByRole('button', { name: '👋🏽' }).click();
@@ -60,7 +66,10 @@ test('offers the skin tones of an emoji that has them, using only the emoji ship
 });
 
 test('renames a space and changes its icon, or cancels with Escape', async ({ dashboard }) => {
-  const ids = await addBookmarks(dashboard, [{ title: '💼 Work', children: [] }, { title: 'Home', children: [] }]);
+  const ids = await addBookmarks(dashboard, [
+    { title: '💼 Work', children: [] },
+    { title: 'Home', children: [] },
+  ]);
   await expect(dashboard.getByRole('tab', { name: /Work/ })).toBeVisible();
   // Only the selected tab has the menu.
   await expect(dashboard.getByRole('button', { name: 'Actions for space Home' })).toHaveCount(0);
@@ -137,7 +146,7 @@ async function editBookmark(page: Page, title: string) {
   await page.getByRole('button', { name: 'Edit bookmark' }).click();
 }
 
-test('edits a link\'s title and URL in one go, and the bookmark manager shows it', async ({ dashboard }) => {
+test("edits a link's title and URL in one go, and the bookmark manager shows it", async ({ dashboard }) => {
   const ids = await addBookmarks(dashboard, sample);
   await editBookmark(dashboard, 'GitHub');
   await expect(dashboard.getByRole('textbox', { name: 'URL' })).toHaveValue('https://github.com/');
@@ -172,28 +181,34 @@ test('refuses an address that is not a web page, and Escape leaves the link unch
 
 test('refuses a space or category name that is already taken', async ({ dashboard }) => {
   const ids = await addBookmarks(dashboard, [
-    { title: '💼 Work', children: [{ title: 'Repos', children: [] }, { title: 'Docs', children: [] }] },
+    {
+      title: '💼 Work',
+      children: [
+        { title: 'Repos', children: [] },
+        { title: 'Docs', children: [] },
+      ],
+    },
     { title: 'Home', children: [{ title: 'Repos', children: [] }] },
   ]);
   // A new space can't take another one's name, whatever its icon or letter case.
   await dashboard.getByRole('button', { name: 'New space' }).click();
   const form = dashboard.getByRole('form', { name: 'New space' });
   await form.getByRole('textbox', { name: 'Space name' }).fill('work');
-  await expect(form.getByRole('alert')).toHaveText('There\'s already a space called “Work”');
+  await expect(form.getByRole('alert')).toHaveText("There's already a space called “Work”");
   await expect(form.getByRole('button', { name: 'Save' })).toBeDisabled();
   await dashboard.keyboard.press('Escape');
 
   // Nor can a new or renamed category take the name of another in its space.
   await dashboard.getByRole('button', { name: '+ New category' }).click();
   await dashboard.getByRole('textbox', { name: 'Category name' }).fill('repos');
-  await expect(dashboard.getByText('There\'s already a category called “Repos”')).toHaveRole('alert');
+  await expect(dashboard.getByText("There's already a category called “Repos”")).toHaveRole('alert');
   await expect(dashboard.getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
   await dashboard.keyboard.press('Escape');
   await dashboard.getByRole('button', { name: 'Actions for Docs' }).click();
   await dashboard.getByRole('button', { name: 'Rename' }).click();
   await dashboard.getByRole('textbox', { name: 'Category name' }).fill('Repos');
   await dashboard.keyboard.press('Enter');
-  await expect(dashboard.getByText('There\'s already a category called “Repos”')).toHaveRole('alert');
+  await expect(dashboard.getByText("There's already a category called “Repos”")).toHaveRole('alert');
   await dashboard.keyboard.press('Escape');
   expect(await childTitles(dashboard, ids['💼 Work']!)).toEqual(['Repos', 'Docs']);
 
@@ -223,7 +238,11 @@ test('the Unsorted card and tab cannot be renamed', async ({ dashboard }) => {
 });
 
 test('the icon picker takes the light look in light themes', async ({ dashboard }) => {
-  for (const [theme, look] of [['neutral-dark', 'dark'], ['solarized-light', 'light'], ['neutral-light', 'light']]) {
+  for (const [theme, look] of [
+    ['neutral-dark', 'dark'],
+    ['solarized-light', 'light'],
+    ['neutral-light', 'light'],
+  ]) {
     await dashboard.evaluate((theme) => chrome.storage.sync.set({ settings: { theme } }), theme);
     await expect(dashboard.locator('html')).toHaveAttribute('data-theme', theme!);
     await dashboard.getByRole('button', { name: 'New space' }).click();

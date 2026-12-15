@@ -47,7 +47,9 @@ describe('createSearch', () => {
   });
 
   it('puts the shorter of two equally good matches first', () => {
-    const repos = (links: Link[]): Space[] => [{ id: 's', name: 'Work', emoji: null, unsorted: [], categories: [{ id: 'c', title: 'Repos', links }] }];
+    const repos = (links: Link[]): Space[] => [
+      { id: 's', name: 'Work', emoji: null, unsorted: [], categories: [{ id: 'c', title: 'Repos', links }] },
+    ];
     const docs = link('d', 'GitHub Docs', 'https://docs.github.com/');
     const github = link('g', 'GitHub', 'https://github.com/');
     expect(createSearch(repos([docs, github]))('gthb').map((result) => result.link.title)).toEqual(['GitHub', 'GitHub Docs']);
@@ -86,7 +88,13 @@ describe('createSearch', () => {
         name: 'Home',
         emoji: null,
         unsorted: [],
-        categories: [{ id: 'c', title: 'Taxes', links: [link('b', 'Bank', 'https://bank.example/'), link('t', 'Tax calculator', 'https://calc.example/')] }],
+        categories: [
+          {
+            id: 'c',
+            title: 'Taxes',
+            links: [link('b', 'Bank', 'https://bank.example/'), link('t', 'Tax calculator', 'https://calc.example/')],
+          },
+        ],
       },
     ];
     expect(createSearch(taxes)('tax').map((result) => result.link.title)).toEqual(['Tax calculator', 'Bank']);
@@ -114,7 +122,9 @@ describe('createSearch', () => {
     const page = (url: string) =>
       createSearch([{ id: 's', name: 'Work', emoji: null, unsorted: [link('x', 'Svelte', url)], categories: [] }])('svelte')[0]!;
     expect(marked(page('https://github.com/').address)).toBe('github.com');
-    expect(marked(page('https://www.github.com/sveltejs/svelte/issues?q=is%3Aopen').address)).toBe('github.com/sveltejs/svelte/issues?q=is%3Aopen');
+    expect(marked(page('https://www.github.com/sveltejs/svelte/issues?q=is%3Aopen').address)).toBe(
+      'github.com/sveltejs/svelte/issues?q=is%3Aopen',
+    );
     expect(marked(page('http://localhost:5173/svelte').address)).toBe('localhost:5173/svelte');
   });
 

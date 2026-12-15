@@ -49,10 +49,28 @@ describe('Menu with places', () => {
   const setupPlaces = async () => {
     const onpick = vi.fn();
     const groups = [
-      { label: '💼 Work', places: [{ id: 'c1', label: 'Docs' }, { id: 'c2', label: 'Repos' }] },
-      { label: '🏠 Home', places: [{ id: 'c3', label: 'Mídia' }, { id: 'c4', label: 'Taxes' }] },
+      {
+        label: '💼 Work',
+        places: [
+          { id: 'c1', label: 'Docs' },
+          { id: 'c2', label: 'Repos' },
+        ],
+      },
+      {
+        label: '🏠 Home',
+        places: [
+          { id: 'c3', label: 'Mídia' },
+          { id: 'c4', label: 'Taxes' },
+        ],
+      },
     ];
-    render(Menu, { label: 'Actions for GitHub', items: [{ label: 'Rename', onselect: () => {} }, { label: 'Move to…', places: { groups, onpick } }] });
+    render(Menu, {
+      label: 'Actions for GitHub',
+      items: [
+        { label: 'Rename', onselect: () => {} },
+        { label: 'Move to…', places: { groups, onpick } },
+      ],
+    });
     await fireEvent.click(screen.getByRole('button', { name: 'Actions for GitHub' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Move to…' }));
     return { onpick, search: screen.getByRole('textbox', { name: 'Search places' }) };
@@ -69,7 +87,7 @@ describe('Menu with places', () => {
     expect(screen.getByRole('button', { name: 'Rename' })).toBeInTheDocument();
   });
 
-  it('narrows the places to those with every typed word, in their name or their space\'s, ignoring accents and case', async () => {
+  it("narrows the places to those with every typed word, in their name or their space's, ignoring accents and case", async () => {
     const { search } = await setupPlaces();
     await fireEvent.input(search, { target: { value: 'MIDIA' } });
     expect(shown()).toEqual(['🏠 Home', 'Mídia']);

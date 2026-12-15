@@ -34,7 +34,10 @@ async function openPopupOn(firefox: Firefox, url: string): Promise<string> {
     await browser.tabs.create({ url: '/popup.html', active: false });
     // Its form shows once it has read the page in front, so the test can bring the popup forward.
     const views = () => browser.extension.getViews() as unknown as (typeof window)[];
-    const form = () => views().find((view) => view.location.pathname === '/popup.html')?.document.querySelector('form');
+    const form = () =>
+      views()
+        .find((view) => view.location.pathname === '/popup.html')
+        ?.document.querySelector('form');
     while (!form()) await new Promise((done) => setTimeout(done, 50));
   }, url);
   const popup = await firefox.until(async () => {

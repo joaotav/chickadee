@@ -20,7 +20,9 @@ const stacked = (firefox: { run: <T>(script: () => T) => Promise<T> }) =>
     const boxes = [...document.querySelectorAll('.slot')].map((slot) => slot.getBoundingClientRect());
     const top = Math.min(...boxes.map((box) => box.top));
     return boxes.every(
-      (box) => Math.abs(box.top - top) < 1 || boxes.some((above) => Math.abs(above.left - box.left) < 1 && Math.abs(above.bottom + 16 - box.top) < 1),
+      (box) =>
+        Math.abs(box.top - top) < 1 ||
+        boxes.some((above) => Math.abs(above.left - box.left) < 1 && Math.abs(above.bottom + 16 - box.top) < 1),
     );
   });
 
@@ -31,7 +33,10 @@ test('Masonry stacks each card under the one above it', async ({ firefox }) => {
       title: 'Work',
       children: sizes.map((count, c) => ({
         title: `Category ${c + 1}`,
-        children: Array.from({ length: count }, (_, l) => ({ title: `Link ${c + 1}.${l + 1}`, url: `https://example.com/${c + 1}/${l + 1}` })),
+        children: Array.from({ length: count }, (_, l) => ({
+          title: `Link ${c + 1}.${l + 1}`,
+          url: `https://example.com/${c + 1}/${l + 1}`,
+        })),
       })),
     },
   ]);
@@ -55,12 +60,17 @@ test('Masonry shows every card in a space taller than 10,000 pixels', async ({ f
       title: 'Work',
       children: [150, 150, 2].map((count, c) => ({
         title: `Category ${c + 1}`,
-        children: Array.from({ length: count }, (_, l) => ({ title: `Link ${c + 1}.${l + 1}`, url: `https://example.com/${c + 1}/${l + 1}` })),
+        children: Array.from({ length: count }, (_, l) => ({
+          title: `Link ${c + 1}.${l + 1}`,
+          url: `https://example.com/${c + 1}/${l + 1}`,
+        })),
       })),
     },
   ]);
   await firefox.run(() => browser.storage.sync.set({ settings: { layout: 'masonry' } }));
   await firefox.find(by.link('Link 3.2'));
   await firefox.until(() => stacked(firefox), 'cards stacked in one column');
-  expect(await firefox.run(() => document.querySelector('.slot:nth-child(3)')!.getBoundingClientRect().top + scrollY)).toBeGreaterThan(10_000);
+  expect(await firefox.run(() => document.querySelector('.slot:nth-child(3)')!.getBoundingClientRect().top + scrollY)).toBeGreaterThan(
+    10_000,
+  );
 });

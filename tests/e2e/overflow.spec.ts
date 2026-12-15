@@ -1,7 +1,10 @@
 import { addBookmarks, expect, test, type Seed } from './fixtures';
 
 const names = ['Work', 'Home', 'Research', 'Tools', 'Design', 'Music', 'Games', 'Finance', 'Shopping', 'Travel', 'Cooking', 'Fitness'];
-const spaces: Seed[] = names.map((title) => ({ title, children: [{ title: 'Links', children: [{ title: title, url: `https://example.com/${title}` }] }] }));
+const spaces: Seed[] = names.map((title) => ({
+  title,
+  children: [{ title: 'Links', children: [{ title: title, url: `https://example.com/${title}` }] }],
+}));
 
 test('lists the spaces that do not fit in a menu, without widening the page', async ({ dashboard }) => {
   await addBookmarks(dashboard, spaces);
@@ -44,7 +47,10 @@ test('works out the tabs again when a space is added', async ({ dashboard }) => 
 
 test('cuts a long space name short, and shows it whole on hover', async ({ dashboard }) => {
   const long = 'Research and reading for a long project with a very long name';
-  await addBookmarks(dashboard, [{ title: long, children: [] }, { title: 'Home', children: [] }]);
+  await addBookmarks(dashboard, [
+    { title: long, children: [] },
+    { title: 'Home', children: [] },
+  ]);
   const tab = dashboard.getByRole('tab', { name: long });
   expect((await tab.locator('.name').boundingBox())!.width).toBeLessThanOrEqual(200);
   await tab.hover();

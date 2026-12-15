@@ -14,7 +14,10 @@ const setup = () => {
   const root = firefoxRoot();
   root.children![2]!.children!.push(
     folder('w', 'Chickadee', [
-      folder('s1', '💼 Work', [folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/')]), link('l2', 'Loose', 'https://example.com/loose')]),
+      folder('s1', '💼 Work', [
+        folder('c1', 'Repos', [link('l1', 'GitHub', 'https://github.com/')]),
+        link('l2', 'Loose', 'https://example.com/loose'),
+      ]),
       folder('s2', 'Home', []),
       link('l3', 'Stray', 'https://example.com/stray'),
     ]),
@@ -96,8 +99,30 @@ describe('importFile', () => {
   it('recreates a new space as it is in the file, even links that appear twice', async () => {
     const { workspace, tree } = setup();
     const twice = { title: 'Same', url: 'https://example.com/same' };
-    await importFile({ loose: [], spaces: [{ title: 'New', loose: [], categories: [{ title: 'Pair', links: [twice, twice] }, { title: 'Empty', links: [] }] }] }, await workspace(), 'merge');
-    expect(((await tree()) as [string, unknown[]])[1].at(-1)).toEqual(['New', [['Pair', ['Same', 'Same']], ['Empty', []]]]);
+    await importFile(
+      {
+        loose: [],
+        spaces: [
+          {
+            title: 'New',
+            loose: [],
+            categories: [
+              { title: 'Pair', links: [twice, twice] },
+              { title: 'Empty', links: [] },
+            ],
+          },
+        ],
+      },
+      await workspace(),
+      'merge',
+    );
+    expect(((await tree()) as [string, unknown[]])[1].at(-1)).toEqual([
+      'New',
+      [
+        ['Pair', ['Same', 'Same']],
+        ['Empty', []],
+      ],
+    ]);
   });
 
   it('keeps links that are not web pages, and makes web links of addresses without a scheme', async () => {
