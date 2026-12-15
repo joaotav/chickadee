@@ -4,6 +4,10 @@ How the extension changes from one version to the next. See [CONTRIBUTING.md](CO
 
 ## Unreleased
 
+### Improvements
+
+- **Spaces are easier to tell apart when picking a category.** In the toolbar popup's category list and in **Move to…**, a line separates each space and its categories from the next
+
 ## 0.6.0 - 2026-12-11
 
 A Masonry layout, a clearer first page with help on importing, a bookmarks folder named after Chickadee, text fields that are easy to see in every theme, and fixes for Firefox and big spaces.
