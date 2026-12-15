@@ -1,0 +1,7 @@
+# Issues start from one of the forms. Security problems go to a private report instead,
+# as SECURITY.md explains.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/joaotav/chickadee/security/advisories/new
+    about: Report it privately, so it can be fixed before it's public.

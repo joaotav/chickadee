@@ -10,7 +10,7 @@ Every change except small fixes starts as an issue. Changes are made on a branch
 
 ## Issues
 
-Open an issue before starting work, using one of the templates: bug report, feature request or tracking issue. Search the existing issues first.
+Open an issue before starting work, using one of the forms: bug report, feature request or tracking issue. Search the existing issues first. Report security problems privately instead, as [SECURITY.md](SECURITY.md) explains.
 
 Larger efforts get a tracking issue, with the smaller issues attached as sub-issues in the order they should be done. The [MVP tracking issue](https://github.com/joaotav/chickadee/issues/1) lists the milestones in [docs/mvp-plan.md](docs/mvp-plan.md).
 
@@ -22,10 +22,10 @@ Each issue gets one type and usually one area. The other labels are added when t
 
 | Group | Labels | Use |
 |---|---|---|
-| Type | `bug`, `enhancement`, `documentation`, `chore`, `tracking` | What kind of work it is. The issue templates add `bug`, `enhancement` or `tracking`. `chore` is tooling, CI and maintenance. |
+| Type | `bug`, `enhancement`, `documentation`, `chore`, `tracking` | What kind of work it is. The issue forms add `bug`, `enhancement` or `tracking`. `chore` is tooling, CI and maintenance. |
 | Area | `area: new tab`, `area: popup`, `area: search`, `area: design`, `area: release` | The part of the extension it touches. `design` is how things look, `release` is packaging, signing and store listings. |
 | Concern | `usability`, `accessibility`, `performance` | Something is hard to find, understand or use, a barrier for people with disabilities, or slow or heavy on memory. Can apply to any area. |
-| Status | `needs triage`, `needs decision` | `needs triage`: new and not reviewed yet. The bug report and feature request templates add it; remove it once the issue has its labels and, if planned, a milestone. `needs decision`: the issue has open choices, listed under "To decide", to agree on before work starts. Remove it once they're settled. |
+| Status | `needs triage`, `needs decision`, `needs confirmation`, `known issue` | `needs triage`: new and not reviewed yet. The bug report and feature request forms add it; remove it once the issue has its labels and, if planned, a milestone. `needs decision`: the issue has open choices, listed under "To decide", to agree on before work starts. Remove it once they're settled. `needs confirmation`: reported, but not reproduced yet; it gets `bug` once it is. `known issue`: a known limitation, documented, and not fixed for now. |
 
 Dependabot adds `dependencies` and `javascript` to its own pull requests. GitHub's default labels, like `duplicate` and `wontfix`, keep their usual meaning.
 
