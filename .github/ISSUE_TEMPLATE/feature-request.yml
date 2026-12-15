@@ -1,0 +1,28 @@
+name: Feature request
+description: Propose a new feature or a change to an existing one
+labels: [enhancement, needs triage]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Short description of the feature.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem definition
+      description: Why is it needed? What problem does it solve, and are there downsides?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How it should work.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What has to be true for this to be done?

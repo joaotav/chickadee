@@ -1,0 +1,16 @@
+name: Tracking issue
+description: A meta issue that tracks smaller issues contributing to a larger effort
+labels: [tracking]
+body:
+  - type: textarea
+    id: background
+    attributes:
+      label: Background
+      description: Short description of the motivation and relevant background for this effort.
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks
+      description: Add the issues that contribute to this effort as sub-issues, in the order they should be done.

@@ -1,0 +1,34 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug, needs triage]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary of bug
+      description: What happens, and what you expected to happen instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Chickadee's version, and your browser and its version.
+      placeholder: Chickadee 0.6.0, Firefox 147
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps that make it happen. Attach console errors or screenshots if you have them.
+      placeholder: |
+        1. Open a new tab
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: What has to be true for this to be fixed? Leave it empty if you're not sure.
