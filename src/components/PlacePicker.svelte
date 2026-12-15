@@ -194,6 +194,13 @@
     font-size: 11px;
     font-weight: 600;
   }
+  /* A line between one space and the next, so each space name reads as the heading of the
+     categories under it rather than as one more choice. */
+  [role='group'] + [role='group'] {
+    margin-top: 4px;
+    padding-top: 2px;
+    border-top: 1px solid var(--border);
+  }
   [role='option'] {
     display: flex;
     align-items: center;

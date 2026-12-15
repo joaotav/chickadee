@@ -342,6 +342,11 @@
     font-size: 11px;
     font-weight: 600;
   }
+  /* A line between one space and the next, as in the popup's category list. */
+  .group:not(:first-child) {
+    margin-top: 4px;
+    border-top: 1px solid var(--border);
+  }
   .none {
     padding: 6px 10px;
     color: var(--muted);
