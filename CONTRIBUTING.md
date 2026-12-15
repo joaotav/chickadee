@@ -41,7 +41,7 @@ Each pull request:
 
 - does one thing, which should be clear from its title, description and issue
 - links its issue with `Closes #N`, so merging closes the issue, or with `Part of #N` when the issue takes more than one pull request
-- has a title in Conventional Commits form, of 72 characters or fewer, because the title becomes the subject of its merge commit on `main`, with the PR number added: `feat: add display settings (#21)`. A CI check rejects other titles
+- has a title in Conventional Commits form, because the title becomes the subject of its merge commit on `main`, with the PR number added: `feat: add display settings (#21)`
 - includes tests and updates docs
 - adds a [changelog](#changelog) entry when users will notice the change
 - fills in the checklist from the template
